@@ -116,8 +116,8 @@ export default function BulkDensityMethodPage() {
         <h3 className={styles.headerTitle}>{en ? 'Measuring bulk density' : 'A térfogattömeg mérése'}</h3>
         <p className={own.lead}>
           {en
-            ? 'It shows how compact the soil is: how many grams of dry soil there are in one cubic centimetre. Lower number = looser soil.'
-            : 'Megmutatja, mennyire tömör a talaj: hány gramm száraz föld van egy köbcentiméterben. Kisebb szám = lazább talaj.'}
+            ? 'It shows how compacted the soil is: how many grams of dry soil there are in one cubic centimetre of volume. Lower value = looser soil structure.'
+            : 'Megmutatja, mennyire tömörödött a talaj: hány gramm száraz talaj van egy köbcentiméter térfogatban. Kisebb érték = lazább szerkezetű talaj.'}
         </p>
       </motion.div>
 
@@ -270,8 +270,8 @@ export default function BulkDensityMethodPage() {
 
         <p className={bd.foot}>
           {en
-            ? 'We sample several points per field and report their mean. It is repeated on 2–3 measuring days in the season, which shows how the soil re-compacts after tillage.'
-            : 'Táblánként több ponton veszünk mintát, és ezek átlagát közöljük. A szezonban 2–3 mérésnapon ismételjük meg, így látszik, hogyan tömörödik vissza a talaj a művelés után.'}
+            ? 'We sampled several points per field and report their mean. It was repeated on 2–3 measuring days in the season, which shows how the soil re-compacts during irrigation and tillage.'
+            : 'Táblánként több ponton vettünk mintát, és ezek átlagát közöljük. A szezonban 2–3 mérésnapon ismételtük meg, így látszik, hogyan tömörödik vissza a talaj az öntözés, művelés során.'}
           <PhotoCredit plural>
             {ex.place}, {ex.photoDate}
           </PhotoCredit>

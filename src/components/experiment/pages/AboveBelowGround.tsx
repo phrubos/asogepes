@@ -14,52 +14,44 @@ import { bilingual } from '@/lib/i18n/config'
 const TEXT = bilingual(
   {
     loupe: 'Sematikus nagyítás: a hajszálgyökerek a talajszemcsék közti pórusokból veszik fel a vizet',
-    title: 'Föld felett, föld alatt',
-    comb: 'KOMBINÁTOR',
-    spade: 'ÁSÓGÉP',
+    title: 'Hajtáshossz és gyökérszövet-sűrűség',
+    comb: 'KOMBINÁTOROZOTT PARCELLA',
+    spade: 'ÁSÓGÉPEZETT PARCELLA',
     altComb: 'Kutató a kombinátoros parcellán: a paradicsom lombja a térdéig ér',
     knee: 'térdig',
-    above: 'FÖLD FELETT',
-    spine: 'Ugyanaz a kutató, ugyanakkora távolságból és kameramagasságból, egy léptékben. A lomb teteje a testén olvasható le.',
+    above: 'HAJTÁSHOSSZÚSÁG',
+    spine: 'A hajtás hosszúsága látható mértékben különbözik.',
     altSpade: 'Ugyanaz a kutató az ásógépes parcellán: a lomb a combjáig ér, a mérőléc eltűnik benne',
     thigh: 'combig',
     pct: (n: number) => `+${n} %`,
     shoot: 'hajtás',
-    soil: 'TALAJSZINT',
-    cause: 'OK:',
-    looser: 'lazább talaj ↑',
     altRootComb: 'A kombinátoros tő ritka, durva gyökérzete; a jobb szélén 0–30 cm-es mérőszalag',
-    scale: 'mérce: 0–30 cm →',
-    sparse: 'ritka, durva gyökerek',
+    sparse: 'ritkább, vastagabb gyökerek',
     so: 'EZÉRT: DÚSABB GYÖKÉR',
-    loupeText: 'Az arany kör nagyítva, sematikusan: a hajszálgyökér a pórusokból veszi fel a vizet. Több finom gyökér, több elért pórus.',
+    loupeText: 'Sűrűbb hajszálgyökér-hálózat = gyorsabb víz- és tápelemfelvétel. A sűrűbb hálózat a nagyobb arányú pórustér következtében alakulhat ki.',
     altRootSpade: 'Az ásógépes tő sűrű hajszálgyökér-hálója',
-    dense: 'sűrű hajszálgyökér-háló',
+    dense: 'sűrű hajszálgyökér-hálózat',
     note: (when: string) => `Sematikus rajz. Hajtáshossz: mért adat, ${when}. Gyökér: szemrevételezéssel, egy kiásott növénypáron; gyökértömeget nem mértünk.`,
     credit: 'Szentkirály, 2026. július 2.',
     sr: (when: string, s: number, c: number) => `${when} az ásógépes parcellán ${s} cm, a kombinátoroson ${c} cm volt a paradicsom hajtása.`,
   },
   {
     loupe: 'Schematic close-up: the root hairs take up water from the pores between the soil particles',
-    title: 'Above ground, below ground',
-    comb: 'COMB. CULTIVATOR',
-    spade: 'SPADING MACHINE',
+    title: 'Shoot length and root density',
+    comb: 'COMBINATION-CULTIVATED PLOT',
+    spade: 'SPADED PLOT',
     altComb: 'A researcher on the combination-cultivated plot: the tomato foliage reaches the knee',
     knee: 'knee-high',
-    above: 'ABOVE GROUND',
-    spine: 'The same researcher, from the same distance and camera height, at one scale. The top of the foliage can be read off the body.',
+    above: 'SHOOT LENGTH',
+    spine: 'The shoot length differs visibly.',
     altSpade: 'The same researcher on the spaded plot: the foliage reaches the thigh and the measuring rod disappears in it',
     thigh: 'thigh-high',
     pct: (n: number) => `+${n}%`,
     shoot: 'shoot',
-    soil: 'SOIL LEVEL',
-    cause: 'CAUSE:',
-    looser: 'looser soil ↑',
     altRootComb: 'The sparse, coarse root system of the combination-cultivated plant; a 0–30 cm measuring tape on the right',
-    scale: 'scale: 0–30 cm →',
-    sparse: 'sparse, coarse roots',
+    sparse: 'sparser, thicker roots',
     so: 'SO: A FULLER ROOT SYSTEM',
-    loupeText: 'The gold circle magnified, schematically: the root hair takes up water from the pores. More fine roots reach more pores.',
+    loupeText: 'A denser root-hair network = faster uptake of water and nutrients. The denser network can form thanks to the larger share of pore space.',
     altRootSpade: 'The dense root-hair network of the spaded plant',
     dense: 'dense root-hair network',
     note: (when: string) => `Schematic drawing. Shoot length: measured, ${when}. Roots: by visual inspection, on one dug-up pair of plants; root mass was not measured.`,
@@ -167,7 +159,7 @@ function Loupe() {
 }
 
 /**
- * "Föld felett, föld alatt": the same researcher in both plots on one scale (canopy height read on the body),
+ * "Hajtáshossz és gyökérszövet-sűrűség" (was "Föld felett, föld alatt"): the same researcher in both plots on one scale (canopy height read on the body),
  * the measured shoot length between them, and below the soil line the dug-up root pair of the same day.
  */
 export default function AboveBelowGround() {
@@ -212,10 +204,7 @@ export default function AboveBelowGround() {
         </div>
       </div>
 
-      <div className={s.soilLine}>
-        <span className={s.kicker}>{t.soil}</span>
-        <span className={s.cause}><span className={s.kicker}>{t.cause}</span> {t.looser}</span>
-      </div>
+      <div className={s.soilLine} aria-hidden="true" />
 
       {/* Below ground */}
       <div ref={rootRow} className={s.rootRow}>
@@ -223,7 +212,6 @@ export default function AboveBelowGround() {
           <div className={s.dig}>
             <Image src={`${DIR}/gyoker-kombinator.webp`} alt={t.altRootComb} fill sizes="(max-width: 1024px) 50vw, 400px" />
           </div>
-          <span className={s.scale}>{t.scale}</span>
           <Mark x="50%" y="58%" label={t.sparse} />
         </figure>
         <div className={`${s.spine} ${s.spineRoots}`}>

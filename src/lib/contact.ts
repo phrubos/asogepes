@@ -1,7 +1,7 @@
 /**
  * Contact details of the two partners, shown by shared/ContactFooter (page ends and the home footer).
- * Only real data goes here: a field left out is simply not shown (the university's phone, e-mail and
- * address are still missing, ticket 023). The Agroskill e-mail may stay a personal address (user, 2026-11-14).
+ * Only real data goes here: a field left out is simply not shown. The university column is the faculty's
+ * soil and plant testing lab (ticket 031). The Agroskill e-mail may stay a personal address (user, 2026-11-14).
  */
 export interface ContactLink {
   label: string
@@ -49,11 +49,21 @@ export const CONTACTS: PartnerContact[] = [
     ],
   },
   {
+    // The faculty's soil and plant testing lab (expert review, 2026-11-23)
     partner: 'Neumann János Egyetem',
-    title: 'Kutatás · NJE KVK',
-    role: 'Kutatás, mérések',
-    titleEn: 'Research · NJE University',
-    address: { label: 'Kecskemét', labelEn: 'Kecskemét, Hungary' },
-    web: { label: 'kvk.nje.hu', href: 'https://kvk.nje.hu/' },
+    title: 'Kutatás · NJE KVK Talaj- és Növényvizsgáló Laboratórium',
+    role: 'Kutatás, talaj- és növényvizsgálat',
+    titleEn: 'Research · NJE KVK Soil and Plant Testing Laboratory',
+    phone: { label: '+36 76 517 661', href: 'tel:+3676517661' },
+    email: { label: 'kvk-vizsgalolabor@nje.hu', href: 'mailto:kvk-vizsgalolabor@nje.hu' },
+    address: {
+      label: '6000 Kecskemét, Mészöly Gyula tér 1–3. (korábban Erdei Ferenc tér 1–3.)',
+      labelEn: 'Mészöly Gyula tér 1–3, 6000 Kecskemét, Hungary (formerly Erdei Ferenc tér 1–3)',
+      mapsHref: 'https://www.google.com/maps/search/?api=1&query=M%C3%A9sz%C3%B6ly+Gyula+t%C3%A9r+1+6000+Kecskem%C3%A9t',
+    },
+    web: {
+      label: 'kvk.nje.hu',
+      href: 'https://kvk.nje.hu/szolgaltatasok/talaj-es-novenyvizsgalo-laboratorium/bemutatkozas',
+    },
   },
 ]

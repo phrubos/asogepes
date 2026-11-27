@@ -186,21 +186,21 @@
   color: var(--color-cream);
 }
 
-/* ---------- Soil line ---------- */
+/* ---------- Gap between the shoots and the roots: the spine colour across the whole width, no labels (review 2026-11-27) ---------- */
 .soilLine {
-  align-items: center;
-  min-height: 28px;
-  background: var(--color-soil);
+  min-height: var(--space-sm);
+  background: #17120f;
 }
 
-.soilLine > .kicker {
-  padding: 0 12px;
-}
+/* Desktop: the spine fades in from the card at its top and out at its bottom, so it has no hard edge */
+@media (min-width: 1025px) {
+  .photoRow > .spine {
+    background: linear-gradient(180deg, transparent, #17120f 64px);
+  }
 
-.cause {
-  text-align: center;
-  font-size: var(--text-sm);
-  color: var(--color-cream);
+  .spineRoots {
+    background: linear-gradient(0deg, transparent, #17120f 64px);
+  }
 }
 
 /* ---------- Below ground ---------- */
@@ -221,16 +221,6 @@
   inset: 0;
 }
 
-.scale {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: 6px;
-  background: rgba(28, 22, 19, 0.8);
-  font-size: var(--text-xs);
-  color: #d9cfc0;
-}
 
 
 
@@ -379,11 +369,6 @@
     grid-row: 3;
     grid-column: 1 / -1;
     padding: 12px;
-  }
-
-  .soilLine > :nth-child(2) {
-    text-align: right;
-    padding-right: 12px;
   }
 
   .root.left,

@@ -37,8 +37,8 @@ export default function SoilLifeMethodPage() {
         <div className={own.text}>
           <p className={own.body}>
             {en
-              ? 'The MicroBIOMETER rapid test measures the carbon held in living microorganisms in a soil sample, in micrograms of carbon per gram of soil (µgC/g), and shows how much of it is fungal and how much bacterial. We measure 3 replicate samples per plot or field and report their mean.'
-              : 'A MicroBIOMETER gyorsteszt a talajmintában élő mikroorganizmusok széntartalmát méri, mikrogramm szén per gramm talaj (µgC/g) egységben, és megmutatja, mennyi ebből a gomba és mennyi a baktérium. Parcellánként, táblánként 3 párhuzamos mintát mérünk, és ezek átlagát közöljük.'}
+              ? 'The MicroBIOMETER rapid test measures the carbon held in the microorganisms living in the soil ("living carbon"), in micrograms of carbon per gram of soil (µgC/g), and shows how much of it is fungal and bacterial carbon. We measured 3 replicate samples per plot or field and report their mean.'
+              : 'A MicroBIOMETER gyorsteszt a talajban élő mikroorganizmusok széntartalmát méri („élő szén”), mikrogramm szén per gramm talaj (µgC/g) egységben, és megmutatja, mennyi ebből a gomba és a baktérium eredetű szén. Parcellánként, táblánként 3 párhuzamos mintát mértünk, és ezek átlagát közöljük.'}
           </p>
           <p className={own.body}>{en ? 'More living carbon = livelier soil life.' : 'Több élő szén = élénkebb talajélet.'}</p>
 

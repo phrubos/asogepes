@@ -20,7 +20,7 @@ const TEXT = bilingual(
         guide: 'Útmutató',
         nextKicker: 'Tovább: Kutatás',
         nextTitle: 'Mit mértünk a táblákon?',
-        nextText: `${RESEARCH_SITES.length} helyszín, ${RESEARCH_YEARS.length} tenyészidő: a talaj szerkezete, hőmérséklete és a növények fejlődése ásógépes és hagyományos művelés után.`,
+        nextText: `${RESEARCH_SITES.length} helyszín, ${RESEARCH_YEARS.length} tenyészév: a talaj szerkezete, hőmérséklete és a növények fejlődése ásógépes és hagyományos művelés után.`,
     },
     {
         intro: 'Introduction',

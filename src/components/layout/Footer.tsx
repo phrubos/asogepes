@@ -2,7 +2,6 @@
 
 import { usePathname } from 'next/navigation'
 import ContactFooter from '@/components/shared/ContactFooter/ContactFooter'
-import SoilHorizon from '@/components/shared/SoilGround/SoilGround'
 import { pageFromPath } from '@/lib/i18n/config'
 import styles from './Footer.module.css'
 
@@ -15,7 +14,7 @@ export default function Footer() {
 
   return (
     <footer className={styles.footer}>
-      <SoilHorizon />
+      {/* no surface line of its own: the hero's bottom edge draws it right above (ticket 031) */}
       <div className={styles.inner}>
         <ContactFooter />
       </div>

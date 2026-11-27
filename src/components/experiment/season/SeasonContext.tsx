@@ -7,9 +7,7 @@ interface SeasonState {
   year: number
   years: number[]
   setYear: (year: number) => void
-  /** the block sits under a year divider (both years shown, ticket 015): no own year label */
-  divided?: boolean
-  /** every year measured at the site (a FixedSeason block has `years: [year]`): decides "másik év" */
+  /** every year of the chapter (a one-season block has `years: [year]`): decides "másik év" */
   siteYears?: number[]
 }
 
@@ -18,9 +16,9 @@ export const SeasonContext = createContext<SeasonState | null>(null)
 const PARAM = 'evad'
 
 /**
- * One season choice per site (each site block of /kutatas has its own provider, mobile UX review
- * 11-09 K3: a page-wide choice made Kecskemét say "2026-ban itt nem mértünk" after a switch at
- * Szentkirály). Kept in `?<param>=` next to `?section=`; the old page-wide `?evad=` still works.
+ * The ÉV switch of one block (ticket 033: Helyszín adatok of Szentkirály hagyma and of Lakitelek; it
+ * changes that block only, the other blocks show both years). Kept in `?<param>=` next to `?section=`; the old page-wide
+ * `?evad=` still works.
  * The server render and the first client render use the latest year; the URL is read after
  * mount so hydration never mismatches.
  */

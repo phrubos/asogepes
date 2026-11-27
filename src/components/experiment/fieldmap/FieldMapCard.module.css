@@ -230,8 +230,7 @@
 .lbl,
 .townLbl,
 .riverLbl,
-.pinLbl,
-.num {
+.pinLbl {
   font-family: var(--font-body);
 }
 
@@ -417,10 +416,14 @@ g.fieldOff {
   animation-delay: calc(var(--i) * 70ms);
 }
 
-.num {
-  fill: var(--color-gold-light);
+/* parcel numerals on the strips, white, along the strip */
+.numIn {
+  fill: var(--color-white);
   font-family: var(--font-display);
   font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.6px;
 }
 
 @media (prefers-reduced-motion: reduce) {

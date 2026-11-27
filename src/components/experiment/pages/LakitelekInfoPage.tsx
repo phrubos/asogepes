@@ -4,7 +4,7 @@ import { locations } from '@/lib/data'
 import { lakitelekSeasons } from '@/lib/seasons'
 import { lakitelekMapField } from '@/lib/field-maps'
 import { useSeason } from '../season/SeasonContext'
-import SiteYearSwitch from '../season/SiteYearSwitch'
+import SeasonSwitch from '../season/SeasonSwitch'
 import { inYear } from '../season/SeasonOnly'
 import FieldMapCard from '../fieldmap/FieldMapCard'
 import SiteInfoLayout, { siteFacts } from '../fieldmap/SiteInfoLayout'
@@ -32,7 +32,7 @@ export default function LakitelekInfoPage() {
   return (
     <SiteInfoLayout
       badge={en ? 'Site 03' : '03. helyszín'}
-      season={<SiteYearSwitch site="lakitelek" small />}
+      season={<SeasonSwitch small />}
       title={data.name}
       lead={lead}
       facts={siteFacts(info, prev && { year: prev.year, crop: prev.info.crop }, locale)}

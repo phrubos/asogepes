@@ -5,13 +5,12 @@ import { ScrollLayout, ScrollSection } from '@/components/shared/ScrollLayout'
 import ResearchHeroSection from './sections/ResearchHeroSection'
 import MethodologySection from './sections/MethodologySection'
 import SzentkiralyCombinedPage from './pages/SzentkiralyCombinedPage'
+import SzentkiralyTomatoCombinedPage from './pages/SzentkiralyTomatoCombinedPage'
 import KecskemetCombinedPage from './pages/KecskemetCombinedPage'
 import LakitelekCombinedPage from './pages/LakitelekCombinedPage'
-import { SeasonProvider } from './season/SeasonContext'
-import { YearFilterProvider, useYearFilter, type SiteId } from './season/YearFilter'
 import SummarySection from './sections/SummarySection'
 import PageEnd from '@/components/shared/PageEnd/PageEnd'
-import { SEASON_YEARS } from '@/lib/seasons'
+import { szentkiralySeasons, LAKITELEK_YEARS } from '@/lib/seasons'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual, pagePath } from '@/lib/i18n/config'
 
@@ -21,15 +20,16 @@ const TEXT = bilingual(
         summary: 'Fő eredmények',
         methodology: 'Módszertan',
         penetrometer: 'Penetrométer',
-        measured: 'Mért jellemzők',
+        measured: 'Mért paraméterek',
         bulk: 'Térfogattömeg mérése',
         lifeMethod: 'Talajélet mérése',
         site: 'Helyszín adatok',
         structure: 'A talajszerkezet változása',
         temp: 'Talajhőmérséklet',
         growth: 'Fejlődés (2026)',
-        tomato: 'Paradicsomtábla (2026)',
-        further: 'További mérések (2026)',
+        further: 'További paraméterek (2026)',
+        szkOnion: 'Szentkirály\n(hagyma)',
+        szkTomato: 'Szentkirály\n(paradicsom)',
         photos: 'Egyéb fotók',
         seven: '7 művelési kombináció eredménye',
         life: 'Talajélet (2025–2026)',
@@ -42,15 +42,16 @@ const TEXT = bilingual(
         summary: 'Key results',
         methodology: 'Methodology',
         penetrometer: 'Penetrometer',
-        measured: 'Measured properties',
+        measured: 'Measured parameters',
         bulk: 'Measuring bulk density',
         lifeMethod: 'Measuring soil life',
         site: 'Site details',
         structure: 'Change in soil structure',
         temp: 'Soil temperature',
         growth: 'Plant growth (2026)',
-        tomato: 'Tomato field (2026)',
-        further: 'Further measurements (2026)',
+        further: 'Further parameters (2026)',
+        szkOnion: 'Szentkirály\n(onion)',
+        szkTomato: 'Szentkirály\n(tomato)',
         photos: 'More photos',
         seven: 'Results of 7 tillage combinations',
         life: 'Soil life (2025–2026)',
@@ -60,43 +61,18 @@ const TEXT = bilingual(
     },
 )
 
-/** The years measured at each site (ticket 015: the 25 / 26 chips beside the site in the rail) */
-const SITE_YEARS: Record<SiteId, number[]> = { szentkiraly: [2025, 2026], kecskemet: [2025], lakitelek: [2025, 2026] }
+const ONION_YEARS = szentkiralySeasons.seasons.map((s) => s.year)
+/** A block shown once per season, one under the other: one rail part per year (`${id}-${year}`, see SiteBlocks) */
+const split = (id: string, label: string, years: number[]) => ({ id, label, parts: years.map((y) => ({ id: `${id}-${y}`, label: String(y) })) })
 
 export default function ResearchScrollLayout() {
-    return (
-        <YearFilterProvider all={SITE_YEARS}>
-            <ResearchSections />
-        </YearFilterProvider>
-    )
-}
-
-/** Subsections carry the years they have; a site's rail entry lists only those of its chosen years */
-type Sub = {
-    id: string
-    label: string
-    years?: number[]
-    /** shown once per chosen year (must match the SiteBlocks blocks without `once`) */
-    split?: boolean
+    return <ResearchSections />
 }
 
 function ResearchSections() {
-    const { selected, toggle } = useYearFilter()
     const locale = useLocale()
     const t = TEXT[locale]
     const sections: ScrollSection[] = useMemo(() => {
-        const site = (id: SiteId, subs: Sub[]) => ({
-            years: SITE_YEARS[id],
-            chosenYears: selected[id],
-            onToggleYear: (y: number) => toggle(id, y),
-            subsections: subs
-                .filter((s) => !s.years || s.years.some((y) => selected[id].includes(y)))
-                .map((s) => {
-                    const { id: sid, label } = s
-                    const parts = s.split ? (s.years ?? SITE_YEARS[id]).filter((y) => selected[id].includes(y)).sort() : []
-                    return parts.length > 1 ? { id: sid, label, parts: parts.map((y) => ({ id: `${sid}-${y}`, label: String(y) })) } : { id: sid, label }
-                }),
-        })
         return [
         {
             id: 'hero',
@@ -123,46 +99,56 @@ function ResearchSections() {
         },
         {
             id: 'szentkiraly',
-            label: 'Szentkirály',
+            label: t.szkOnion,
             component: <SzentkiralyCombinedPage />,
-            ...site('szentkiraly', [
+            subsections: [
                 { id: 'szentkiraly-info', label: t.site },
-                { id: 'szentkiraly-timeline', label: t.structure, split: true },
-                { id: 'szentkiraly-temp', label: t.temp, split: true },
-                { id: 'szentkiraly-fejlodes', label: t.growth, years: [2026] },
-                { id: 'szentkiraly-paradicsom', label: t.tomato, years: [2026] },
-                { id: 'szentkiraly-meresek', label: t.further, years: [2026] },
-                { id: 'szentkiraly-photos', label: t.photos, years: [2025] },
-            ]),
+                split('szentkiraly-timeline', t.structure, ONION_YEARS),
+                split('szentkiraly-temp', t.temp, ONION_YEARS),
+                { id: 'szentkiraly-fejlodes', label: t.growth },
+                { id: 'szentkiraly-meresek', label: t.further },
+                { id: 'szentkiraly-photos', label: t.photos },
+            ],
+        },
+        // the tomato field is its own chapter (ticket 033); its id keeps old ?section=szentkiraly-paradicsom links
+        {
+            id: 'szentkiraly-paradicsom',
+            label: t.szkTomato,
+            component: <SzentkiralyTomatoCombinedPage />,
+            subsections: [
+                { id: 'paradicsom-info', label: t.site },
+                { id: 'paradicsom-talajszerkezet', label: t.structure },
+                { id: 'paradicsom-homerseklet', label: t.temp },
+                { id: 'paradicsom-meresek', label: t.further },
+            ],
         },
         {
             id: 'kecskemet',
             label: 'Kecskemét-\nBorbás',
             component: <KecskemetCombinedPage />,
-            ...site('kecskemet', [
+            subsections: [
                 { id: 'kecskemet-info', label: t.site },
                 { id: 'kecskemet-timeline', label: t.structure },
                 { id: 'kecskemet-photos', label: t.photos },
-            ]),
+            ],
         },
         {
             id: 'lakitelek',
             label: 'Lakitelek',
             component: <LakitelekCombinedPage />,
-            ...site('lakitelek', [
+            subsections: [
                 { id: 'lakitelek-info', label: t.site },
-                { id: 'lakitelek-chart', label: t.seven, split: true },
+                split('lakitelek-chart', t.seven, LAKITELEK_YEARS),
                 { id: 'lakitelek-talajelet', label: t.life },
-                { id: 'lakitelek-meresek', label: t.further, years: [2026] },
-                { id: 'lakitelek-photos', label: t.photos, split: true },
-            ]),
+                { id: 'lakitelek-meresek', label: t.further },
+                split('lakitelek-photos', t.photos, LAKITELEK_YEARS),
+            ],
         },
         ]
-    }, [selected, toggle, t])
+    }, [t])
 
     return (
-        <SeasonProvider years={SEASON_YEARS}>
-            <ScrollLayout
+        <ScrollLayout
                 sections={sections}
                 resetEventName="reset-research-scroll"
                 end={
@@ -176,6 +162,5 @@ function ResearchSections() {
                     />
                 }
             />
-        </SeasonProvider>
     )
 }

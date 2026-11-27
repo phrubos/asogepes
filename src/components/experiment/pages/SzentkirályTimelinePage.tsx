@@ -6,7 +6,6 @@ import Timeline from '../Timeline'
 import { szentkiralySeasons, findSeason } from '@/lib/seasons'
 import { useSeason } from '../season/SeasonContext'
 import { SeasonLabel } from '../season/SeasonOnly'
-import YearBridge from '../season/YearBridge'
 import styles from './SzentkirályTimelinePage.module.css'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { useResearchData } from '@/lib/i18n/useResearchData'
@@ -62,7 +61,6 @@ export default function SzentkirályTimelinePage() {
           }))}
           cards={ll.cards.map((c) => ({ key: c.treatmentId, title: c.title, text: c.text }))}
           summary={ll.summary}
-          aside={<YearBridge site={site} />}
           uniform
         />
       </motion.div>

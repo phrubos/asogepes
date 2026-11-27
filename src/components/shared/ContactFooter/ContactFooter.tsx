@@ -16,7 +16,6 @@ const TEXT = bilingual(
     pages: { home: 'Főoldal', problem: 'Probléma', technology: 'Technológia', research: 'Kutatás' } as Record<PageKey, string>,
     pagesTitle: 'Oldalak',
     contact: 'Kapcsolat',
-    behind: 'A kutatás mögött',
     route: 'Útvonal',
     mapNewTab: ' (térkép, új lapon)',
     newTab: 'új lapon',
@@ -28,7 +27,6 @@ const TEXT = bilingual(
     pages: { home: 'Home', problem: 'Problem', technology: 'Technology', research: 'Research' },
     pagesTitle: 'Pages',
     contact: 'Contact',
-    behind: 'Behind the research',
     route: 'Directions',
     mapNewTab: ' (map, opens in a new tab)',
     newTab: 'opens in a new tab',
@@ -169,6 +167,36 @@ function ContactRows({ c }: { c: PartnerContact }) {
   )
 }
 
+/**
+ * Desktop card of one partner (ticket 031, canvas variant 2, user 2026-11-23): its own logo heads its
+ * own contacts, so it is clear whose phone and address are read.
+ */
+function PartnerCard({ c }: { c: PartnerContact }) {
+  const locale = useLocale()
+  const t = TEXT[locale]
+  const p = partnerOf(c)
+  const name = locale === 'en' ? p?.nameEn ?? c.partner : c.partner
+  return (
+    <section className={styles.partner} aria-label={name}>
+      <div className={styles.cardHead}>
+        {p && (
+          <a
+            href={c.web?.href ?? p.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${name} – ${titleOf(c, locale)} (${t.newTab})`}
+            className={styles.logoLink}
+          >
+            <Logo partner={p} className={styles.cardLogo} />
+          </a>
+        )}
+        <h2 className={styles.label}>{titleOf(c, locale)}</h2>
+      </div>
+      <ContactRows c={c} />
+    </section>
+  )
+}
+
 /** Phone/tablet "soil profile" column of one partner (variant E): logo, role, then the links stacked */
 function SoilPartner({ c }: { c: PartnerContact }) {
   const locale = useLocale()
@@ -217,7 +245,7 @@ function SoilPartner({ c }: { c: PartnerContact }) {
 
 /**
  * Who to contact, at the end of every page (ticket 023, canvas variant 5).
- * Desktop: four columns (partners' logos · pages · Agroskill · NJE KVK) and a © line.
+ * Desktop: pages, then one card per partner headed by its logo (ticket 031), and a © line.
  * <=1024px (variant E, user 2026-11-14): the partners side by side in two short columns, © and socials
  * on one bottom line; the soil background itself is drawn by the footer element (PageEnd, layout/Footer).
  * On phones the desktop columns, pages and logo row are hidden.
@@ -229,16 +257,11 @@ export default function ContactFooter() {
   const t = TEXT[locale]
   const currentPage = pageFromPath(pathname)
   const soilId = useId()
-  const nje = PARTNERS.find((p) => p.name === 'Neumann János Egyetem')
-  const agro = PARTNERS.find((p) => p.name === 'Agroskill Kft.')
 
   return (
     <div className={styles.contact}>
       {CONTACTS.map((c) => (
-        <section key={c.partner} className={styles.partner} aria-label={locale === 'en' ? partnerOf(c)?.nameEn ?? c.partner : c.partner}>
-          <h2 className={styles.label}>{titleOf(c, locale)}</h2>
-          <ContactRows c={c} />
-        </section>
+        <PartnerCard key={c.partner} c={c} />
       ))}
 
       <section className={styles.soil} aria-labelledby={soilId}>
@@ -284,30 +307,6 @@ export default function ContactFooter() {
           })}
         </ul>
       </nav>
-
-      <div className={styles.brand}>
-        <h2 className={styles.label}>{t.behind}</h2>
-        <div className={styles.logos}>
-          {[nje, agro].map((p) =>
-            p ? (
-              <a
-                key={p.href}
-                href={p.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={
-                  locale === 'en'
-                    ? `${p.nameEn} – ${p.detailEn} (${t.newTab})`
-                    : `${p.name} – ${p.detail} (${t.newTab})`
-                }
-                className={styles.logoLink}
-              >
-                <Logo partner={p} className={p === nje ? styles.logoNje : styles.logoAgro} />
-              </a>
-            ) : null,
-          )}
-        </div>
-      </div>
 
       <div className={styles.legal}>
         <span>{t.legal}</span>

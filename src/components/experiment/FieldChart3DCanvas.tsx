@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, type CSSProperties } from 'react'
 import * as THREE from 'three'
+import { ZONE_HEX, ZONE_CSS, zoneOf, type Zone } from './looseZones'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Info, X, Rotate3d } from 'lucide-react'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
@@ -31,6 +32,8 @@ interface FieldChart3DCanvasProps {
     monthLabels?: string[]
     /** Machine models after the names (known for 2025 only) */
     showMachines?: boolean
+    /** The season, written large in the background so the two charts are never mixed up */
+    year?: number
 }
 
 /*
@@ -38,42 +41,38 @@ interface FieldChart3DCanvasProps {
  * carries plants, the parcel signs stand under the block, the cylinders hang from the surface into the soil, and their
  * colour says where the loose layer ends (<= 10 cm red, 10-25 cm yellow, > 25 cm green). A fixed,
  * schematic penetrometer at the left edge explains what the length means: the depth where the
- * probe meets the compact layer. It is pushed in once (tip to 41 cm, needle to 200 psi) when the
+ * probe meets the compact layer. It is pushed in once (tip to plot I's first value, needle to 200 psi) when the
  * chart opens.
  */
 
 const DEFAULT_MONTHS = ['Május', 'Június', 'Augusztus']
 
-type Zone = 'red' | 'yellow' | 'green'
-const ZONE_HEX: Record<Zone, number> = { red: 0xd0563f, yellow: 0xe2b93b, green: 0x74ad5c }
-const ZONE_CSS: Record<Zone, string> = { red: '#d0563f', yellow: '#e2b93b', green: '#74ad5c' }
 const ZONE_TEXTS: Record<'hu' | 'en', Record<Zone, string>> = {
-    hu: { red: '10 cm-en belül tömör', yellow: '10–25 cm között tömörödik', green: '25 cm alatt is laza' },
-    en: { red: 'compact within 10 cm', yellow: 'compacts between 10 and 25 cm', green: 'still loose below 25 cm' },
+    hu: { red: '10 cm-en belül tömör', yellow: '10–25 cm között tömörödik', green: '25 cm alatt is optimálisan laza' },
+    en: { red: 'compact within 10 cm', yellow: 'compacts between 10 and 25 cm', green: 'still optimally loose below 25 cm' },
 }
 const UI = {
     hu: {
         surface: 'felszín',
         plot: (n: string) => `${n} parcella`,
-        loose: 'Laza réteg',
+        loose: 'Optimálisan laza réteg',
         hideKey: 'Jelmagyarázat elrejtése',
         showKey: 'Jelmagyarázat mutatása',
-        cylinder: 'A henger a felszíntől a tömör rétegig ér: ott éri el a penetrométer a 20 bart.',
+        cylinder: 'A henger az optimálisan laza réteg: a felszíntől addig ér, ahol a penetrométer eléri a 20 bart.',
         best: 'Legnagyobb hatékonyság',
         controls: 'Bal klikk: forgatás · Jobb klikk: mozgatás · Görgő: zoom · Kattintás egy hengerre: érték',
     },
     en: {
         surface: 'surface',
         plot: (n: string) => `Plot ${n.replace('.', '')}`,
-        loose: 'Loose layer',
+        loose: 'Optimally loose layer',
         hideKey: 'Hide the key',
         showKey: 'Show the key',
-        cylinder: 'Each cylinder runs from the surface down to the compact layer, where the penetrometer reaches 20 bar.',
+        cylinder: 'Each cylinder is the optimally loose layer: it runs from the surface down to where the penetrometer reaches 20 bar.',
         best: 'Most effective',
         controls: 'Left click: rotate · Right click: pan · Wheel: zoom · Click a cylinder: value',
     },
 }
-const zoneOf = (cm: number): Zone => (cm <= 10 ? 'red' : cm <= 25 ? 'yellow' : 'green')
 const fmtCmIn = (locale: 'hu' | 'en') => (v: number) => {
     const s = (Math.round(v * 10) / 10).toString()
     return locale === 'en' ? s : s.replace('.', ',')
@@ -86,7 +85,6 @@ const MONTH_Z = [1.1, -0.6, -2.3]
 const Z_FRONT = 2.2
 const Z_BACK = -3.4
 const CYL_R = 0.4
-const PEN_CM = 41      // where the schematic probe tip rests
 const GAUGE_PSI = 1500 // full scale of the Imants dial
 const NEEDLE_PSI = 200 // where the needle stops when the probe is in
 const PSI_PER_BAR = 14.5038
@@ -313,7 +311,7 @@ function makePenetrometer() {
     return { group: g, draw: gauge.draw }
 }
 
-export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen = false, monthLabels = DEFAULT_MONTHS, showMachines = true }: FieldChart3DCanvasProps) {
+export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen = false, monthLabels = DEFAULT_MONTHS, showMachines = true, year }: FieldChart3DCanvasProps) {
     const locale = useLocale()
     const fmtCm = fmtCmIn(locale)
     const ZONE_TEXT = ZONE_TEXTS[locale]
@@ -499,7 +497,9 @@ export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen 
         const machineOf = (num: string, treatment: string) => {
             if (!showMachines || !/ásógép|spading/i.test(treatment)) return ''
             if (num === 'I.') return ' (40SX)'
-            if (['II.', 'III.', 'VI.', 'VII.'].includes(num)) return ' (38SX)'
+            // subsoiling + spading (II., VI.) was the 38WX, plain spading the 38SX (user, 2026-11-23)
+            if (['II.', 'VI.'].includes(num)) return ' (38WX)'
+            if (['III.', 'VII.'].includes(num)) return ' (38SX)'
             return ''
         }
 
@@ -569,7 +569,9 @@ export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen 
 
         // schematic penetrometer at the left edge, pushed in once when the chart opens
         const pen = makePenetrometer()
-        const penRestY = -PEN_CM * S
+        // the probe tip rests at plot I's first measurement, the one beside it (2025: 31 cm, 2026: 41 cm; client 2026-11-27)
+        const penCm = parcels.length ? valuesOf(parcels[0])[0] : 41
+        const penRestY = -penCm * S
         pen.group.position.set(xL + 0.85, reduced ? penRestY : 0, Z_FRONT - 0.3)
         pen.draw(reduced ? NEEDLE_PSI : 0)
         scene.add(pen.group)
@@ -712,6 +714,21 @@ export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen 
         <div style={{ position: 'relative', width: '100%', height: '100%', minHeight: '400px', borderRadius: '12px', overflow: 'hidden' }}>
             {/* absolute: a % height resolves to 0 when the embedding parent has no fixed height */}
             <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />
+
+            {/* The season as a small label at the top, full screen only (the embedded chart has it in its header; client 2026-11-27) */}
+            {year && isFullscreen && (
+                <div
+                    aria-hidden="true"
+                    style={{
+                        position: 'absolute', top: '20px', left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none', zIndex: 1,
+                        padding: '4px 14px', borderRadius: '999px', border: '1px solid rgba(212, 168, 75, 0.35)', background: 'rgba(26, 23, 20, 0.6)',
+                        fontFamily: 'var(--font-fraunces), Georgia, serif', fontWeight: 600, fontSize: '18px', lineHeight: 1.3, letterSpacing: '0.04em',
+                        color: '#d4a84b',
+                    }}
+                >
+                    {year}
+                </div>
+            )}
 
             {/* Rotation hint (top right): tells that the block can be turned; not a control */}
             <div

@@ -11,15 +11,13 @@ import { researchData } from '@/lib/i18n/useResearchData'
 
 const TEXT = bilingual(
   {
-    years: `${HERO_YEARS.join(' és ')}, ${HERO_YEARS.length === 2 ? 'két' : HERO_YEARS.length} tenyészidő`,
+    years: `${HERO_YEARS.join(' és ')}, ${HERO_YEARS.length === 2 ? 'két' : HERO_YEARS.length} tenyészév`,
     mapLabel: 'Magyarország: a három kísérleti helyszín Kecskemét környékén, a Duna–Tisza közén',
     sites: 'helyszín',
     around: 'Kecskemét környékén',
     jump: 'Ugrás a szakaszhoz',
     tap: 'Koppints a helyszínekért',
     hover: 'Vidd fölé az egeret a helyszínekért',
-    measured: 'mért évad',
-    notMeasured: 'nem mért',
     country: 'Magyarország',
   },
   {
@@ -30,8 +28,6 @@ const TEXT = bilingual(
     jump: 'Go to the section',
     tap: 'Tap for the sites',
     hover: 'Hover over the sites',
-    measured: 'measured season',
-    notMeasured: 'not measured',
     country: 'Hungary',
   },
 )
@@ -60,14 +56,14 @@ const GEO = {
     W: 540, H: 620, closed: [20, 95, 5], open: [40, 40, 4.6], city: 2.9,
     inset: { x: 48, y: 364, w: 444, h: 182 }, caption: 390,
     pins: { szentkiraly: [300, 436], kecskemet: [140, 454], lakitelek: [410, 456] } as Record<string, number[]>,
-    r: 15, name: 16, tag: 13,
+    r: 15, name: 16,
     leader: [[330, 323], [355, 350], [355, 482]], callout: { x: 48, w: 444, title: 20, sub: 14 },
   },
   phone: {
     W: 350, H: 460, closed: [12, 62, 3.15], open: [25, 22, 3], city: 4.6,
     inset: { x: 16, y: 236, w: 318, h: 170 }, caption: 260,
     pins: { szentkiraly: [190, 290], kecskemet: [76, 310], lakitelek: [280, 310] } as Record<string, number[]>,
-    r: 14, name: 15, tag: 13,
+    r: 14, name: 15,
     leader: [[207, 205], [228, 230], [228, 334]], callout: { x: 16, w: 318, title: 17, sub: 14 },
   },
 }
@@ -295,9 +291,6 @@ export default function HungaryMap({ onLocationClick }: HungaryMapProps) {
             const on = hl === s.id
             const twoLines = phone && s.name.includes('-')
             const nameY = y + g.r + 22
-            const tagY = nameY + (twoLines ? 30 : 12)
-            const tagW = 30
-            const tagsX = x - (HERO_YEARS.length * (tagW + 4) - 4) / 2
             return (
               <g
                 key={s.id}
@@ -324,18 +317,6 @@ export default function HungaryMap({ onLocationClick }: HungaryMapProps) {
                 ) : (
                   <text x={x} y={nameY} textAnchor="middle" fontSize={g.name} className={styles.name}>{s.name}</text>
                 )}
-                {HERO_YEARS.map((yr, i) => {
-                  const has = s.years.includes(yr)
-                  const tx = tagsX + i * (tagW + 4)
-                  return (
-                    <g key={yr}>
-                      <rect x={tx + 0.5} y={tagY + 0.5} width={tagW - 1} height={19} rx={5} className={has ? styles.tag : styles.tagOff} />
-                      <text x={tx + tagW / 2} y={tagY + 14} textAnchor="middle" fontSize={g.tag} className={has ? styles.tagText : styles.tagTextOff}>
-                        {String(yr).slice(2)}
-                      </text>
-                    </g>
-                  )
-                })}
               </g>
             )
           })}
@@ -353,10 +334,8 @@ export default function HungaryMap({ onLocationClick }: HungaryMapProps) {
             <strong>{site.name}:</strong> {site.tip}
           </span>
         ) : (
-          <span className={`${styles.legend} ${styles.tip}`}>
-            <span><i className={styles.keyOn} />{t.measured}</span>
-            <span><i className={styles.keyOff} />{t.notMeasured}</span>
-          </span>
+          // no year key: the client asked for no 25 / 26 marks on the hero (2026-11-27)
+          <span />
         )}
         {!phone && <span className={styles.country}>{t.country}</span>}
       </div>

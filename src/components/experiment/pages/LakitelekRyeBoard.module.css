@@ -413,32 +413,6 @@
   color: #a89c8c;
 }
 
-.zTexts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding-top: var(--space-md);
-}
-
-.zText {
-  margin: 0;
-  max-width: 34rem;
-  font-size: var(--text-xl);
-  line-height: 1.55;
-}
-
-.zAbove .zText {
-  margin-bottom: var(--space-xs);
-}
-
-.zNote {
-  margin: 0;
-  max-width: 34rem;
-  font-size: var(--text-base);
-  line-height: 1.5;
-  color: var(--color-gold-light);
-}
-
 .zoomNav {
   flex: none;
   display: flex;
@@ -578,21 +552,39 @@
 }
 
 /* ---------- Card for the chosen parcel ---------- */
+/* One row: name | three numbers | stepper, split by hairlines, all centred (mockup A, 2026-11-27) */
 .card {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr) 260px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-lg);
-  align-items: start;
-  padding: 20px var(--space-lg);
+  align-items: center;
+  padding: var(--space-lg) 28px;
   border-radius: var(--radius-xl);
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: #201a16;
+}
+
+.cardMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.cardNav {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-sm);
+  padding-left: 28px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .cardHead {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  min-width: 0;
 }
 
 .cardKicker {
@@ -620,49 +612,66 @@
   color: #a89c8c;
 }
 
-.cardText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.cardText p {
-  margin: 0;
-  font-size: var(--text-lg);
-  line-height: 1.6;
-}
-
-.cardText .note {
-  font-size: var(--text-base);
-  line-height: 1.55;
-  color: var(--color-gold-light);
-}
-
 .values {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
   margin: 0;
-  font-family: var(--font-mono, monospace);
-  font-size: var(--text-md);
 }
 
 .values > div {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-sm) 12px;
-  border-radius: var(--radius-md);
-  background: #2a221d;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 28px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .values dt {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: #a89c8c;
 }
 
 .values dd {
   margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-4xl);
   font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.values small {
+  margin-left: 3px;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: #a89c8c;
+}
+
+/* the numbers share one bottom line even when a label wraps (phones: "laza / réteg") */
+.values > div {
+  justify-content: space-between;
+}
+
+/* narrow laptops: name, numbers and stepper do not fit one row; the numbers go under the name */
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .cardMain {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+
+  .values {
+    justify-content: start;
+  }
+
+  .values > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 
 .foot {
@@ -887,18 +896,6 @@
     font-size: var(--text-lg);
   }
 
-  .zTexts {
-    padding-top: 0;
-  }
-
-  .zText {
-    font-size: var(--text-base);
-  }
-
-  .zNote {
-    font-size: var(--text-md);
-  }
-
   .back {
     margin-left: 0;
   }
@@ -907,28 +904,46 @@
     display: none;
   }
 
-  .card {
+  /* phones/tablets: name, then the three numbers in a row under a hairline, then the stepper */
+  .card,
+  .cardMain {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    align-items: stretch;
+    gap: var(--space-md);
+  }
+
+  .card {
     padding: var(--space-md);
   }
 
-  .cardText p {
-    font-size: var(--text-base);
-  }
-
   .values {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    font-size: var(--text-sm);
+    padding-top: var(--space-md);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .values > div {
-    flex-direction: column;
-    gap: 2px;
-    padding: var(--space-sm) var(--space-sm);
+    padding: 0 12px;
+  }
+
+  .values > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .values dt {
+    white-space: normal;
+  }
+
+  .values dd {
+    font-size: var(--text-2xl);
+  }
+
+  .cardNav {
+    justify-content: space-between;
+    padding-left: 0;
+    border-left: 0;
   }
 
   /* the overview in the photo viewer: 1040 px wide (labels >= 12 px), scrolled sideways by finger */

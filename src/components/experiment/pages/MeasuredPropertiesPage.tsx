@@ -3,7 +3,6 @@
 import { motion } from 'framer-motion'
 import { ClipboardList } from 'lucide-react'
 import { MEASURED_PROPERTIES, POINTS_2026 } from '@/lib/methodology'
-import { RESEARCH_YEARS } from '@/lib/seasons'
 import styles from './SzentkirályTimelinePage.module.css'
 import own from './MethodologyBlocks.module.css'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
@@ -24,27 +23,16 @@ export default function MeasuredPropertiesPage() {
         <h3 className={styles.headerTitle}>{en ? 'What we measure in the fields' : 'Mit mérünk a táblákon'}</h3>
         <p className={own.lead}>
           {en
-            ? 'The measuring points are fixed by GPS coordinates, so we measure in the same place on every measuring day. In 2026 several new properties were added to soil compaction and temperature.'
-            : 'A mérési pontok GPS-koordinátával vannak kijelölve, így minden mérésnapon ugyanott mérünk. 2026-ban a talaj tömörödöttsége és hőmérséklete mellé több új jellemző került.'}
+            ? 'The measuring points are fixed by GPS coordinates, so we measured in the same place on every measuring day. In 2026 several new parameters were added to soil compaction and temperature.'
+            : 'A mérési pontok GPS-koordinátával vannak kijelölve, így minden mérésnapon ugyanott mértünk. 2026-ban a talaj tömörödöttsége és hőmérséklete mellé több új paraméter került.'}
         </p>
       </motion.div>
 
-      <ul className={own.grid} aria-label={en ? 'Measured properties' : 'Mért jellemzők'}>
+      <ul className={own.grid} aria-label={en ? 'Measured parameters' : 'Mért paraméterek'}>
         {props.map((p) => (
           <li key={p.name} className={own.card}>
-            <div className={own.cardTop}>
-              <span className={own.cardName}>{p.name}</span>
-              <span className={own.years}>
-                {RESEARCH_YEARS.map((y) => {
-                  const on = p.years.includes(y)
-                  return (
-                    <span key={y} className={on ? own.yearOn : own.yearOff} title={on ? `${y}: ${en ? 'measured' : 'mértük'}` : `${y}: ${en ? 'not measured' : 'nem mértük'}`}>
-                      {String(y).slice(2)}
-                    </span>
-                  )
-                })}
-              </span>
-            </div>
+            {/* no 25 / 26 year marks (client, 2026-11-27) */}
+            <span className={own.cardName}>{p.name}</span>
             <span className={own.cardWhat}>{p.what}</span>
             <span className={own.cardMeta}>
               <span className={own.unit}>{p.unit}</span> · {p.how}
@@ -62,10 +50,6 @@ export default function MeasuredPropertiesPage() {
             </li>
           ))}
         </ul>
-        <span className={own.legend}>
-          <span><i className={own.keyOn} />{en ? 'season measured' : 'mért évad'}</span>
-          <span><i className={own.keyOff} />{en ? 'not measured' : 'nem mért'}</span>
-        </span>
       </div>
     </div>
   )

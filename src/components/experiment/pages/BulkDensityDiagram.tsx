@@ -28,9 +28,9 @@ const LABEL_EN = [
   'the lifted, capped cylinder on the surface',
 ]
 const LABEL = [
-  'a henger a gödör alján áll',
+  'a henger a szelvény alján áll',
   'a henger 10–15 cm mélyen a talajban',
-  'a henger körül kiásott föld',
+  'a henger körül kiásott talaj',
   'a kiemelt, lezárt henger a felszínen',
   '100 cm³ talaj a hengerben',
 ]

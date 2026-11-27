@@ -9,8 +9,8 @@ import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
 
 const TEXT = bilingual(
-  { back: 'Vissza', again: 'Elölről', next: 'Tovább', swipe: 'Lapozni oldalra húzással is lehet' },
-  { back: 'Back', again: 'Start again', next: 'Next', swipe: 'You can also swipe sideways' },
+  { back: 'Vissza', again: 'Elölről', next: 'Tovább', swipe: 'Lapozni oldalra húzással is lehet', of: (s: number, n: number) => `${s}. lépés / ${n}` },
+  { back: 'Back', again: 'Start again', next: 'Next', swipe: 'You can also swipe sideways', of: (s: number, n: number) => `Step ${s} of ${n}` },
 )
 
 /** Height of the sticky MobileSectionBar (shared/ScrollLayout) plus a little air */
@@ -38,8 +38,11 @@ interface StoryProps {
 }
 
 /**
- * A chart told in steps: numbered chapters on the left (the current one open, the done ones gold),
- * the chart on the right, Vissza / Tovább under the chapters. The reader steps; nothing runs by itself.
+ * A chart told in steps: a row of numbered step buttons on top (the done ones gold, the title on hover and
+ * focus), under it only the open chapter, the chart on the right, Vissza / Tovább at the bottom left.
+ * The left column stays shorter than the chart, so the buttons do not move from step to step
+ * (client 2026-11-27, variant A: https://claude.ai/artifact/FQd5NegJ77L8ur254dLepE; the full title list
+ * pushed Tovább below the screen). The reader steps; nothing runs by itself.
  * Phones: the current chapter, the chart, then the buttons; a sideways swipe steps too, and after a
  * step the block scrolls back into view if the chapter text has gone above the sticky bar.
  */
@@ -90,36 +93,34 @@ export default function Story({ label, chapters, step, onStep, stage, footer, cl
       onTouchEnd={onTouchEnd}
       onTouchCancel={() => { touchStart.current = null }}
     >
-      <div className={styles.bar} aria-hidden="true">
-        {chapters.map((_, i) => (
-          <span key={i} className={i < step ? styles.barOn : undefined} />
-        ))}
-      </div>
-
-      <ol className={styles.chapters} aria-label={label}>
+      <ol className={styles.steps} aria-label={label}>
         {chapters.map((c, i) => {
           const on = i + 1 === step
           const done = i + 1 < step
           return (
-            <li key={c.title} className={`${styles.chapter} ${on ? styles.chapterOn : ''}`}>
+            <li key={c.title}>
               <button
                 type="button"
-                className={`${styles.chapterButton} ${done ? styles.done : ''}`}
+                className={`${styles.step} ${on ? styles.stepOn : done ? styles.stepDone : ''}`}
                 aria-current={on ? 'step' : undefined}
+                aria-label={`${i + 1}. ${c.title}`}
                 onClick={() => go(i + 1)}
               >
-                <span className={styles.num}>{i + 1}</span>
-                <span className={styles.chapterTitle}>{c.title}</span>
+                {i + 1}
+                <span className={styles.stepTip} aria-hidden="true">{c.title}</span>
               </button>
-              {on && (
-                <p key={step} className={styles.body} aria-live="polite">
-                  {c.body}
-                </p>
-              )}
             </li>
           )
         })}
       </ol>
+
+      <div className={styles.open} aria-live="polite">
+        <span className={styles.openKicker}>{t.of(step, n)}</span>
+        <h4 className={styles.openTitle}>{chapters[step - 1].title}</h4>
+        <p key={step} className={styles.body}>
+          {chapters[step - 1].body}
+        </p>
+      </div>
 
       <div className={styles.stage}>
         {stage}

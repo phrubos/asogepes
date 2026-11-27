@@ -10,7 +10,7 @@ const TEXT = bilingual({ year: 'Év', earlierYear: 'Korábbi év', earlier: 'Kor
 const MAX_BUTTONS = 4
 
 /**
- * ÉV control under a block title. It sets the page-wide season, so every block follows.
+ * ÉV control of one block (ticket 033: Helyszín adatok), it changes that block only.
  * Up to four years are buttons; from five, the older ones move into a "Korábbi" menu.
  */
 /** `small`: badge height on desktop, to sit next to a page badge. */

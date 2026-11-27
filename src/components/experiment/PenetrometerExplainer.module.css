@@ -25,6 +25,11 @@
   font-family: var(--font-body);
 }
 
+/* the axis colour, quieter: a name, not a value */
+.axisName {
+  opacity: 0.7;
+}
+
 .cross {
   transition: opacity var(--dur-base) var(--ease-out);
 }

@@ -479,8 +479,11 @@ em {
 
 /* lay out every section for real while the page is placed: the content-visibility estimates (100vh a
    section) put the anchor thousands of px off. Once rendered, `contain-intrinsic-size: auto` remembers
-   the real heights, so the sections can skip again afterwards without moving anything. */
-html[data-lang-switch] * {
+   the real heights, so the sections can skip again afterwards without moving anything.
+   data-placing: a ScrollLayout jump (menu, "Részletek", back button) is under way. Without it a target
+   inside a skipped section reports a stale position and the page lands on another block. */
+html[data-lang-switch] *,
+html[data-placing] * {
     content-visibility: visible !important;
 }
 

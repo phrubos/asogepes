@@ -33,6 +33,9 @@
         font-size: var(--text-sm);
     }
 
+    .badgeLogo,
+    .badgeDivider { height: 24px; }
+
     .heroTitle {
         margin-bottom: 0.25vh;
     }
@@ -143,6 +146,14 @@
             rgba(0, 0, 0, 0) 100%);
 }
 
+/* Wide screens: the copy and the season card sit in the header's 1400px frame instead of hugging the screen edges */
+@media (min-width: 1025px) {
+    .hero {
+        padding-left: max(var(--space-2xl), calc((100% - 1400px) / 2));
+        padding-right: max(var(--space-2xl), calc((100% - 1400px) / 2));
+    }
+}
+
 /* ... */
 .heroContent {
     position: relative;
@@ -164,10 +175,27 @@
     font-size: clamp(0.75rem, 1.5vw, 0.95rem);
     font-family: var(--font-display);
     color: var(--color-gold);
-    margin-bottom: var(--space-lg);
+    /* a little air, so the logos belong to the title block rather than sitting on a level of their own (ticket 031) */
+    margin-bottom: var(--space-xl);
     animation: fadeInUp 0.8s ease both;
     letter-spacing: 0.02em;
     font-weight: 500;
+}
+
+/* Partner logos: one height for both (user 11-23), the width follows each file's ratio (never stretched);
+   a hairline between them */
+.badgeLogo {
+    display: block;
+    flex: none;
+    width: auto;
+    height: 30px;
+}
+
+.badgeDivider {
+    flex: none;
+    width: 1px;
+    height: 30px;
+    background: rgba(245, 240, 232, 0.3);
 }
 
 .heroTitle {
@@ -256,7 +284,8 @@
     /* Improved contrast from 0.85 */
     max-width: 38rem;
     /* ~600px */
-    margin: 0 0 var(--space-4xl);
+    /* title, subtitle, figures and button read as one block (ticket 031, canvas variant 1) */
+    margin: 0 0 var(--space-2xl);
     animation: fadeInUp 0.8s ease 0.3s both;
     line-height: 1.6;
     font-weight: 400;
@@ -271,8 +300,6 @@
     justify-content: flex-start;
     gap: var(--space-3xl);
     animation: fadeInUp 0.8s ease 0.4s both;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-    padding-top: var(--space-2xl);
 }
 
 .stat {
@@ -317,6 +344,46 @@
     /* Improved contrast from 0.6 */
     margin-top: var(--space-xs);
     font-weight: 400;
+}
+
+/* The soil's surface at the hero's bottom edge (ticket 031, canvas variant 1): the footer's irregular
+   gold line (SoilHorizon), filled below with the footer's top colour, so the hero ends on the ground
+   it lifts off. Two drawings keep the waves their size; the stroke never stretches. */
+.edge {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 32px;
+    pointer-events: none;
+}
+
+.edge path {
+    fill: rgba(20, 17, 14, 1);
+}
+
+/* the line only along the surface, not round the filled shape */
+.edge .edgeLine {
+    fill: none;
+    stroke: rgba(212, 168, 75, 0.35);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.edgeNarrow {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .edgeWide {
+        display: none;
+    }
+
+    .edgeNarrow {
+        display: block;
+    }
 }
 
 /* CTA Button */
@@ -401,9 +468,31 @@
         padding-top: calc(100vw * 16 / 9 * 0.6);
     }
 
-    /* two figures in one row; the field count is told by the research page */
+    .heroBadge {
+        gap: var(--space-md);
+    }
+
+    .badgeLogo,
+    .badgeDivider { height: 22px; }
+
+    /* two figures in one row, the field count as a full-width row under them (ticket 031, variant 2):
+       number left, label and sublabel beside it */
     .stat:nth-child(3) {
-        display: none;
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: var(--space-md);
+        align-items: center;
+        padding-top: var(--space-md);
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .stat:nth-child(3) .statNumber {
+        grid-row: span 2;
+    }
+
+    .stat:nth-child(3) .statSublabel {
+        margin-top: var(--space-xs);
     }
 
     /* no parallax on phones (Hero.tsx), so no layer of its own either */
@@ -434,7 +523,7 @@
 /* Every season in one glance (bottom right on desktop, under the CTA on phones) */
 .seasonCard {
     position: absolute;
-    right: var(--space-2xl);
+    right: max(var(--space-2xl), calc((100% - 1400px) / 2));
     bottom: 80px;
     z-index: 1;
     width: 340px;

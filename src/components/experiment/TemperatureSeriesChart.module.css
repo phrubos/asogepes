@@ -350,3 +350,66 @@
     outline-offset: 2px;
   }
 }
+
+/* Hover, as the 2025 onion chart: the day's date lights up, the bar under the pointer brightens
+   with a glow behind it. Mouse only; nothing is hidden behind it.
+   The plot is aria-hidden (the day's aria-label reads the values), and globals.css gives every
+   [aria-hidden] element pointer-events: none, so the bars never got :hover. Turn it back on. */
+.plot {
+  pointer-events: auto;
+}
+
+.track {
+  position: relative;
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 60px;
+  height: 80px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-round);
+  background: rgba(255, 255, 255, 0.5);
+  filter: blur(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.track:has(.barSpade)::before {
+  background: var(--color-accent);
+}
+
+.bar {
+  position: relative;
+  transition: filter var(--dur-slow) var(--ease-out);
+}
+
+.date {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .day:hover .date {
+    background-color: rgba(212, 168, 75, 0.15);
+    color: var(--color-gold);
+    transform: scale(1.05);
+  }
+
+  .track:hover::before {
+    opacity: 0.4;
+  }
+
+  .track:has(.barSpade):hover::before {
+    opacity: 0.6;
+  }
+
+  .track:hover .bar {
+    filter: brightness(1.2);
+  }
+}

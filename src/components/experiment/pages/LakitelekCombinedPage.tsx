@@ -6,21 +6,22 @@ import LakitelekPhotosPage from './LakitelekPhotosPage'
 import LakitelekSoilLifePage from './LakitelekSoilLifePage'
 import FurtherMeasuresPage from './FurtherMeasuresPage'
 import SiteBlocks, { type SiteBlock } from '../season/SiteBlocks'
+import { LAKITELEK_YEARS } from '@/lib/seasons'
 import styles from './CombinedPage.module.css'
 
-/** Each block with the seasons it has; the 25 / 26 chips of the site narrow them (ticket 015) */
+/** Helyszín adatok has an ÉV switch (ticket 033); the chart and the photos show both years, one under the other */
 const blocks: SiteBlock[] = [
-    { id: 'lakitelek-info', component: <LakitelekInfoPage />, years: [2025, 2026], once: true },
-    { id: 'lakitelek-chart', component: <LakitelekChartPage />, years: [2025, 2026] },
-    { id: 'lakitelek-talajelet', component: <LakitelekSoilLifePage />, years: [2025, 2026], once: true, phoneHeight: 930 },
+    { id: 'lakitelek-info', component: <LakitelekInfoPage />, years: LAKITELEK_YEARS, toggle: 'evad-lk' },
+    { id: 'lakitelek-chart', component: <LakitelekChartPage />, years: LAKITELEK_YEARS },
+    { id: 'lakitelek-talajelet', component: <LakitelekSoilLifePage />, years: LAKITELEK_YEARS, once: true, phoneHeight: 930 },
     { id: 'lakitelek-meresek', component: <FurtherMeasuresPage site="lakitelek" />, years: [2026], phoneHeight: 730 },
-    { id: 'lakitelek-photos', component: <LakitelekPhotosPage />, years: [2025, 2026] },
+    { id: 'lakitelek-photos', component: <LakitelekPhotosPage />, years: LAKITELEK_YEARS },
 ]
 
 export default function LakitelekCombinedPage() {
     return (
         <div className={`${styles.combinedWrapper} ${styles.site}`}>
-            <SiteBlocks site="lakitelek" blocks={blocks} sectionClass={styles.section} />
+            <SiteBlocks blocks={blocks} sectionClass={styles.section} />
         </div>
     )
 }

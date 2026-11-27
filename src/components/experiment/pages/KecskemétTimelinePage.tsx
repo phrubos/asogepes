@@ -42,7 +42,7 @@ export default function KecskemétTimelinePage() {
         {data.chartData && (
           <Timeline
             data={data.chartData}
-            title={en ? `Change in the depth of the loose soil layer over ${data.chartData.length} months` : `A laza talajréteg mélységének változása ${data.chartData.length} hónap alatt`}
+            title={en ? `Change in the depth of the optimally loose soil layer over ${data.chartData.length} months` : `Az optimálisan laza talajréteg mélységének változása ${data.chartData.length} hónap alatt`}
             evaluations={data.evaluations}
           />
         )}

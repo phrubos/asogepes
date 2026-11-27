@@ -64,28 +64,6 @@
   background: #8a847c;
 }
 
-/* Lowest–highest parcel at a date */
-.bracket,
-.bracketOn {
-  fill: none;
-  stroke-width: 2;
-}
-
-.bracket {
-  stroke: rgba(169, 163, 154, 0.55);
-}
-
-.bracket text {
-  fill: rgba(169, 163, 154, 0.85);
-  stroke: none;
-  font-family: var(--font-mono, monospace);
-  font-weight: 600;
-}
-
-.bracketOn {
-  stroke: var(--color-gold-light);
-}
-
 /* The mean line draws itself the first time its chapter opens */
 .avgLine {
   fill: none;
@@ -107,12 +85,6 @@
   fill: var(--color-cream);
 }
 
-.gap {
-  fill: none;
-  stroke: var(--color-gold-light);
-  stroke-width: 2;
-}
-
 .label {
   fill: var(--color-white);
   font-family: var(--font-mono, monospace);
@@ -120,10 +92,6 @@
   paint-order: stroke;
   stroke: var(--color-earth-900);
   stroke-width: 4px;
-}
-
-.labelGold {
-  fill: var(--color-gold-light);
 }
 
 @keyframes labelIn {

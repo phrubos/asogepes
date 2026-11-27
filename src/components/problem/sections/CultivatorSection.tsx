@@ -6,7 +6,7 @@ import styles from '../ProblemNew.module.css'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
 
-const TITLE = bilingual('A szántóföldi nehézkultivátor korlátai', 'The limits of the heavy field cultivator')
+const TITLE = bilingual('A szántóföldi kultivátor korlátai', 'The limits of the field cultivator')
 
 export default function CultivatorSection() {
     const title = TITLE[useLocale()]

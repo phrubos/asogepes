@@ -19,7 +19,7 @@ export interface MeasuredProperty {
 export const MEASURED_PROPERTIES: MeasuredProperty[] = [
   {
     name: 'Tömörödöttség',
-    what: 'Milyen mélyen marad laza a talaj (20 bar alatt)',
+    what: 'Milyen mélyen marad optimálisan laza a talaj (20 bar alatt)',
     unit: 'cm',
     how: 'penetrométer, pontonként 3 szúrás átlaga',
     years: [2025, 2026],
@@ -32,8 +32,8 @@ export const MEASURED_PROPERTIES: MeasuredProperty[] = [
     years: [2025, 2026],
   },
   {
-    name: 'Víztelítettség',
-    what: 'Mennyi vizet tart a talaj',
+    name: 'Víztelítettség (VWC)',
+    what: 'Mennyi vizet tart meg a talaj a kapillárisokban',
     unit: 'V/V%',
     how: 'két mélységben, pontonként',
     years: [2026],
@@ -47,7 +47,7 @@ export const MEASURED_PROPERTIES: MeasuredProperty[] = [
   },
   {
     name: 'Térfogattömeg',
-    what: 'Mennyire tömör a talaj; kisebb = lazább',
+    what: 'Mennyire tömörödött a talaj; kisebb tömeg = lazább szerkezet',
     unit: 'g/cm³',
     how: 'hengeres minta 10–15 cm-ről, a pontok átlaga',
     years: [2026],
@@ -68,7 +68,7 @@ export const MEASURED_PROPERTIES: MeasuredProperty[] = [
   },
   {
     name: 'Talajélet',
-    what: 'Mennyi élő mikroba van a talajban',
+    what: 'Mennyi élő mikroba van a talajban (az élő biomassza széntartalma)',
     unit: 'µgC/g',
     how: 'MicroBIOMETER, 3 párhuzamos minta',
     years: [2025, 2026],
@@ -77,9 +77,9 @@ export const MEASURED_PROPERTIES: MeasuredProperty[] = [
 
 /** 2026 fields: measuring points and measuring days (spreadsheet rows) */
 export const POINTS_2026 = [
-  { field: 'Szentkirály, hagymatábla', points: '10 pont', days: 4, span: 'március – június' },
-  { field: 'Szentkirály, paradicsomtábla', points: '6 pont', days: 3, span: 'április – július' },
-  { field: 'Lakitelek', points: '7 parcella × 5 pont', days: 3, span: 'április – július' },
+  { field: 'Szentkirály, hagymatábla', points: '10 mérési pont', days: 4, span: 'március – június' },
+  { field: 'Szentkirály, paradicsomtábla', points: '6 mérési pont', days: 3, span: 'április – július' },
+  { field: 'Lakitelek', points: '7 parcella × 5 mérési pont', days: 3, span: 'április – július' },
 ]
 
 /** MicroBIOMETER: one worked example, from the spreadsheet's summary row */
@@ -117,28 +117,28 @@ export const BULK_DENSITY_IMAGE_DIR = '/images/kutatás_pics/Lakitelek/terfogatt
 
 export const BULK_DENSITY_STEPS: BulkDensityStep[] = [
   {
-    title: 'Gödör',
+    title: 'Szelvény',
     text: '10–15 cm mélyre ásunk, ahol a talaj tömörödni kezd.',
     image: 'terfogattomeg-1-asas',
-    alt: 'Kis gödör a gabonatáblában, az aljára állított acélhenger',
+    alt: 'Kis szelvény a gabonatáblában, az aljára állított acélhenger',
   },
   {
     title: 'Henger',
-    text: 'A 100 cm³-es, két végén nyitott acélhengert függőlegesen a gödör aljába nyomjuk, amíg a pereme egy szintbe kerül a talajjal.',
+    text: 'A 100 cm³-es, két végén nyitott acélhengert függőlegesen a szelvény aljába nyomjuk, amíg a pereme egy szintbe kerül a talajjal.',
     image: 'terfogattomeg-2-beveres',
-    alt: 'A henger a gödör aljába nyomva, csak a pereme látszik',
+    alt: 'A henger a szelvény aljába nyomva, csak a pereme látszik',
   },
   {
     title: 'Kiemelés',
-    text: 'Körülássuk, és a földdel együtt egyben emeljük ki. A kilógó földet a peremnél levágjuk, így pontosan 100 cm³ marad benne.',
+    text: 'Körülássuk, és a talajjal együtt egyben emeljük ki. A kilógó talajt a peremnél levágjuk, így pontosan 100 cm³ marad benne.',
     image: 'terfogattomeg-3-kiemeles',
-    alt: 'A henger mellől kiásott föld, a henger kiemelés előtt',
+    alt: 'A henger mellől kiásott talaj, a henger kiemelés előtt',
   },
   {
     title: 'Lezárás',
     text: 'Mindkét végére kupak kerül, rá a mérési pont jele, és mehet a laborba.',
     image: 'terfogattomeg-4-lezaras',
-    alt: 'A két végén lezárt henger a gödör szélén, a gödör alján a helye',
+    alt: 'A két végén lezárt henger a szelvény szélén, a szelvény alján a helye',
   },
   {
     title: 'Labor',

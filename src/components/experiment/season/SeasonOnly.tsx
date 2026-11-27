@@ -38,11 +38,10 @@ export function yearAdj(y: number): string {
  * `missingNote` replaces the default text, e.g. for photos: (year) => `a ${yearAdj(year)} fotók még nincsenek fent`
  */
 export default function SeasonOnly({ years, missingNote }: { years: number[]; missingNote?: (year: number) => string }) {
-  const { year, divided } = useSeason()
+  const { year } = useSeason()
   const t = TEXT[useLocale()]
   const missing = !years.includes(year)
-  // one copy of a block shown per year: this copy's year only
-  const shown = divided && !missing ? [year] : years
+  const shown = years
   return (
     <p className={styles.only}>
       <span className={styles.label}>{t.year}</span>
@@ -57,16 +56,15 @@ export default function SeasonOnly({ years, missingNote }: { years: number[]; mi
  * ÉV switch (in Helyszín adatok, `switchAt`) instead of a second, third switch per site.
  */
 export function SeasonLabel({ switchAt }: { switchAt: string }) {
-  const { year, years, divided, siteYears = years } = useSeason()
+  const { year, years, siteYears = years } = useSeason()
   const t = TEXT[useLocale()]
   const { scrollToSection } = useScrollNav()
-  // the year always sits here, also when both years are shown (one copy per year, ticket 015);
-  // "másik év" only when the other year is hidden
+  // "másik év" leads up to the chapter's ÉV switch
   return (
     <p className={styles.only}>
       <span className={styles.label}>{t.year}</span>
       <span className={styles.year}>{year}</span>
-      {!divided && siteYears.length > 1 && (
+      {siteYears.length > 1 && (
         <>
           {' · '}
           <button type="button" className={styles.switchLink} onClick={() => scrollToSection(switchAt)}>

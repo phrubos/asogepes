@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useState, useCallback, useEffect, useRef, createContext, useContext, type ReactNode } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { motion } from 'framer-motion'
 import styles from './ScrollLayout.module.css'
 import NextSectionIndicator from './NextSectionIndicator'
@@ -122,12 +122,16 @@ function jumpTo(top: number) {
 // which would otherwise pull the page back to the old target
 let cancelRunning: (() => void) | null = null
 
-function scrollToElement(element: HTMLElement, offset: number) {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+function scrollToElement(element: HTMLElement, offset: number, instant = false) {
+  const reduced = instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const targetTop = () => element.getBoundingClientRect().top + window.scrollY - offset
   const aim = () => (reduced ? jumpTo(targetTop()) : window.scrollTo({ top: targetTop(), behavior: 'smooth' }))
 
   cancelRunning?.()
+  // Render every section while the page is placed (globals.css): inside a section that content-visibility
+  // skips, the target's rect is stale and the page landed on a different block (client, 2026-11-27)
+  const html = document.documentElement
+  html.dataset.placing = ''
   let cancelled = false
   const cancel = () => { cancelled = true; cleanup() }
   // the reader takes over: wheel, touch, or a press on the scrollbar
@@ -139,7 +143,10 @@ function scrollToElement(element: HTMLElement, offset: number) {
     window.removeEventListener('wheel', cancel)
     window.removeEventListener('touchstart', cancel)
     window.removeEventListener('mousedown', cancel)
-    if (cancelRunning === cancel) cancelRunning = null
+    if (cancelRunning === cancel) {
+      cancelRunning = null
+      delete html.dataset.placing
+    }
   }
 
   // After the (last) smooth scroll: re-aim whenever the scroll stops short of the target
@@ -203,15 +210,56 @@ function announceTarget(id: string) {
   window.dispatchEvent(new CustomEvent(SCROLL_TARGET_EVENT, { detail: id }))
 }
 
+/**
+ * Browser back button (client, 2026-11-27): every jump inside the page (rail, contents sheet, hero topics,
+ * "Részletek", next-section pill) is a history entry, and each entry remembers the reading spot: the block
+ * at the reading line and how far its top was from the top of the screen. Back / forward, and coming back
+ * from another page, put that block at the same height again (content-visibility makes a raw scrollY land
+ * elsewhere, so the spot is a block, not a pixel).
+ */
+type Spot = { id: string; top: number }
+const SPOT_KEY = 'scrollSpot'
+
+function readingSpot(sections: ScrollSection[]): Spot | null {
+  const line = window.innerHeight * (window.matchMedia('(max-width: 1024px)').matches ? 0.35 : 0.5)
+  const rect = (id: string) => document.getElementById(id)?.getBoundingClientRect()
+  const crosses = (id: string) => {
+    const r = rect(id)
+    return !!r && r.top <= line && r.bottom > line
+  }
+  const section = sections.find(s => crosses(s.id))
+  if (!section) return null
+  const sub = section.subsections?.find(s => crosses(s.id))
+  const part = sub?.parts?.filter(p => (rect(p.id)?.top ?? Infinity) <= line).pop()
+  const id = part?.id ?? sub?.id ?? section.id
+  return { id, top: Math.round(rect(id)?.top ?? 0) }
+}
+
+/** Store the reading spot in the current history entry (Next.js keeps its own state beside it) */
+function saveSpot(sections: ScrollSection[], url?: string) {
+  const spot = readingSpot(sections)
+  if (!spot && !url) return
+  window.history.replaceState({ [SPOT_KEY]: spot }, '', url ?? window.location.href)
+}
+
+function storedSpot(state: unknown): Spot | null {
+  const spot = (state as Record<string, unknown> | null)?.[SPOT_KEY] as Spot | null | undefined
+  return spot && typeof spot.id === 'string' && typeof spot.top === 'number' ? spot : null
+}
+
 export default function ScrollLayout({ sections, resetEventName, end }: ScrollLayoutProps) {
   const [activeSection, setActiveSection] = useState(sections[0]?.id || '')
   const [activeSubsection, setActiveSubsection] = useState<string | null>(null)
   const [activePart, setActivePart] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const isProgrammaticScroll = useRef(false)
-  const router = useRouter()
   const locale = useLocale()
   const didInitFromUrl = useRef(false)
+  // this page's path, and whether the start position has been placed: until then the address bar may still
+  // show the previous page (Next.js updates it after this page mounts) and nothing may write to history
+  const pathname = usePathname()
+  const placed = useRef(false)
+  const onThisPage = useCallback(() => placed.current && window.location.pathname === pathname, [pathname])
   const isMobile = useMediaQuery('(max-width: 1024px)')
 
   // Get scroll offset based on target
@@ -220,6 +268,18 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
     if (window.matchMedia('(max-width: 1024px)').matches) return 64
     return sectionOffsets[targetId] ?? 80  // default 80 for unlisted sections
   }, [])
+
+  // A jump the reader asked for: the spot they leave stays in the current history entry, the target
+  // gets a new one, so the browser's back button returns to where they were
+  const jumpWithHistory = useCallback((element: HTMLElement, offset: number, urlKey: string, targetId: string) => {
+    saveSpot(sections)
+    const url = new URL(window.location.href)
+    url.searchParams.set('section', urlKey)
+    const spot: Spot = { id: targetId, top: offset }
+    if (url.search !== window.location.search) window.history.pushState({ [SPOT_KEY]: spot }, '', url.pathname + url.search)
+    else window.history.replaceState({ [SPOT_KEY]: spot }, '', url.pathname + url.search)
+    scrollToElement(element, offset)
+  }, [sections])
 
   // Handle main section click - activates section AND first subsection
   const handleSectionClick = useCallback((sectionId: string) => {
@@ -239,20 +299,13 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
     announceTarget(targetId)
     const element = document.getElementById(targetId)
 
-    if (element) {
-      // Dynamic offset - some sections need to appear higher
-      scrollToElement(element, getScrollOffset(targetId))
-
-      // Update URL
-      const url = new URL(window.location.href)
-      url.searchParams.set('section', sectionId)
-      router.replace(url.pathname + url.search, { scroll: false })
-    }
+    // Dynamic offset - some sections need to appear higher
+    if (element) jumpWithHistory(element, getScrollOffset(targetId), sectionId, targetId)
 
     setTimeout(() => {
       isProgrammaticScroll.current = false
     }, 1000)
-  }, [router, sections, getScrollOffset])
+  }, [sections, getScrollOffset, jumpWithHistory])
 
   // Handle subsection click - scroll to subsection content
   const handleSubsectionClick = useCallback((subsectionId: string, parentSectionId: string, partId?: string) => {
@@ -267,23 +320,19 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
     const targetId = partId ?? subsectionId
     announceTarget(targetId)
     const element = document.getElementById(targetId)
-    if (element) {
-      // Dynamic offset - some sections need to appear higher
-      scrollToElement(element, getScrollOffset(subsectionId))
-
-      // Update URL
-      const url = new URL(window.location.href)
-      url.searchParams.set('section', targetId)
-      router.replace(url.pathname + url.search, { scroll: false })
-    }
+    // Dynamic offset - some sections need to appear higher
+    if (element) jumpWithHistory(element, getScrollOffset(subsectionId), targetId, targetId)
 
     setTimeout(() => {
       isProgrammaticScroll.current = false
     }, 1000)
-  }, [router, sections, getScrollOffset])
+  }, [sections, getScrollOffset, jumpWithHistory])
 
   // Legacy function for context - used by NextSectionIndicator
-  const scrollToSection = useCallback((sectionId: string) => {
+  const scrollToSection = useCallback((requestedId: string) => {
+    const known = (id: string) => sections.some(s => s.id === id || s.subsections?.some(sub => sub.id === id || sub.parts?.some(p => p.id === id)))
+    // a year part that is not shown (one year chosen, or a single-year block) falls back to its block
+    const sectionId = known(requestedId) ? requestedId : requestedId.match(/^(.*)-\d{4}$/)?.[1] ?? requestedId
     // Check if it's a main section or subsection
     const isMainSection = sections.some(s => s.id === sectionId)
     if (isMainSection) {
@@ -305,28 +354,71 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
     }
   }, [handleSectionClick, handleSubsectionClick, sections])
 
-  // Initialize from URL
+  // Put a remembered spot back (back / forward, return from another page, reload): no animation, no new entry
+  const restoreSpot = useCallback((spot: Spot) => {
+    const element = document.getElementById(spot.id)
+    if (!element) return false
+    isProgrammaticScroll.current = true
+    scrollToElement(element, spot.top, true)
+    setTimeout(() => { isProgrammaticScroll.current = false }, 300)
+    return true
+  }, [])
+
+  // Initialize from the history entry (a spot the reader left) or the URL (?section= link)
   useEffect(() => {
     if (didInitFromUrl.current) return
     didInitFromUrl.current = true
-    const sectionId = new URLSearchParams(window.location.search).get('section')
     // a language switch puts back the exact reading position itself (switchPosition.ts)
-    if (sectionId && !isRestoringSwitch()) {
-      // resolved after the delay, from the latest sections: a year filter from the URL is applied after the first render
-      setTimeout(() => {
-        const { sections: current, scrollToSection: scrollTo } = latest.current
-        const subsections = current.flatMap(s => s.subsections || [])
-        const known = (id: string) =>
-          current.some(s => s.id === id) || subsections.some(sub => sub.id === id || sub.parts?.some(p => p.id === id))
-        // a part of a year that is filtered out falls back to its block
-        const target = known(sectionId) ? sectionId : sectionId.match(/^(.*)-\d{4}$/)?.[1]
-        if (target && known(target)) scrollTo(target)
-      }, 100)
+    if (isRestoringSwitch()) { placed.current = true; return }
+    // Read only once the address bar is this page's (a link from another page: Next.js pushes the new URL
+    // after this mounts), and resolve from the latest sections: a year filter from the URL is applied after
+    // the first render
+    const started = Date.now()
+    const place = () => {
+      if (window.location.pathname !== pathname && Date.now() - started < 3000) return void setTimeout(place, 50)
+      const spot = storedSpot(window.history.state)
+      const sectionId = new URLSearchParams(window.location.search).get('section')
+      if (!(spot && latest.current.restoreSpot(spot)) && sectionId) latest.current.scrollToSection(sectionId)
+      placed.current = true
     }
-  }, [])
+    setTimeout(place, 100)
+  }, [pathname])
 
-  const latest = useRef({ sections, scrollToSection })
-  latest.current = { sections, scrollToSection }
+  const latest = useRef({ sections, scrollToSection, restoreSpot })
+  latest.current = { sections, scrollToSection, restoreSpot }
+
+  // Back / forward between the entries of this page. The browser's own scroll restoration is off while
+  // the page is open: it would jump to a raw scrollY first, which content-visibility puts elsewhere.
+  useEffect(() => {
+    const previous = window.history.scrollRestoration
+    window.history.scrollRestoration = 'manual'
+    const onPop = (e: PopStateEvent) => {
+      if (!onThisPage()) return // another page: Next.js mounts it, its own init restores
+      const spot = storedSpot(e.state)
+      if (spot && latest.current.restoreSpot(spot)) return
+      const id = new URLSearchParams(window.location.search).get('section')
+      const element = id ? document.getElementById(id) : null
+      if (element) restoreSpot({ id: id!, top: getScrollOffset(id!) })
+      else { cancelRunning?.(); jumpTo(0) }
+    }
+    window.addEventListener('popstate', onPop)
+
+    // keep the current entry's spot fresh while reading, so leaving by a link and coming back lands here
+    let timer = 0
+    const onScroll = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        if (onThisPage() && !isProgrammaticScroll.current && !cancelRunning) saveSpot(latest.current.sections)
+      }, 250)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      window.removeEventListener('scroll', onScroll)
+      window.clearTimeout(timer)
+      window.history.scrollRestoration = previous
+    }
+  }, [restoreSpot, getScrollOffset, onThisPage])
 
   // Track the active section while scrolling. The active block is the one crossing a reading line,
   // a subsection before its section. Desktop: 50% of the viewport. Phones/tablets: 35%, because the
@@ -344,14 +436,17 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
 
     const pickActive = () => {
       const line = window.innerHeight * (narrow.matches ? 0.35 : 0.5)
-      const contains = (id: string) => {
+      const reached = (id: string) => {
         const r = document.getElementById(id)?.getBoundingClientRect()
-        return !!r && r.top <= line && r.bottom > line
+        return !!r && r.top <= line
       }
-      // the section first: a block inside a section that is not rendered (content-visibility) keeps a stale rect
-      const section = sections.find(s => contains(s.id))
+      // The last block whose top has passed the line: in a gap below a subsection (a section's bottom
+      // padding) and in the page end / footer that block stays active, instead of falling back to the
+      // section's first subsection (user, 2026-11-27: the footer showed Lakitelek › Helyszín adatok).
+      // The section first: a block inside a section that is not rendered (content-visibility) keeps a stale rect
+      const section = [...sections].reverse().find(s => reached(s.id))
       if (!section) return undefined
-      return section.subsections?.find(sub => contains(sub.id))?.id ?? section.id
+      return [...(section.subsections ?? [])].reverse().find(sub => reached(sub.id))?.id ?? section.id
     }
 
     // the last part that has reached the line, else the first
@@ -369,7 +464,7 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
 
     const update = () => {
       frame = 0
-      if (isProgrammaticScroll.current) return
+      if (isProgrammaticScroll.current || !onThisPage()) return
       const id = pickActive()
       if (!id) return
       const partId = pickPart(id)
@@ -394,7 +489,7 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
       // Update URL silently
       const url = new URL(window.location.href)
       url.searchParams.set('section', key)
-      window.history.replaceState({}, '', url.pathname + url.search)
+      saveSpot(sections, url.pathname + url.search)
     }
 
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
@@ -409,7 +504,7 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
       window.removeEventListener('resize', schedule)
       window.removeEventListener('scrollend', schedule)
     }
-  }, [sections])
+  }, [sections, onThisPage])
 
   // Listen for reset event
   useEffect(() => {

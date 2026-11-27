@@ -12,22 +12,22 @@ import { bilingual } from '@/lib/i18n/config'
 
 const TEXT = bilingual(
     {
-        cards: ['Az öntözés okozta tömörödés', 'A szántóföldi nehézkultivátor korlátai', 'A szántás korlátai'],
-        topics: ['Az öntözés okozta tömörödés', 'A nehézkultivátor korlátai', 'A szántás korlátai'],
+        cards: ['Az öntözés okozta tömörödés', 'A szántóföldi kultivátor korlátai', 'A szántás korlátai'],
+        topics: ['Az öntözés okozta tömörödés', 'A kultivátor korlátai', 'A szántás korlátai'],
         badge: 'A PROBLÉMA',
         titleA: 'Miért veszítjük el',
         titleB: 'a gyökértömeget?',
-        subtitle: 'Az intenzív öntözés és a nehéz gépek taposása láthatatlanul teszi tönkre a talajszerkezetet, homok és vályog talajon egyaránt.',
+        subtitle: 'Az intenzív öntözés és a gépek taposása láthatatlanul teszi tönkre a talajszerkezetet, homok és vályog talajon egyaránt.',
         subtitle2: 'Három fő ellenséggel küzdünk.',
         topicsLabel: 'A három probléma',
     },
     {
-        cards: ['Irrigation-induced compaction', 'The limits of the heavy field cultivator', 'The limits of ploughing'],
-        topics: ['Irrigation-induced compaction', 'The limits of the heavy cultivator', 'The limits of ploughing'],
+        cards: ['Irrigation-induced compaction', 'The limits of the field cultivator', 'The limits of ploughing'],
+        topics: ['Irrigation-induced compaction', 'The limits of the cultivator', 'The limits of ploughing'],
         badge: 'THE PROBLEM',
         titleA: 'Why are we losing',
         titleB: 'root mass?',
-        subtitle: 'Intensive irrigation and wheel traffic from heavy machinery quietly destroy soil structure, on sandy and loam soils alike.',
+        subtitle: 'Intensive irrigation and wheel traffic from machinery quietly destroy soil structure, on sandy and loam soils alike.',
         subtitle2: 'Three main culprits are at work.',
         topicsLabel: 'The three problems',
     },

@@ -51,6 +51,9 @@ export const SITE_DOTS = {
   szentkiraly: mid([...SITE_POINTS.szentkiralyOnion, ...SITE_POINTS.szentkiralyTomato]),
   kecskemetBorbas: mid(SITE_POINTS.kecskemetBorbas),
 }
+/** Szentkirály has two chapters (ticket 033): each pins its own field */
+export const SZK_ONION_PIN = mid(SITE_POINTS.szentkiralyOnion)
+export const SZK_TOMATO_PIN = mid(SITE_POINTS.szentkiralyTomato)
 
 /** A field of parallel strips (parcels), drawn from one corner along its long axis */
 export interface StripField {

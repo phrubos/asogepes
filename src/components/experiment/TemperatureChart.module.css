@@ -382,3 +382,51 @@
     display: none;
   }
 }
+
+/* Hover, as the soil-structure chart (Timeline): the bar under the pointer brightens with a
+   glow behind it and its label lights up. Mouse only; nothing is hidden behind it. */
+.barContainer::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 60px;
+  height: 80px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-round);
+  background: rgba(255, 255, 255, 0.5);
+  filter: blur(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.barContainer:has(.barSpade)::before {
+  background: var(--color-accent);
+}
+
+.bar {
+  transition: filter var(--dur-slow) var(--ease-out);
+}
+
+.barLabel {
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .barGroup:hover .barContainer::before {
+    opacity: 0.4;
+  }
+
+  .barGroup:hover .barContainer:has(.barSpade)::before {
+    opacity: 0.6;
+  }
+
+  .barGroup:hover .bar {
+    filter: brightness(1.2);
+  }
+
+  .barGroup:hover .barLabel {
+    color: var(--color-gold);
+  }
+}

@@ -1,11 +1,10 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { locations } from '@/lib/data'
-import { szentkiralySeasons, szentkiralyTomato as TOMATO, findSeason, type Treatment } from '@/lib/seasons'
-import { szentkiralyOnionField, szentkiralyTomatoField } from '@/lib/field-maps'
+import { szentkiralySeasons, findSeason, type Treatment } from '@/lib/seasons'
+import { szentkiralyOnionField, SZK_ONION_PIN } from '@/lib/field-maps'
 import { useSeason } from '../season/SeasonContext'
-import SiteYearSwitch from '../season/SiteYearSwitch'
+import SeasonSwitch from '../season/SeasonSwitch'
 import FieldMapCard from '../fieldmap/FieldMapCard'
 import SiteInfoLayout, { siteFacts } from '../fieldmap/SiteInfoLayout'
 import styles from './SzentkirályInfoPage.module.css'
@@ -15,34 +14,28 @@ import { researchData } from '@/lib/i18n/useResearchData'
 
 const TEXT = bilingual(
   {
-    distance: '2,3 km',
-    tomatoSub: '+ ipari paradicsom, külön táblán',
-    twoWay: 'Vöröshagyma alatt kontroll és ásógépes parcella egymás mellett, azonos körülmények között.',
-    many: (n: number) => `Vöröshagyma alatt ${n} kezelés egymás mellett, azonos körülmények között.`,
-    beside: (d: string, list: string[]) => `Mellette, ${d}-re, egy ipari paradicsomos tábla: ${list.join(' és ')}.`,
+    twoWay: 'Vöröshagyma alatt kontroll és ásógépes parcella egymás mellett.',
+    many: (n: number) => `Vöröshagyma alatt ${n} különböző művelési típus egymás mellett.`,
     badge: '01. helyszín',
-    mapTitle: 'Szentkirály · két kísérleti tábla',
+    title: 'Szentkirály (hagyma)',
+    mapTitle: 'Szentkirály · hagymatábla',
     steps: 'MŰVELÉSI LÉPÉSEK · VÖRÖSHAGYMA',
     base: 'Közös alap',
   },
   {
-    distance: '2.3 km',
-    tomatoSub: '+ processing tomato, on a separate field',
-    twoWay: 'Under onion, a control and a spaded plot side by side, under the same conditions.',
-    many: (n: number) => `Under onion, ${n} treatments side by side, under the same conditions.`,
-    beside: (d: string, list: string[]) => `Next to it, ${d} away, a processing tomato field: ${list.join(' and ')}.`,
+    twoWay: 'Under onion, a control and a spaded plot side by side.',
+    many: (n: number) => `Under onion, ${n} different tillage types side by side.`,
     badge: 'Site 01',
-    mapTitle: 'Szentkirály · two trial fields',
+    title: 'Szentkirály (onion)',
+    mapTitle: 'Szentkirály · onion field',
     steps: 'TILLAGE STEPS · ONION',
     base: 'Common base',
   },
 )
 
-const data = locations.szentkiraly
 const SITE = szentkiralySeasons
-// both fields on one map: the last view is fitted to them (≈ 2.3 km apart, scale ~500 m)
-const FIELDS = [szentkiralyOnionField, szentkiralyTomatoField]
-const TOMATO_YEARS = TOMATO.seasons.map((s) => s.year)
+// the onion field only (ticket 033): the tomato field has its own chapter and map
+const FIELDS = [szentkiralyOnionField]
 
 function TreatmentCard({ t }: { t: Treatment }) {
   const spade = t.role === 'spade'
@@ -67,28 +60,19 @@ export default function SzentkirályInfoPage() {
   const locale = useLocale()
   const t = TEXT[locale]
   const site = researchData(SITE, locale)
-  const szentkiralyTomato = researchData(TOMATO, locale)
   const season = findSeason(site, year) ?? site.seasons[site.seasons.length - 1]
   const info = season.info
   const control = season.treatments.find((t) => t.role === 'control' && !t.deep)
   const spade = season.treatments.find((t) => t.role === 'spade' && !t.deep)
   const twoWay = season.treatments.length === 2 && control && spade
-  const tomato = szentkiralyTomato.seasons.find((s) => s.year === season.year)
-
   const facts = siteFacts(info, undefined, locale)
-  if (tomato) facts[1] = { ...facts[1], sub: t.tomatoSub }
-
-  const lead = [
-    twoWay ? t.twoWay : t.many(season.treatments.length),
-    // distance between the centres of the two fields, measured on the surveyed corners
-    tomato && t.beside(t.distance, tomato.treatments.map((tr) => (locale === 'en' ? tr.label.replace(/^Control \((.*)\)$/, '$1') : tr.short).toLowerCase())),
-  ].filter(Boolean).join(' ')
+  const lead = twoWay ? t.twoWay : t.many(season.treatments.length)
 
   return (
     <SiteInfoLayout
       badge={t.badge}
-      season={<SiteYearSwitch site="szentkiraly" small />}
-      title={data.name}
+      season={<SeasonSwitch small />}
+      title={t.title}
       lead={lead}
       facts={facts}
       factsKey={season.year}
@@ -97,7 +81,7 @@ export default function SzentkirályInfoPage() {
           site="szentkiraly"
           title={t.mapTitle}
           fields={FIELDS}
-          inactive={TOMATO_YEARS.includes(season.year) ? [] : [szentkiralyTomatoField.id]}
+          pin={SZK_ONION_PIN}
         />
       }
     >

@@ -127,9 +127,9 @@
 }
 
 .specsBoxContainer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
 }
 
 .specRow {
@@ -170,6 +170,7 @@
 .specContent {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .specLabel {
@@ -186,14 +187,24 @@
   color: var(--color-white);
 }
 
+.specSource {
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-weight: 400;
+  text-align: right;
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.5);
+}
+
 .featuresList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm) var(--space-md);
   margin-top: auto;
 }
 
 .featuresTitle {
+  grid-column: 1 / -1;
   font-size: var(--text-xs);
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.4);
@@ -202,7 +213,7 @@
 
 .featureItem {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-sm);
   color: rgba(255, 255, 255, 0.8);
   font-size: var(--text-base);
@@ -210,6 +221,8 @@
 
 .featureItem svg {
   color: var(--color-gold);
+  /* long features wrap to two lines: the tick keeps its size */
+  flex-shrink: 0;
 }
 
 /* Bottom Row: Results Card */
@@ -219,9 +232,8 @@
   border-radius: var(--radius-2xl);
   padding: var(--space-lg);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-lg);
-  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
   position: relative;
   /* cursor: pointer; -- Removed to prevent accidental navigation */
   transition: background var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
@@ -234,11 +246,17 @@
 } */
 
 /* Left side of Results */
-.resultsInfo {
+.resultsTop {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.resultsIntro {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  /* Center vertically since link is moved */
+  gap: var(--space-xs);
 }
 
 .resultsHeader {
@@ -248,7 +266,6 @@
   font-size: var(--text-xl);
   font-weight: 700;
   color: var(--color-white);
-  margin-bottom: var(--space-md);
 }
 
 .resultsHeader svg {
@@ -256,9 +273,9 @@
 }
 
 .resultsDesc {
+  margin: 0;
   font-size: var(--text-base);
   color: rgba(255, 255, 255, 0.6);
-  margin-bottom: var(--space-md);
   line-height: 1.5;
 }
 
@@ -271,15 +288,20 @@
   list-style: none;
 }
 
-.resultRow {
+.resultYears {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
 }
 
-.yearChip,
-.yearChipOff {
+.resultYear {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-sm);
+}
+
+.yearChip {
   height: 22px;
   padding: 0 7px;
   display: inline-flex;
@@ -295,10 +317,6 @@
   color: var(--color-earth-900);
 }
 
-.yearChipOff {
-  border: 1px dashed rgba(212, 168, 75, 0.6);
-  color: var(--color-gold-light);
-}
 
 .resultText {
   display: flex;
@@ -309,13 +327,6 @@
   color: rgba(255, 255, 255, 0.8);
 }
 
-/* the comparison under the 2025 results (what the falling figures are measured against) */
-.resultNote {
-  margin: 12px 0 0;
-  font-size: var(--text-base);
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.6);
-}
 
 .resultPlace {
   align-self: flex-start;
@@ -330,15 +341,9 @@
   color: var(--color-gold);
 }
 
-.nextSeason {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
-  padding-left: var(--space-2xl);
-}
 
 .detailsLink {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -359,6 +364,31 @@
   color: var(--color-gold);
 }
 
+/* phones: two narrow spec columns, so the icons go and the source line drops under the title */
+@media (max-width: 767px) {
+  .panelHeader {
+    flex-wrap: wrap;
+  }
+
+  .specSource {
+    flex-basis: 100%;
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .specIconBox {
+    display: none;
+  }
+
+  .specRow {
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .specValue {
+    font-size: var(--text-md);
+  }
+}
+
 @media (max-width: 1024px) {
   .topRow {
     grid-template-columns: 1fr;
@@ -372,12 +402,16 @@
     gap: var(--space-lg);
   }
 
-  .nextSeason {
-    border-left: none;
-    padding-left: 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: var(--space-lg);
+  .resultYears,
+  .featuresList {
+    grid-template-columns: 1fr;
   }
+
+  .resultsTop {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
 
   .resultPlace {
     display: inline-flex;
@@ -492,20 +526,25 @@
 
   /* Results Card Compact */
   .resultsCard {
-    padding: 0.75rem;
-    gap: var(--space-md);
-    /* Reduce height impact */
+    padding: var(--space-md);
+    gap: var(--space-sm);
   }
 
   .resultsHeader {
     font-size: var(--text-lg);
-    margin-bottom: var(--space-xs);
   }
 
   .resultsDesc {
-    font-size: var(--text-base);
-    margin-bottom: var(--space-sm);
     line-height: 1.4;
+  }
+
+  /* two season columns plus the spec grid: keep the whole model on one laptop screen */
+  .specsBoxContainer {
+    gap: var(--space-xs);
+  }
+
+  .resultList {
+    gap: var(--space-xs);
   }
 
 }

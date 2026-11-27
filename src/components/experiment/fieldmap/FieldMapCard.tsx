@@ -94,9 +94,11 @@ interface Props {
   inactive?: string[]
   /** Colour key for strip fields (ásógéppel művelt / ásógép nélkül) */
   showKey?: boolean
+  /** Where the site's pin stands, when not the site's dot (Szentkirály: each chapter on its own field) */
+  pin?: LonLat
 }
 
-export default function FieldMapCard({ site, title, fields, inactive = [], showKey = false }: Props) {
+export default function FieldMapCard({ site, title, fields, inactive = [], showKey = false, pin: pinAt }: Props) {
   const locale = useLocale()
   const t = TEXT[locale]
   const mapRef = useRef<HTMLDivElement>(null)
@@ -110,7 +112,7 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
   inactiveRef.current = inactive
 
   const siteName = SITE_NAMES[site]
-  const pinLL = SITE_DOTS[site]
+  const pinLL = pinAt ?? SITE_DOTS[site]
   const multi = fields.length > 1
   const stripCount = fields.find((f) => f.strips)?.strips?.strips.length
   const fieldTag = multi ? t.fields : t.field
@@ -149,13 +151,10 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
       const { w, h } = size(), aspect = w / h
       const hasLabels = geo.some((g) => g.f.label)
       const pad = hasLabels ? 1.3 : 1.12
-      let x0r = x0
       let fw = Math.max(x1 - x0, (y1 - y0) * aspect) * pad
       if (hasLabels) y1 += (42 * fw) / w // two label lines under the lowest field
-      // parcel numerals left of the strips: ~36 px of text, whatever the scale
-      if (geo.some((g) => g.f.strips)) x0r = x0 - (36 * fw) / w
-      fw = Math.max(x1 - x0r, (y1 - y0) * aspect) * pad
-      const x0c = x0r
+      fw = Math.max(x1 - x0, (y1 - y0) * aspect) * pad
+      const x0c = x0
       STAGES = [
         { c: gridToMap(262, 174), w: 176 * GRID, tag: t.interfluve },
         { c: gridToMap(265.5, 168), w: 44 * GRID, tag: t.around },
@@ -262,15 +261,19 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
         const s = g.f.strips
         if (s && g.toWorld) {
           // strips a little narrower than their width so the paper shows between them
-          const W = s.stripWidth, N = s.strips.length, GAP = 2.4
-          const tight = (W * M) / u2 < 17 // strips closer than a 12 px line: label first, middle, last
+          const W = s.stripWidth, GAP = 2.4
+          // every numeral on its own strip, white, running along the strip (client 2026-11-27: all 7 visible)
+          const deg = ((s.angleDeg % 180) + 180) % 180
+          const rot = deg > 90 ? deg - 180 : deg
+          // narrow strips (phones): the numerals step along the strips so neighbours never touch
+          const tight = (W * M) / u2 < 17
+          const N = s.strips.length
           s.strips.forEach((st, k) => {
             const y0 = k * W + GAP / 2, y1 = (k + 1) * W - GAP / 2
             const pts = [g.toWorld!(0, y0), g.toWorld!(s.length, y0), g.toWorld!(s.length, y1), g.toWorld!(0, y1)]
             el('polygon', { points: pts.map((p) => p.join(',')).join(' '), class: `${styles.strip} ${st.spade ? styles.spade : styles.plain}`, style: `--i:${i++}`, 'vector-effect': 'non-scaling-stroke' }, fieldsG)
-            if (tight && ![0, Math.floor(N / 2), N - 1].includes(k)) return
-            const [nx, ny] = g.toWorld!(-7, (k + 0.5) * W)
-            el('text', { x: nx, y: ny + 4.5 * u2, 'font-size': 13 * u2, 'text-anchor': 'end', class: styles.num }, L2, st.label)
+            const [nx, ny] = g.toWorld!(s.length * (tight ? 0.2 + (0.6 * k) / Math.max(1, N - 1) : 0.5), (k + 0.5) * W)
+            el('text', { x: nx, y: ny, 'font-size': 12 * u2, 'text-anchor': 'middle', 'dominant-baseline': 'central', transform: `rotate(${rot} ${nx} ${ny})`, class: styles.numIn }, L2, st.label)
           })
           continue
         }

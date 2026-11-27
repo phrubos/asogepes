@@ -52,18 +52,18 @@ function buildFindings(locale: Locale): Finding[] {
     where: `Szentkirály · ${en ? 'onion' : 'vöröshagyma'} · ${ends.map((s) => s.year).join(', ')}`,
     title: everyYear
       ? en
-        ? `Loose to a greater depth at the end of the season${ends.length > 1 ? ', every year' : ''}`
-        : `A tenyészidő végén mélyebben laza${ends.length > 1 ? ', minden évben' : ''}`
+        ? 'The optimally loose structure lasts until the end of the growing season'
+        : 'A tenyészidő végéig fennmarad az optimálisan laza szerkezet'
       : en
-        ? 'The loose layer at the end of the season'
-        : 'A laza réteg a tenyészidő végén',
+        ? 'The optimally loose layer at the end of the season'
+        : 'Az optimálisan laza réteg a tenyészév végén',
     rows: ends.map((s) => ({
       label: `${s.year}, ${when(s.seasonEnd.when)}`,
       value: `${cm(s.seasonEnd.control)} → ${cm(s.seasonEnd.spade)} cm`,
     })),
     text: en
-      ? 'Depth to which the soil stayed loose (below 20 bar), control → spading machine.'
-      : 'Ennyi cm mélységig maradt laza a talaj (20 bar alatt), kontroll → ásógép.',
+      ? 'Depth to which the soil stayed optimally loose (below 20 bar), control → spading machine.'
+      : 'Ennyi cm mélységig maradt optimálisan laza a talaj (20 bar alatt), kontroll → ásógép.',
     target: 'szentkiraly-timeline',
   }
 
@@ -80,13 +80,14 @@ function buildFindings(locale: Locale): Finding[] {
       where: en
         ? `Szentkirály · ${tempSeason.year} · ${depth.label} deep, around midday`
         : `Szentkirály · ${tempSeason.year} · ${depth.label} mélyen, dél körül`,
-      title: en ? 'Warmer in spring, cooler in the summer heat' : 'Tavasszal melegebb, a nyári hőségben hűvösebb',
+      title: en ? 'Warms up faster in spring, stays cooler in summer' : 'Tavasszal gyorsabban melegszik, nyáron hűvösebb marad',
       rows: [
         { label: when(warmest.when), value: `${signed(warmest.d, locale)} °C` },
         { label: when(coolest.when), value: `${signed(coolest.d, locale)} °C` },
       ],
       text: en ? 'Temperature of the spaded soil compared with the control.' : 'Az ásógépes talaj hőmérséklete a kontrollhoz képest.',
-      target: 'szentkiraly-temp',
+      // the season the figures come from (the block shows both years one under the other)
+      target: `szentkiraly-temp-${tempSeason.year}`,
     })
   }
 
@@ -97,7 +98,7 @@ function buildFindings(locale: Locale): Finding[] {
     findings.push({
       id: 'hagyma',
       where: `Szentkirály · ${en ? 'onion' : 'vöröshagyma'} · ${growth.year}`,
-      title: en ? 'The spaded onion is ahead' : 'Az ásógépes hagyma előrébb jár',
+      title: en ? 'After spading, the onion develops faster' : 'Ásógép után a hagyma gyorsabban fejlődik',
       rows: [
         { label: en ? 'Spading machine' : 'Ásógép', value: when(spadeDate) },
         { label: en ? 'Control' : 'Kontroll', value: when(controlDate) },
@@ -120,7 +121,7 @@ function buildFindings(locale: Locale): Finding[] {
     findings.push({
       id: 'paradicsom',
       where: `Szentkirály · ${en ? 'processing tomato' : 'ipari paradicsom'} · ${tomato.year}`,
-      title: en ? 'The spaded soil is looser on the new field too' : 'Az új táblán is az ásógépes talaj lazább',
+      title: en ? 'The soil structure stays looser on chernozem soil too' : 'Mezőségi talajon is lazább marad a talajszerkezet',
       rows: [
         { label: `${en ? 'Loose layer' : 'Laza réteg'}, ${when(tomato.dates[i])}`, value: `${cm(k[i])} → ${cm(a[i])} cm` },
         ...(shoot ? [{ label: `${shoot.label}, ${when(shoot.when)}`, value: `${shoot.control} → ${shoot.spade} ${shoot.unit}` }] : []),
@@ -138,16 +139,16 @@ function buildFindings(locale: Locale): Finding[] {
       id: 'lakitelek',
       where: `Lakitelek · ${lk.info.crop.toLowerCase()} · ${lk.year}`,
       title: en
-        ? `The ${lk.parcels.length} combinations differ in spring and even out by summer`
-        : `A ${lk.parcels.length} kombináció tavasszal eltér, nyárra kiegyenlítődik`,
+        ? `${lk.parcels.length} different combinations, different degrees of compaction`
+        : `${lk.parcels.length} különböző kombináció, eltérő mértékű tömörödés`,
       rows: spreads.map((s) => ({
         label: when(s.when) + (s.flag ? ` (${s.flag})` : ''),
         value: `${range(s.vs)} cm`,
       })),
       text: en
-        ? 'Depth of the loose layer on the seven plots (lowest–highest). The value measured on stubble cannot be compared with the end-of-season measurements of other years.'
-        : 'A laza réteg mélysége a hét parcellán (legkisebb–legnagyobb). A tarlón mért érték nem vethető össze más évek tenyészidő végi mérésével.',
-      target: 'lakitelek-chart',
+        ? 'Depth of the optimally loose layer on the seven plots (lowest–highest). By May and July the soil had dried out and compacted alike on every plot.'
+        : 'Az optimálisan laza réteg mélysége a hét parcellán (legkisebb–legnagyobb). Májusra és júliusra minden parcella talaja egységesen kiszáradt és tömörödött.',
+      target: `lakitelek-chart-${lk.year}`,
       caveat: true,
     })
   }
@@ -162,13 +163,11 @@ const TEXT = {
     badge: 'Fő eredmények',
     title: `Mit mutat ${RESEARCH_YEARS.length} év mérése?`,
     more: 'Részletek',
-    note: 'A talajélet (MicroBIOMETER) kísérő adat: egyértelmű ásógépes előnyt nem mutat, ezért nem szerepel az eredmények között.',
   },
   en: {
     badge: 'Key results',
     title: `What do ${RESEARCH_YEARS.length} years of measurements show?`,
     more: 'Details',
-    note: 'Soil life (MicroBIOMETER) is supporting data: it shows no clear advantage for the spading machine, so it is not listed among the results.',
   },
 }
 
@@ -209,10 +208,6 @@ export default function SummarySection() {
           </li>
         ))}
       </ul>
-
-      <p className={styles.note}>
-        {t.note}
-      </p>
     </div>
   )
 }

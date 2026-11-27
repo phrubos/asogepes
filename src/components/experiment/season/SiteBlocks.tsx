@@ -1,8 +1,8 @@
 'use client'
 
-import { Fragment, type CSSProperties, type ReactElement } from 'react'
+import { Fragment, useMemo, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import RevealBlock from '@/components/shared/RevealBlock'
-import { FixedSeason, useYearFilter, type SiteId } from './YearFilter'
+import { SeasonContext, SeasonProvider } from './SeasonContext'
 import styles from './SiteBlocks.module.css'
 
 export interface SiteBlock {
@@ -10,47 +10,53 @@ export interface SiteBlock {
   component: ReactElement
   /** the seasons this block has */
   years: number[]
-  /** one block for all chosen years (Helyszín adatok, Talajélet 2025–2026), at the latest chosen year */
+  /**
+   * The block has its own ÉV switch (Helyszín adatok: two years of facts make no sense one under the
+   * other); the value is the URL param that keeps the choice. Without it, every season is shown, one
+   * under the other.
+   */
+  toggle?: string
+  /** one block across all its seasons (Lakitelek Talajélet: one timeline), it reads no season */
   once?: boolean
   /** the block's height on phones, the placeholder size while it is not rendered yet */
   phoneHeight?: number
 }
 
+/** One season of a block: it states its own year and offers no "másik év" (the other year is right there) */
+function PinnedSeason({ year, children }: { year: number; children: ReactNode }) {
+  const value = useMemo(() => ({ year, years: [year], setYear: () => {}, siteYears: [year] }), [year])
+  return <SeasonContext.Provider value={value}>{children}</SeasonContext.Provider>
+}
+
 /**
- * The blocks of one site, narrowed to the years chosen for it (ticket 015): a block without a chosen
- * year is left out; a season block with both years chosen is shown once per year, the copies parted by
- * a hairline. The year is never a pill here (pills are controls): each copy states it in its own
- * "hol + mikor" row, like a single-year block does.
+ * The blocks of one chapter (ticket 033): nothing is filtered by year. A block with an ÉV switch shows one
+ * season at a time, the switch changes that block only; any other block with two seasons shows both, one
+ * under the other (each copy states its year), parted by a hairline. `${id}-${year}` is each copy's
+ * anchor for the rail.
  */
-export default function SiteBlocks({ site, blocks, sectionClass }: { site: SiteId; blocks: SiteBlock[]; sectionClass: string }) {
-  const { selected } = useYearFilter()
-  const chosen = selected[site]
+export default function SiteBlocks({ blocks, sectionClass }: { blocks: SiteBlock[]; sectionClass: string }) {
   return (
     <>
       {blocks.map((b) => {
-        const ys = b.years.filter((y) => chosen.includes(y))
-        if (!ys.length) return null
         const style = b.phoneHeight ? ({ '--phone-h': `${b.phoneHeight}px` } as CSSProperties) : undefined
-        const each = b.once ? [ys[ys.length - 1]] : ys
         return (
           <RevealBlock key={b.id} id={b.id} className={sectionClass} style={style}>
-            {each.map((y, i) => (
-              <Fragment key={y}>
-                {/* a quiet seam between the two copies; each copy says its own year beside the badge */}
-                {i > 0 && <hr className={styles.divider} />}
-                {each.length > 1 ? (
+            {b.once ? (
+              b.component
+            ) : b.toggle ? (
+              <SeasonProvider years={b.years} param={b.toggle}>{b.component}</SeasonProvider>
+            ) : b.years.length === 1 ? (
+              <PinnedSeason year={b.years[0]}>{b.component}</PinnedSeason>
+            ) : (
+              b.years.map((y, i) => (
+                <Fragment key={y}>
+                  {i > 0 && <hr className={styles.divider} />}
                   <div id={`${b.id}-${y}`} className={styles.part}>
-                    <FixedSeason site={site} year={y} divided>
-                      {b.component}
-                    </FixedSeason>
+                    <PinnedSeason year={y}>{b.component}</PinnedSeason>
                   </div>
-                ) : (
-                  <FixedSeason site={site} year={y} divided={false}>
-                    {b.component}
-                  </FixedSeason>
-                )}
-              </Fragment>
-            ))}
+                </Fragment>
+              ))
+            )}
           </RevealBlock>
         )
       })}

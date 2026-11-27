@@ -132,13 +132,6 @@ section > .page {
   outline-offset: 2px;
 }
 
-.note {
-  margin: 0;
-  font-size: var(--text-md);
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.65);
-}
-
 /* Phones and tablets: one column, left-aligned title, 16px title → content */
 @media (max-width: 1024px) {
   .page {

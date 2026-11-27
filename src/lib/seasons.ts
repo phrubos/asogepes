@@ -104,7 +104,7 @@ export const szentkiralySeasons: SiteSeasons = {
         { id: 'A', label: 'Ásógép', short: 'Ásógép', role: 'spade', steps: szk.spade.treatments },
       ],
       looseLayer: {
-        title: `A laza talajréteg mélységének változása ${szk.chartData.length} hónap alatt (cm)`,
+        title: `Az optimálisan laza talajréteg mélységének változása ${szk.chartData.length} hónap alatt (cm)`,
         dates: [{ month: 'MÁRC.' }, { month: 'ÁPR.' }, { month: 'MÁJ.' }, { month: 'JÚN.' }],
         values: {
           K: szk.chartData.map((d) => d.control),
@@ -140,13 +140,13 @@ export const szentkiralySeasons: SiteSeasons = {
         treatmentNote: 'A négy kezelés csak a 2026. februári munkában tér el.',
       },
       treatments: [
-        { id: 'K', label: 'Kontroll', short: 'Kontroll', role: 'control', steps: ['Kultivátor'] },
+        { id: 'K', label: 'Kontroll (kultivátor)', short: 'Kontroll', role: 'control', steps: ['Kultivátor'] },
         { id: 'A', label: 'Ásógép', short: 'Ásógép', role: 'spade', steps: ['Ásógép'] },
-        { id: 'Km', label: 'Kontroll + mélyásógép', short: 'K + mély', role: 'control', deep: true, flag: 'egyetlen mérési pont', steps: ['Kultivátor', 'Mélyásógép'] },
+        { id: 'Km', label: 'Kontroll + mélyásógép', short: 'K + mély', role: 'control', deep: true, steps: ['Kultivátor', 'Mélyásógép'] },
         { id: 'Am', label: 'Ásógép + mélyásógép', short: 'Á + mély', role: 'spade', deep: true, steps: ['Ásógép', 'Mélyásógép'] },
       ],
       looseLayer: {
-        title: 'A laza talajréteg mélysége (cm), 4 mérés, 4 kezelés',
+        title: 'Az optimálisan laza talajréteg mélysége (cm) 4 hónap alatt, 4 különböző művelési típus',
         dates: [
           { month: 'MÁRC.', third: 'eleje' },
           { month: 'ÁPR.', third: 'közepe' },
@@ -160,15 +160,15 @@ export const szentkiralySeasons: SiteSeasons = {
           Am: [43.0, 44.3, 43.7, 26.0],
         },
         cards: [
-          { treatmentId: 'K', title: 'Kontroll (februári kultivátor)', text: 'Tavasszal 28–37 cm-ig laza, júniusra már 7 cm-től tömör.' },
-          { treatmentId: 'A', title: 'Ásógép (február)', text: 'Júniusban is 18 cm-ig laza: két és félszer mélyebben, mint a kontroll.' },
+          { treatmentId: 'K', title: 'Kontroll (kultivátor)', text: 'Tavasszal 28–37 cm-ig optimálisan laza, júniusra már 7 cm-től tömör.' },
+          { treatmentId: 'A', title: 'Ásógép', text: 'Júniusban is 18 cm-ig optimálisan laza: két és félszer mélyebben, mint a kontroll.' },
           { treatmentId: 'Am', title: '+ Mélyásógép', text: 'A mélyásógép tartott a legtovább: júniusban 26–32 cm.' },
         ],
-        summary: 'Mindkét évben az ásógépes parcella maradt mélyebben laza a tenyészidő végén.',
+        summary: 'Mindkét évben az ásógépes parcellán maradt mélyebb az optimálisan laza réteg a tenyészév végén.',
       },
       seasonEnd: { when: { month: 'JÚN.', third: 'vége' }, control: 7, spade: 17.6 },
       temperature: {
-        title: 'A talajhőmérséklet a tenyészidő során, dél körül',
+        title: 'A talajhőmérséklet a tenyészév során, dél körül',
         depths: [
           {
             label: '3 cm',
@@ -190,15 +190,11 @@ export const szentkiralySeasons: SiteSeasons = {
           },
         ],
         explanation:
-          'Tavasszal az ásógépezett talaj melegszik gyorsabban: áprilisban [[+1,6 °C]] 3 cm-en. A júniusi, 30 °C-os hőségben viszont [[4 °C-kal hűvösebb]] maradt, és nedvesebb is volt (10 cm-en 30–40 V/V% a kontroll 22–28%-ával szemben).',
+          'Tavasszal az ásógépezett talaj melegszik gyorsabban: áprilisban [[+1,6 °C]] 3 cm-en. A júniusi, 30 °C-os hőségben viszont [[4 °C-kal hűvösebb]] maradt, és nedvesebb is volt: 10 cm-en 30–40 V% a nedvességtartalom, a kontrollban 22–28 V%.',
       },
     },
   ],
 }
-
-export const SEASON_YEARS: number[] = Array.from(
-  new Set(szentkiralySeasons.seasons.map((s) => s.year)),
-).sort((a, b) => a - b)
 
 export function findSeason(site: SiteSeasons, year: number): Season | undefined {
   return site.seasons.find((s) => s.year === year)
@@ -232,6 +228,7 @@ export interface TomatoSeason {
   facts: KeyFact[]
   /** One line under the title: tillage, field size, points */
   about: string
+  temperature: Season['temperature']
 }
 
 export const szentkiralyTomato: { looseLayerMax: number; seasons: TomatoSeason[] } = {
@@ -241,8 +238,8 @@ export const szentkiralyTomato: { looseLayerMax: number; seasons: TomatoSeason[]
       year: 2026,
       about: 'Művelés 2026 áprilisában · két 1,4 ha-os tábla · 6 mérési pont',
       treatments: [
-        { id: 'K', label: 'Kontroll (kombinátor)', short: 'Kombinátor', role: 'control', steps: ['Kombinátor'] },
-        { id: 'A', label: 'Ásógép', short: 'Ásógép', role: 'spade', steps: ['Ásógép'] },
+        { id: 'K', label: 'Kombinátorozott parcella', short: 'Kombinátorozott', role: 'control', steps: ['Kombinátor'] },
+        { id: 'A', label: 'Ásógépezett parcella', short: 'Ásógépezett', role: 'spade', steps: ['Ásógép'] },
       ],
       dates: [
         { month: 'ÁPR.', third: 'közepe' },
@@ -254,15 +251,41 @@ export const szentkiralyTomato: { looseLayerMax: number; seasons: TomatoSeason[]
         A: [33.4, 36.7, 35.2],
       },
       cards: [
-        { treatmentId: 'K', title: 'Kombinátor (április)', text: 'Áprilisban 37,8 cm-ig laza, júniusra 22,7 cm-re tömörödött.' },
-        { treatmentId: 'A', title: 'Ásógép (április)', text: 'Júniusban is 36,7 cm-ig laza: 14 cm-rel mélyebben, mint a kombinátoros parcella.' },
+        { treatmentId: 'K', title: 'Kombinátorozott parcella', text: 'Áprilisban 37,8 cm-ig optimálisan laza, júniusra 22,7 cm-re tömörödött.' },
+        { treatmentId: 'A', title: 'Ásógépezett parcella', text: 'Júniusban is 36,7 cm-ig optimálisan laza: 14 cm-rel mélyebben, mint a kombinátorozott parcella.' },
       ],
-      summary: 'Áprilisban még a kombinátoros parcella volt lazább; júniusra megfordult, és júliusban is az ásógépes maradt lazább.',
+      summary: 'Áprilisban még a kombinátorozott parcella volt lazább; júniusra megfordult a trend, és júliusban is az ásógépezett maradt lazább.',
       facts: [
         { label: 'Hajtáshossz', when: { month: 'JÚL.', third: 'eleje' }, control: '65', spade: '90', unit: 'cm' },
         { label: 'Térfogattömeg', when: { month: 'JÚL.', third: 'vége' }, control: '1,53', spade: '1,41', unit: 'g/cm³', note: 'kisebb = lazább talaj' },
         { label: 'Humusz', when: { month: 'AUG.', third: 'közepe' }, control: '1,70', spade: '1,89', unit: 'm/m%', note: 'áprilisban 1,62 és 1,63' },
       ],
+      // Drive "VD-paradicsom-2026-kész": averages of the 3 points per plot. The summary columns there say
+      // "3 cm / 10 cm", but they are the averages of the points' 10 and 20 cm readings (K 04.14: 16.4, 16.9,
+      // 16.6 → 16.6), as the methodology says for every field but the onion.
+      temperature: {
+        title: 'A talajhőmérséklet a tenyészév során, dél körül',
+        depths: [
+          {
+            label: '10 cm',
+            points: [
+              { when: { month: 'ÁPR.', third: 'közepe' }, control: 16.6, spade: 16.4 },
+              { when: { month: 'JÚN.', third: 'eleje' }, control: 24.2, spade: 23.7 },
+              { when: { month: 'JÚL.', third: 'vége' }, control: 18.7, spade: 19.3 },
+            ],
+          },
+          {
+            label: '20 cm',
+            points: [
+              { when: { month: 'ÁPR.', third: 'közepe' }, control: 15.1, spade: 14.7 },
+              { when: { month: 'JÚN.', third: 'eleje' }, control: 23.8, spade: 23.4 },
+              { when: { month: 'JÚL.', third: 'vége' }, control: 18.8, spade: 18.6 },
+            ],
+          },
+        ],
+        explanation:
+          'A paradicsomtáblán a két művelés talajhőmérséklete alig tért el: a három mérésen legfeljebb [[0,6 °C]] a különbség. A júniusi meleg napon (27 °C léghőmérséklet) az ásógépes talaj volt kicsit hűvösebb.',
+      },
     },
   ],
 }
@@ -316,7 +339,7 @@ export const lakitelekSeasons: { seasons: FieldSeason[] } = {
         period: lk.period,
         measurements: lk.measurements,
       },
-      title: 'A laza talajréteg mélységének változása 4 hónap alatt',
+      title: 'Az optimálisan laza talajréteg mélységének változása 4 hónap alatt',
       dates: [{ month: 'MÁJ.' }, { month: 'JÚN.' }, { month: 'AUG.' }],
       chartLabels: ['Május', 'Június', 'Augusztus'],
       parcels: lk.parcels.map((p) => ({
@@ -342,13 +365,12 @@ export const lakitelekSeasons: { seasons: FieldSeason[] } = {
         measurements: '3 alkalom, parcellánként 5 pont',
         base: 'A 2025-ös 7 parcellát 2025 októberében újra megműveltük',
       },
-      title: 'A laza talajréteg mélysége, 3 mérés',
+      title: 'Az optimálisan laza talajréteg mélysége 3 mérési időpontban',
       dates: [
         { month: 'ÁPR.', third: 'eleje' },
         { month: 'MÁJ.', third: 'közepe' },
         { month: 'JÚL.', third: 'vége' },
       ],
-      dateFlags: [undefined, undefined, 'tarló'],
       chartLabels: ['Április', 'Május', 'Július'],
       parcels: [
         { num: 'I.', treatment: 'Mélyásógép', shortName: 'mély.ág', detail: 'mélyásógép 45 cm', values: [41.0, 22.7, 7.6] },
@@ -359,10 +381,10 @@ export const lakitelekSeasons: { seasons: FieldSeason[] } = {
         { num: 'VI.', treatment: 'Lazítás + Szántás + Ásógép', shortName: 'laz+sz+ág', detail: 'lazítás 50 + szántás 30 + ásógép 25 cm', values: [35.0, 22.9, 7.6] },
         { num: 'VII.', treatment: 'Szántás + Ásógép', shortName: 'sz+ág', detail: 'szántás 30 + ásógép 25 cm', values: [32.4, 20.9, 7.1] },
       ],
-      // client decision 2026-11-08: III. gets the star in 2026 (highest value at the July stubble measurement)
+      // client decision 2026-11-08: III. gets the star in 2026 (highest value at the July measurement)
       bestResults: ['III.'],
-      summary: 'A mélyásógép (I.) indult a legmélyebbről: áprilisban 41 cm. Májusra minden parcella 20–23 cm-re tömörödött, a júliusi, tarlón mért értékek 7–10 cm között vannak.',
-      flagNote: 'Júliusban, a rozs betakarítása után, tarlón mértünk; ez nem azonos a 2025-ös, tenyészidő végi méréssel.',
+      // client text 2026-11-27 (replaces the stubble note)
+      summary: 'Júliusra a parcellák talaja egységesen kiszáradt és tömörödött, ezért az áprilisi értékek tűnnek reálisnak: a mélyásógépes I. parcellán áprilisban még 41 cm volt az optimálisan laza réteg, a III. parcellán viszont, ahol semmilyen mélyművelés nem volt, már áprilisban ez volt a legsekélyebb (23 cm). A májusi és a júliusi állapot egységesnek és markánsan tömörödöttnek tekinthető; fő oka a kiszáradás.',
     },
   ],
 }
@@ -542,19 +564,23 @@ export const szentkiralyOnionSoil = {
   },
 }
 
-/** Szentkirály onion field parts, MicroBIOMETER. Source: Drive "MikrobioMeter-2025-2026" (3 samples in April, 2 in July; MK-2 not sampled in July) */
+/**
+ * Szentkirály onion, MicroBIOMETER, kontroll vs ásógép (as the tomato). Source: Drive "MikrobioMeter-2025-2026".
+ * The sheet has three field parts: MK-1 (ásógép, erdő felől) and MK-2 (ásógép, dűlő felől) are the two halves of the
+ * 7,1 ha spaded field, MK-3 is the 0,3 ha kontroll. Ásógép April = mean of the 6 MK-1 + MK-2 samples;
+ * July = MK-1 only (2 samples, MK-2 not sampled in July). Kontroll: 3 samples in April, 2 in July.
+ */
 export const szentkiralyOnionSoilLife = {
   unit: 'µgC/g',
   dates: [
     { month: 'ÁPR.', third: 'közepe' },
     { month: 'JÚL.', third: 'vége' },
   ] as MeasureDate[],
-  fields: [
-    { id: 'MK-1', name: 'ásógép, erdő felől', role: 'spade', values: [569.67, 612.5], fb: [1.12, 1.22] },
-    { id: 'MK-2', name: 'ásógép, dűlő felől', role: 'spade', values: [642, null], fb: [1.28, null] },
-    { id: 'MK-3', name: 'kontroll, 0,3 ha', role: 'control', values: [593, 702], fb: [1.16, 1.36] },
-  ] as { id: string; name: string; role: 'spade' | 'control'; values: (number | null)[]; fb: (number | null)[] }[],
-  /** ± of the July MK-1 value (2 samples) */
+  control: [593, 702],
+  spade: [605.83, 612.5],
+  /** fungi : bacteria (bacteria = 1) */
+  fb: { control: [1.16, 1.36], spade: [1.2, 1.22] },
+  /** ± of the July ásógép value (2 samples) */
   julySpread: 253.85,
 }
 
@@ -641,7 +667,7 @@ export const lakitelekRye2026 = {
     { num: 'III.', short: 'ág', treatment: 'Ásógép', detail: 'ásógép 30 cm', role: 'spade', file: 'parcella-3.webp',
       tip: [630, 90], crown: [590, 405], rootEnd: [575, 460],
       above: 'Karcsúbb, ritkább bokor, kevesebb szárral.', below: 'A gyökérzet kompakt, kisebb csomóban marad.',
-      note: 'Májusban itt volt a legsekélyebb a laza réteg (19,6 cm); júliusban, tarlón, itt mértük a legmélyebbet (10,4 cm).' },
+      note: 'Májusban itt volt a legsekélyebb az optimálisan laza réteg (19,6 cm); júliusban, tarlón, itt mértük a legmélyebbet (10,4 cm).' },
     { num: 'IV.', short: 'laz+sz+komb', treatment: 'Lazítás + Szántás + Kombinátor', detail: 'lazítás 50 + szántás 30 + kombinátor 8 cm', role: 'other', file: 'parcella-4.webp',
       tip: [790, 90], crown: [790, 390], rootEnd: [790, 445],
       above: 'Széles bokor.', below: 'Bozontos gyökérzet, sok finom gyökérrel.' },

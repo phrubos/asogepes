@@ -260,28 +260,11 @@
   font-weight: 600;
 }
 
-.tag {
-  fill: var(--color-gold);
-}
 
-.tagOff {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.3);
-  stroke-dasharray: 3 2;
-}
 
-.tagText {
-  fill: var(--color-earth-900);
-  font-family: var(--font-mono, monospace);
-  font-weight: 600;
-}
 
-.tagTextOff {
-  fill: rgba(255, 255, 255, 0.5);
-  font-family: var(--font-mono, monospace);
-}
 
-/* One line under the map: the hint when closed; what was measured at the place in focus, else the key */
+/* One line under the map: the hint when closed; what was measured at the place in focus */
 .footer {
   position: absolute;
   left: 8.9%;
@@ -326,34 +309,10 @@
   color: var(--color-white);
 }
 
-.legend {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-md);
-  color: rgba(255, 255, 255, 0.6);
-}
 
-.legend > span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
 
-.keyOn,
-.keyOff {
-  display: inline-block;
-  width: 14px;
-  height: 10px;
-  border-radius: 3px;
-}
 
-.keyOn {
-  background: var(--color-gold);
-}
 
-.keyOff {
-  border: 1px dashed rgba(255, 255, 255, 0.4);
-}
 
 .country {
   flex: none;

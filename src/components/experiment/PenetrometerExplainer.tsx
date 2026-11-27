@@ -9,22 +9,23 @@ import { useLocale } from '@/lib/i18n/LocaleProvider'
 
 /*
  * How a penetrometer reading becomes the "cm" value on the research charts: the probe goes down,
- * the resistance curve is drawn with it, and where it passes 20 bar that depth is the loose layer.
+ * the resistance curve is drawn with it, and at 20 bar the measurement stops (the instrument only goes to 20 bar):
+ * that depth is the loose layer. Below it a narrow compact band, which the probe does not enter.
  * Plays once when it scrolls into view (an explanation, seen rarely); reduced motion shows the end state.
  * The curve is illustrative, not measured data.
  */
 
 // Illustrative resistance (bar) against depth (0 = surface, 1 = bottom of the drawing)
 const CURVE: [number, number][] = [
-  [0, 3], [0.15, 5], [0.3, 8], [0.42, 11], [0.5, 14], [0.58, 20], [0.66, 26], [0.78, 31], [0.9, 34], [1, 35],
+  [0, 3], [0.15, 5], [0.3, 7], [0.45, 9], [0.6, 11], [0.7, 13], [0.78, 16], [0.85, 20],
 ]
-const CROSS = 0.58 // depth where the curve passes 20 bar
+const CROSS = 0.85 // depth where the curve reaches 20 bar: the probe stops here
 
 const TOP = 44
 const H = 190
 const CHART_L = 176
 const CHART_R = 344
-const MAX_BAR = 40
+const MAX_BAR = 24 // a little room right of the 20 bar line, where the measurement stops
 const bx = (bar: number) => CHART_L + ((CHART_R - CHART_L) * bar) / MAX_BAR
 const dy = (d: number) => TOP + H * d
 
@@ -48,11 +49,11 @@ export default function PenetrometerExplainer() {
   const play = () => {
     controls.current?.stop()
     if (reduced) {
-      setP(1)
+      setP(CROSS)
       return
     }
     setP(0)
-    controls.current = animate(0, 1, { duration: 2.6, ease: [0.45, 0, 0.55, 1], onUpdate: setP })
+    controls.current = animate(0, CROSS, { duration: 2.4, ease: [0.45, 0, 0.55, 1], onUpdate: setP })
   }
 
   useEffect(() => {
@@ -64,7 +65,7 @@ export default function PenetrometerExplainer() {
 
   const bar = barAt(p)
   const over = bar >= 20
-  const reached = p >= CROSS
+  const reached = p >= CROSS - 0.001
   const tipY = dy(p)
 
   // Curve drawn down to the current depth
@@ -75,23 +76,23 @@ export default function PenetrometerExplainer() {
   }
   pts.push(`${bx(bar).toFixed(1)},${tipY.toFixed(1)}`)
 
-  // Gauge needle: -120° at 0 bar, +120° at 40 bar
+  // Gauge needle: -120° at 0 bar, +120° at 20 bar
   const needle = -120 + (240 * Math.min(bar, MAX_BAR)) / MAX_BAR
   const gaugeY = TOP - 22 // the gauge stays above the surface; only the rod goes deeper
 
   return (
     <div ref={ref} className={styles.wrap}>
       <svg viewBox="0 0 360 260" className={styles.svg} role="img"
-        aria-label={en ? 'Illustration: the probe moves down, and in the compact layer the resistance passes 20 bar; that depth is the thickness of the loose layer' : 'Szemléltető ábra: a szonda lefelé halad, az ellenállás a tömör rétegben átlépi a 20 bart; ennek a mélysége a laza réteg vastagsága'}>
+        aria-label={en ? 'Illustration: the probe moves down, and at 20 bar it reaches the compact layer and the measurement stops; that depth is the thickness of the layer with optimal (loose) structure' : 'Szemléltető ábra: a szonda lefelé halad, az ellenállás 20 barnál eléri a tömör réteget, ott a mérés megáll; ennek a mélysége az optimális szerkezetű (laza) réteg vastagsága'}>
         <defs>
           <clipPath id="pen-soil"><rect x="16" y={TOP} width="120" height={H} rx="4" /></clipPath>
         </defs>
 
-        {/* soil column: loose above the crossing depth, compact below */}
+        {/* soil column: loose down to the 20 bar depth, a compact band below it */}
         <g clipPath="url(#pen-soil)">
           <rect x="16" y={TOP} width="120" height={H} fill="#4A3726" />
           <rect x="16" y={TOP} width="120" height={H * CROSS} fill="#8A6A4A" />
-          {[0.08, 0.2, 0.33, 0.45].map((d, i) => (
+          {[0.08, 0.2, 0.33, 0.45, 0.58, 0.72].map((d, i) => (
             <circle key={i} cx={30 + ((i * 37) % 96)} cy={dy(d)} r="2.4" fill="#2A1D13" opacity="0.5" />
           ))}
         </g>
@@ -108,17 +109,21 @@ export default function PenetrometerExplainer() {
         {/* chart: resistance against depth */}
         <line x1={CHART_L} y1={TOP} x2={CHART_L} y2={TOP + H} stroke="#F5F0E8" strokeOpacity="0.35" />
         <line x1={CHART_L} y1={TOP} x2={CHART_R} y2={TOP} stroke="#F5F0E8" strokeOpacity="0.35" />
-        <rect x={bx(20)} y={TOP} width={CHART_R - bx(20)} height={H} fill="#C45C3E" opacity="0.1" />
         <line x1={bx(20)} y1={TOP} x2={bx(20)} y2={TOP + H} stroke="#E07A5F" strokeDasharray="4 4" strokeWidth="1.5" />
-        <text x={CHART_L} y={TOP - 10} className={styles.axis} textAnchor="middle">0</text>
-        <text x={bx(20)} y={TOP - 10} className={styles.axis} textAnchor="middle">20 bar</text>
-        <text x={CHART_R} y={TOP - 10} className={styles.axis} textAnchor="end">40</text>
+        {[0, 10, 20].map((t) => (
+          <line key={t} x1={bx(t)} y1={TOP - 5} x2={bx(t)} y2={TOP} stroke="#F5F0E8" strokeOpacity="0.35" />
+        ))}
+        <text x={CHART_L - 9} y={TOP + H / 2} className={`${styles.axis} ${styles.axisName}`} textAnchor="middle"
+          transform={`rotate(-90 ${CHART_L - 9} ${TOP + H / 2})`}>{en ? 'depth' : 'mélység'}</text>
+        <text x={CHART_L} y={TOP - 11} className={styles.axis} textAnchor="middle">0</text>
+        <text x={bx(10)} y={TOP - 11} className={styles.axis} textAnchor="middle">10</text>
+        <text x={bx(20)} y={TOP - 11} className={styles.axis} textAnchor="middle">20 bar</text>
         <polyline points={pts.join(' ')} fill="none" stroke="#D4A84B" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         <circle cx={bx(bar)} cy={tipY} r="4.5" fill={over ? '#E07A5F' : '#D4A84B'} />
 
         {/* the crossing: this depth is the value on the charts */}
         <g opacity={reached ? 1 : 0} className={styles.cross}>
-          <line x1="16" y1={dy(CROSS)} x2={CHART_R} y2={dy(CROSS)} stroke="#F5F0E8" strokeWidth="1.5" strokeDasharray="2 4" />
+          <line x1="16" y1={dy(CROSS)} x2="136" y2={dy(CROSS)} stroke="#F5F0E8" strokeWidth="1.5" strokeDasharray="2 4" />
           <line x1="150" y1={TOP} x2="150" y2={dy(CROSS)} stroke="#F2C94C" strokeWidth="2" />
           <polyline points={`145,${TOP + 6} 150,${TOP} 155,${TOP + 6}`} fill="none" stroke="#F2C94C" strokeWidth="2" />
           <polyline points={`145,${dy(CROSS) - 6} 150,${dy(CROSS)} 155,${dy(CROSS) - 6}`} fill="none" stroke="#F2C94C" strokeWidth="2" />
@@ -130,13 +135,13 @@ export default function PenetrometerExplainer() {
         <p className={styles.p}>
           {en ? (
             <>
-              As the probe moves down, the gauge shows more and more resistance. Where the curve passes{' '}
-              <strong>20 bar</strong>, the compact layer begins.
+              As the probe moves down, the gauge shows more and more resistance. The measurement goes only as far as{' '}
+              <strong>20 bar</strong>: where it is reached, the compact layer begins.
             </>
           ) : (
             <>
-              Ahogy a szonda lefelé halad, a manométer egyre nagyobb ellenállást mutat. Ahol a görbe
-              átlépi a <strong>20 bart</strong>, ott kezdődik a tömör réteg.
+              Ahogy a szonda lefelé halad, a manométer egyre nagyobb ellenállást mutat. A műszerrel csak
+              <strong> 20 barig</strong> megyünk: ahol ezt eléri, ott kezdődik a tömör réteg.
             </>
           )}
         </p>
@@ -144,13 +149,13 @@ export default function PenetrometerExplainer() {
           <span className={styles.bracket} aria-hidden="true" />
           {en ? (
             <>
-              The depth measured down to that point is the <strong>thickness of the loose layer</strong>: this value in cm
-              appears in the site charts. The larger it is, the deeper the soil is loose.
+              The depth measured down to that point is the <strong>thickness of the layer with optimal (loose) structure</strong>: this value in cm
+              appears in the site charts. The larger it is, the deeper the optimally loose layer.
             </>
           ) : (
             <>
-              Az addig mért mélység a <strong>laza réteg vastagsága</strong>: ez a cm-érték szerepel a
-              helyszínek grafikonjain. Minél nagyobb, annál mélyebben laza a talaj.
+              Az addig mért mélység az <strong>optimális szerkezetű (laza) réteg vastagsága</strong>: ez a cm-érték szerepel a
+              helyszínek grafikonjain. Minél nagyobb, annál mélyebb az optimálisan laza réteg.
             </>
           )}
         </p>

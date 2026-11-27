@@ -15,7 +15,8 @@ export const locations = {
       treatments: [
         'Őszi nehézkultivátor',
         'Tavaszi nehézkultivátor',
-        '38WX ásógép (30 cm + 55 cm mélylazítás)',
+        'Mélylazítás 38WX-szel (55 cm)',
+        'Ásógép: 38SX (30 cm)',
       ],
     },
     control: {
@@ -36,9 +37,9 @@ export const locations = {
       depth5cm: { spade: 12.1, control: 9.8 },
     },
     evaluations: {
-      control: 'A szerkezet egyenletlen, a kultivátorkapák között sekély a laza réteg, a 4. hónapra már 6 cm-től tömörödött a talaj.',
-      spade: 'A laza talajszerkezet 3 hónapig stabil maradt, a 4. hónapra 11 cm mélységig még mindig optimális szerkezetű a talaj.',
-      summary: 'A tenyészidő során az öntözés hatására erőteljesen tömörödik a talaj.',
+      control: 'A szerkezet egyenletlen, a kultivátorkapák között sekély az optimálisan laza réteg, a 4. hónapra már 6 cm-től tömörödött a talaj.',
+      spade: 'Az optimálisan laza talajszerkezet 3 hónapig stabil maradt, a 4. hónapra 11 cm mélységig még mindig optimális szerkezetű a talaj.',
+      summary: 'A tenyészév során az öntözés hatására erőteljesen tömörödik a talaj.',
     },
     highlight: {
       title: 'Látható különbség',
@@ -124,7 +125,7 @@ export const locations = {
     evaluations: {
       control: 'Az ásóborona hatása kedvező, de az optimálisan laza talajszerkezet mélysége mindkét hónapban elmaradt az ásógéppel elért eredménytől.',
       spade: 'Az optimálisan laza talajszerkezet 2 hónap után is 30 cm-t meghaladó mélységig maradt fent.',
-      summary: 'A tenyészidő során az öntözés hatására erőteljesen tömörödik a talaj.',
+      summary: 'A tenyészév során az öntözés hatására erőteljesen tömörödik a talaj.',
     },
     highlight: {
       title: 'Szembetűnő növekedési különbség',
@@ -453,7 +454,7 @@ export const applicationModes = [
     when: 'Nagyon tömör, mély eketalpas talajokon',
     depth: '55 cm lazítás + 30 cm ásógép',
     result: 'Nagyobb kezdeti lazaság, de gyorsabb tömörödés (-7 cm)',
-    examples: ['Lakitelek II. parcella', 'Szentkirály 38WX kezelés'],
+    examples: ['Lakitelek II. parcella', 'Szentkirály 2025, ásógépes kezelés (38WX lazítás + 38SX)'],
     rating: 3,
     icon: 'layers',
   },
@@ -481,6 +482,15 @@ export const treatmentComparison = [
 ]
 
 // Model details for the Solution page - organized by machine model
+/**
+ * The three Imants spading machines on the Technology page. Specs: the manufacturer's series pages
+ * (imants.com/nl|en/machines/item/4/38-serie and item/37/40-serie, read 2026-11-23); each series comes
+ * in several widths, so ranges are given until the exact trial variant is known (ticket 032).
+ * In the trials (user, 2026-11-23): every plain spading treatment in 2025 and 2026 was the 38SX, the
+ * 45 cm deep spading (Kecskemét-Borbás, Lakitelek I.) the 40SX; wherever subsoiling goes with spading
+ * the 38WX did the work: Lakitelek II. and VI. (50 cm), and at Szentkirály in 2025 the 55 cm subsoiling
+ * before the 38SX spaded.
+ */
 export const modelDetails = {
   '38sx': {
     id: '38sx',
@@ -489,14 +499,36 @@ export const modelDetails = {
     typeEn: 'Standard spading machine',
     image: '/images/38SX_new.jpeg',
     specs: {
-      depth: '15-35 cm',
-      power: '90-150 LE',
-      features: ['Önállóan és szántás után is használható', 'Lakitelken 2025-ben ipari paradicsom alatt vizsgálva (III. és VII. parcella)']
+      rows: [
+        { key: 'width', value: '250–300 cm' },
+        { key: 'depth', value: '15–35 cm' },
+        { key: 'power', value: '95 LE (legfeljebb 160 LE)' },
+        { key: 'spades', value: '24–28 ásó' },
+        { key: 'weight', value: '1600–2070 kg' },
+        { key: 'speed', value: '5 km/h' },
+      ],
+      features: [
+        'Önállóan vagy szántás után',
+        'Gyorsan cserélhető ásólapok',
+        'Walterscheid kardán, túlterhelés-védelemmel',
+        'Henger: boronahenger, gyűrűs vagy prizmás',
+      ],
     },
     specsEn: {
-      depth: '15–35 cm',
-      power: '90–150 hp',
-      features: ['Can be used on its own or after ploughing', 'Tested at Lakitelek in 2025 under processing tomato (plots III and VII)']
+      rows: [
+        { key: 'width', value: '250–300 cm' },
+        { key: 'depth', value: '15–35 cm' },
+        { key: 'power', value: '95 hp (up to 160 hp)' },
+        { key: 'spades', value: '24–28 spades' },
+        { key: 'weight', value: '1,600–2,070 kg' },
+        { key: 'speed', value: '5 km/h' },
+      ],
+      features: [
+        'On its own or after ploughing',
+        'Quick-change spade blades',
+        'Walterscheid PTO with overload clutch',
+        'Roller: power harrow, ring or prism',
+      ],
     },
     fieldApplication: {
       location: 'Lakitelek',
@@ -541,14 +573,36 @@ export const modelDetails = {
     typeEn: 'Spading machine with subsoiler tines',
     image: '/images/38WX_new.jpeg',
     specs: {
-      depth: '15-35 cm + 55 cm mélylazítás',
-      power: '90-150 LE',
-      features: ['Altalaj lazítás és ásógépezés egy menetben', 'Duplarotoros kivitelben is elérhető', 'Hidraulikus akkumulátor a precízebb talajkövetés érdekében']
+      rows: [
+        { key: 'width', value: '300 cm' },
+        { key: 'depth', value: '15–35 cm (ásás)' },
+        { key: 'power', value: '110 LE (legfeljebb 190 LE)' },
+        { key: 'spades', value: '22 ásó' },
+        { key: 'tines', value: '5 db, állítható' },
+        { key: 'weight', value: '1975–2350 kg' },
+      ],
+      features: [
+        'Altalajlazítás és ásás egy menetben',
+        'Állítható lazítókések az ásógyűrűk között',
+        'Választható: hajtott boronahenger',
+        'A kísérletben 50–55 cm-es lazítás',
+      ],
     },
     specsEn: {
-      depth: '15–35 cm + 55 cm subsoiling',
-      power: '90–150 hp',
-      features: ['Subsoiling and spading in one pass', 'Also available as a twin-rotor version', 'Hydraulic accumulator for more precise ground following']
+      rows: [
+        { key: 'width', value: '300 cm' },
+        { key: 'depth', value: '15–35 cm (spading)' },
+        { key: 'power', value: '110 hp (up to 190 hp)' },
+        { key: 'spades', value: '22 spades' },
+        { key: 'tines', value: '5, adjustable' },
+        { key: 'weight', value: '1,975–2,350 kg' },
+      ],
+      features: [
+        'Subsoiling and spading in one pass',
+        'Adjustable subsoiler tines between the spade rings',
+        'Option: driven power harrow',
+        'In the trials: 50–55 cm subsoiling',
+      ],
     },
     fieldApplication: {
       location: 'Szentkirály',
@@ -561,7 +615,8 @@ export const modelDetails = {
       spadeTreatments: [
         'Őszi nehézkultivátor',
         'Tavaszi nehézkultivátor',
-        '38WX ásógép (30 cm + 55 cm mélylazítás)'
+        'Mélylazítás 38WX-szel (55 cm)',
+        'Ásógép: 38SX (30 cm)'
       ],
       controlTreatments: [
         'Őszi nehézkultivátor',
@@ -587,14 +642,34 @@ export const modelDetails = {
     typeEn: 'Deep spading machine',
     image: '/images/40SX_new.jpeg',
     specs: {
-      depth: '20-50 cm',
-      power: '110-160 LE',
-      features: ['Egyenletes lazítás 50 cm mélységig', 'Duplarotoros kivitelben is elérhető', 'Kifejezetten kertészeti kultúrák számára fejlesztve (mély magágy)']
+      rows: [
+        { key: 'width', value: '150–300 cm' },
+        { key: 'depth', value: '15–45 cm (max. 55 cm)' },
+        { key: 'power', value: '50–110 LE (legfeljebb 160 LE)' },
+        { key: 'spades', value: '12–24 ásó' },
+        { key: 'weight', value: '950–2080 kg' },
+        { key: 'hitch', value: '2. kategória' },
+      ],
+      features: [
+        'Kertészeti kultúrákhoz, mély magágyhoz',
+        'Beépíthető lazítókések, 65 cm-ig',
+        'Henger: boronahenger, gyűrűs vagy prizmás',
+      ],
     },
     specsEn: {
-      depth: '20–50 cm',
-      power: '110–160 hp',
-      features: ['Even loosening down to 50 cm', 'Also available as a twin-rotor version', 'Developed specifically for horticultural crops (deep seedbed)']
+      rows: [
+        { key: 'width', value: '150–300 cm' },
+        { key: 'depth', value: '15–45 cm (max. 55 cm)' },
+        { key: 'power', value: '50–110 hp (up to 160 hp)' },
+        { key: 'spades', value: '12–24 spades' },
+        { key: 'weight', value: '950–2,080 kg' },
+        { key: 'hitch', value: 'Category 2' },
+      ],
+      features: [
+        'For horticultural crops and a deep seedbed',
+        'Optional subsoiler tines, down to 65 cm',
+        'Roller: power harrow, ring or prism',
+      ],
     },
     fieldApplication: {
       locations: [

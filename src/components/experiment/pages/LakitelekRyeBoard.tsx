@@ -30,14 +30,13 @@ const TEXT = {
   hu: {
     plot: (n: string) => `${n} parcella`,
     title: 'Rozs a hét parcellában, májusban',
-    leadA: 'Parcellánként egy kiásott mintacsomó, a májusi talajmérés napján. A kalászolás mind a hét parcellán a végén jár',
-    leadB: '(BBCH 59 körül). A talajszint fölött a hajtás, alatta a gyökércsomó.',
+    lead: 'Parcellánként egy maroknyi gabonabokor, a májusi talajmérés napján. A talajszint fölött a hajtás, alatta a gyökércsomó.',
     allSeven: 'Mind a hét egy képen',
     original: 'eredeti fotó, mért értékekkel',
     filterBy: 'Szűrés kezelés szerint',
     count: (n: number, all: boolean) => (all ? '7 parcella' : `${n} parcella választható`),
     legend: 'talajszint · fölötte hajtás, alatta gyökér · húzd oldalra',
-    closeAlt: (n: string) => `A ${n} parcella mintacsomója közelről, a kalásztól a gyökérig`,
+    closeAlt: (n: string) => `A ${n} parcella gabonabokra közelről, a kalásztól a gyökérig`,
     prev: 'Előző parcella',
     next: 'Következő parcella',
     seven: 'Mind a hét',
@@ -46,31 +45,29 @@ const TEXT = {
     soil: 'TALAJSZINT',
     below: 'Föld alatt',
     rootM: 'gyökér, mért',
-    loose: 'laza réteg',
+    loose: 'optimálisan laza réteg',
+    looseShort: 'laza réteg',
     tileAria: (n: string, t: string, sh: number, ro: number) => `${n} parcella, ${t}: hajtás ${sh} cm, gyökér ${ro} cm`,
     zoomAria: (n: string) => `A ${n} parcella nagyítva`,
     up: '↑ hajtás',
     down: '↓ gyökér',
     nums: 'hajtás / gyökér, mért',
-    method:
-      'A hét közeli fotót a zsák szélessége alapján egy léptékre igazítottuk, a gyökérnyakak egy vonalba kerültek. A fotók ferde szögből készültek, ezért a hajtás hossza a képen csak közelítő: a pontos érték a mért szám. Parcellánként egy mintacsomót ástunk ki; a bokor sűrűségét szemrevételezéssel becsültük.',
     shoot: 'hajtás',
     root: 'gyökér',
-    ovAlt: 'Hét kiásott rozs-mintacsomó fehér zsákokon, balról jobbra az I–VII. parcella, középen mérőszalag',
+    ovAlt: 'Hét kiásott rozsbokor fehér zsákokon, balról jobbra az I–VII. parcella, középen mérőszalag',
     ovDesc:
       'Az eredeti fotó: egy kép, egy lépték, középen mérőszalag.\n\nArany vonal: talajszint (gyökérnyak); szaggatott: hajtás; fehér: gyökér. A számok mért hosszak; a fotó ferde szögű, ezért a vonalak hossza csak irány.',
   },
   en: {
     plot: (n: string) => `Plot ${n.replace('.', '')}`,
     title: 'Rye on the seven plots, in May',
-    leadA: 'One dug-up sample bunch per plot, on the day of the May soil measurement. Heading was ending on all seven plots',
-    leadB: '(around BBCH 59). Above the soil line the shoot, below it the root ball.',
+    lead: 'A handful of rye per plot, dug up on the day of the May soil measurement. Above the soil line the shoot, below it the root ball.',
     allSeven: 'All seven in one image',
     original: 'original photo, with measured values',
     filterBy: 'Filter by treatment',
     count: (n: number, all: boolean) => (all ? '7 plots' : `${n} plots to choose from`),
     legend: 'soil line · shoot above, roots below · swipe sideways',
-    closeAlt: (n: string) => `Close-up of the sample bunch from plot ${n.replace('.', '')}, from ear to root`,
+    closeAlt: (n: string) => `Close-up of the rye from plot ${n.replace('.', '')}, from ear to root`,
     prev: 'Previous plot',
     next: 'Next plot',
     seven: 'All seven',
@@ -79,17 +76,16 @@ const TEXT = {
     soil: 'SOIL LEVEL',
     below: 'Below ground',
     rootM: 'root, measured',
-    loose: 'loose layer',
+    loose: 'optimally loose layer',
+    looseShort: 'loose layer',
     tileAria: (n: string, t: string, sh: number, ro: number) => `Plot ${n.replace('.', '')}, ${t}: shoot ${sh} cm, root ${ro} cm`,
     zoomAria: (n: string) => `Plot ${n.replace('.', '')} enlarged`,
     up: '↑ shoot',
     down: '↓ root',
     nums: 'shoot / root, measured',
-    method:
-      'The seven close-ups were brought to one scale by the width of the sack, with the root crowns on one line. The photos were taken at an angle, so the shoot length in the image is only approximate: the exact value is the measured figure. We dug up one sample bunch per plot; bunch density was estimated by eye.',
     shoot: 'shoot',
     root: 'root',
-    ovAlt: 'Seven dug-up rye bunches on white sacks, plots I–VII from left to right, measuring tape in the middle',
+    ovAlt: 'Seven dug-up rye plants on white sacks, plots I–VII from left to right, measuring tape in the middle',
     ovDesc:
       'The original photo: one image, one scale, measuring tape in the middle.\n\nGold line: soil level (root crown); dashed: shoot; white: root. The figures are measured lengths; the photo is taken at an angle, so the length of the lines only shows a direction.',
   },
@@ -162,9 +158,7 @@ export default function LakitelekRyeBoard() {
       <div className={s.top}>
         <div className={s.titles}>
           <h3 className={s.title}>{t.title}</h3>
-          <p className={s.lead}>
-            {t.leadA} {t.leadB}
-          </p>
+          <p className={s.lead}>{t.lead}</p>
         </div>
         <button ref={trigger} type="button" className={s.thumb} onClick={() => setOverview(true)}>
           <span className={s.thumbImg}>
@@ -249,7 +243,6 @@ export default function LakitelekRyeBoard() {
                   </span>
                   <span className={s.zSub}>{t.shootM}</span>
                 </div>
-                <p className={s.zText}>{p.above}</p>
               </div>
               <div className={s.zSoil} aria-hidden="true">
                 <span className={s.zSoilTag}>{t.soil}</span>
@@ -263,10 +256,6 @@ export default function LakitelekRyeBoard() {
                   </span>
                   <span className={s.zSub}>{t.rootM}</span>
                   <span className={s.zSub}>{t.loose} {cm(loose[sel])} cm</span>
-                </div>
-                <div className={s.zTexts}>
-                  <p className={s.zText}>{p.below}</p>
-                  {p.note && <p className={s.zNote}>{p.note}</p>}
                 </div>
               </div>
             </div>
@@ -330,13 +319,26 @@ export default function LakitelekRyeBoard() {
       </div>
 
       {!zoom && (
-        <div className={s.card} aria-live="polite">
-          <Details i={sel} />
+        <div className={s.card}>
+          <div aria-live="polite" className={s.cardMain}>
+            <Details i={sel} />
+          </div>
+          {/* step through the parcels with arrows (client 2026-11-27) */}
+          <div className={s.cardNav}>
+            <button type="button" className={s.navBtn} onClick={() => step(-1)} disabled={n < 2} aria-label={t.prev}>
+              <ChevronLeft size={18} aria-hidden="true" />
+            </button>
+            <span className={s.navPos}>
+              {pos + 1} / {n}
+            </span>
+            <button type="button" className={s.navBtn} onClick={() => step(1)} disabled={n < 2} aria-label={t.next}>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
 
       <p className={s.foot}>
-        {t.method}
         <PhotoCredit plural>Lakitelek, {rye.photoDate}</PhotoCredit>
       </p>
 
@@ -358,7 +360,7 @@ export default function LakitelekRyeBoard() {
   )
 }
 
-/** Name, treatment, characterisation and the measured values of one parcel (card and big view) */
+/** Name, treatment and the measured values of one parcel (the written characterisation was dropped, client 2026-11-27) */
 function Details({ i }: { i: number }) {
   const locale = useLocale()
   const t = TEXT[locale]
@@ -374,24 +376,19 @@ function Details({ i }: { i: number }) {
         <span className={s.cardTitle}>{p.treatment}</span>
         <span className={s.cardDetail}>{p.detail}</span>
       </div>
-      <div className={s.cardText}>
-        <p>
-          {p.above} {p.below}
-        </p>
-        {p.note && <p className={s.note}>{p.note}</p>}
-      </div>
+      {/* one row of divided numbers (client 2026-11-27, mockup A: https://claude.ai/artifact/4jxFumWwfcHkYt5CGqZyya) */}
       <dl className={s.values}>
         <div>
           <dt>{t.shoot}</dt>
-          <dd className={s.gold}>{shoot[i]} cm</dd>
+          <dd className={s.gold}>{shoot[i]}<small>cm</small></dd>
         </div>
         <div>
           <dt>{t.root}</dt>
-          <dd>{root[i]} cm</dd>
+          <dd>{root[i]}<small>cm</small></dd>
         </div>
         <div>
-          <dt>{t.loose}</dt>
-          <dd>{cm(loose[i])} cm</dd>
+          <dt title={t.loose}>{t.looseShort}</dt>
+          <dd>{cm(loose[i])}<small>cm</small></dd>
         </div>
       </dl>
     </>

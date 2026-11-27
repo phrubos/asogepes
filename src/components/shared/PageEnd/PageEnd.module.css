@@ -119,8 +119,11 @@
 
 /* Curtain reveal (user, 2026-11-14; on phones too since the short variant-E footer): the contact
    footer sticks to the viewport bottom behind the lid, so the last stretch of scrolling lifts the
-   page off it, like a turned layer of soil over the one beneath. The footer only sticks inside
-   .pageEnd, so the reveal is at most the lid's height. Off for reduced motion */
+   page off it, like a turned layer of soil over the one beneath. The footer sticks inside
+   .contactTrack, which reaches --reveal (= the footer's height, set by PageEnd.tsx) up under the lid,
+   so the whole footer is uncovered by the lid, never shown from its middle (user, 2026-11-27: the
+   old track was only the lid's ~300px against a 641px footer, so half of it was already showing).
+   Off for reduced motion */
 @media (prefers-reduced-motion: no-preference) {
   .lid {
     position: relative;
@@ -145,16 +148,33 @@
     pointer-events: none;
   }
 
+  .contactTrack {
+    --reveal: 0px;
+    position: relative;
+    z-index: 0;
+    margin-top: calc(-1 * var(--reveal));
+    /* the track reaches above the lid's top into the last section: paint only below the lid, so
+       the footer never shows through the page above it (and takes no clicks there) */
+    clip-path: inset(var(--reveal) 0 0 0);
+  }
+
+  /* the stretch under the lid the footer may stick into (a sticky box can't move into padding) */
+  .contactTrack::before {
+    content: '';
+    display: block;
+    height: var(--reveal);
+  }
+
   .contact {
     position: sticky;
     bottom: 0;
-    z-index: 0;
     margin-top: 0;
   }
 
   /* a keyboard user tabbing into the footer must see the focused link */
-  .contact:focus-within {
+  .contactTrack:focus-within {
     z-index: 2;
+    clip-path: none;
   }
 }
 

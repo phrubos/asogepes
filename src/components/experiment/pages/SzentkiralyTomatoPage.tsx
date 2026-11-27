@@ -29,12 +29,12 @@ export default function SzentkiralyTomatoPage() {
       >
         <div className={styles.headerBadge}>
           <MapPin size={12} />
-          <span>Szentkirály</span>
+          <span>{en ? 'Szentkirály, tomato' : 'Szentkirály, paradicsom'}</span>
         </div>
         <div className={styles.seasonRow}>
           <SeasonOnly years={site.seasons.map((s) => s.year)} />
         </div>
-        <h3 className={styles.headerTitle}>{en ? 'New field: processing tomato' : 'Új tábla: ipari paradicsom'}</h3>
+        <h3 className={styles.headerTitle}>{en ? 'Change in soil structure' : 'A talajszerkezet változása'}</h3>
         <p className={own.about}>{season.about}</p>
       </motion.div>
 
@@ -45,7 +45,7 @@ export default function SzentkiralyTomatoPage() {
         transition={{ duration: 0.6, delay: 0.15 }}
       >
         <Timeline
-          title={en ? 'Depth of the loose soil layer, 3 measurements' : 'A laza talajréteg mélysége, 3 mérés'}
+          title={en ? 'Depth of the optimally loose soil layer at 3 measurement dates' : 'Az optimálisan laza talajréteg mélysége 3 mérési időpontban'}
           dates={season.dates}
           scaleMax={site.looseLayerMax}
           series={season.treatments.map((t) => ({
@@ -57,6 +57,7 @@ export default function SzentkiralyTomatoPage() {
           }))}
           cards={season.cards.map((c) => ({ key: c.treatmentId, title: c.title, text: c.text }))}
           summary={season.summary}
+          uniform
         />
       </motion.div>
 

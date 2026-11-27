@@ -89,7 +89,7 @@ Az angol változat (`/en/...`) minden szövege ehhez igazodik. Új kifejezést e
 | mérési nap | measuring day | |
 | párhuzamos minta | replicate | |
 | átlagminta | composite sample | |
-| tenyészidő | growing season | |
+| tenyészév | growing season | |
 | mintavétel | sampling | |
 | módszertan | methodology | |
 | eredmény | result(s) | |

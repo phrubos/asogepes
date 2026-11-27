@@ -13,19 +13,19 @@ const TEXT = bilingual(
   {
     stats: [
       { label: 'Helyszín', detail: 'Kecskemét környékén' },
-      { label: 'Tenyészidő', detail: HERO_YEARS.join(' és ') },
-      { label: 'Kísérleti tábla', detail: 'Szentkirályon kettő' },
+      { label: 'Tenyészév', detail: HERO_YEARS.join(' és ') },
+      { label: 'Kísérleti tábla', detail: 'Ásógép és kontroll' },
     ],
     badge: 'A KUTATÁS',
     titleA: 'Szántóföldi talajszerkezet',
     titleB: 'vizsgálatok',
-    lead: `Három helyszínen, ${HERO_YEARS.length === 2 ? 'két' : HERO_YEARS.length} tenyészidőn át mértük, hogyan változik a talaj ásógépes és hagyományos művelés után.`,
+    lead: `Három helyszínen, ${HERO_YEARS.length === 2 ? 'két' : HERO_YEARS.length} tenyészéven át mértük, hogyan változik a talaj ásógépes és hagyományos művelés után.`,
   },
   {
     stats: [
       { label: 'Sites', detail: 'around Kecskemét' },
       { label: 'Growing seasons', detail: HERO_YEARS.join(' and ') },
-      { label: 'Trial fields', detail: 'two at Szentkirály' },
+      { label: 'Trial fields', detail: 'Spading machine and control' },
     ],
     badge: 'THE RESEARCH',
     titleA: 'Soil structure studies',

@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, useRef, useEffect, type CSSProperties } from 'react'
-import { getImageProps } from 'next/image'
+import { Fragment, useState, useRef, useEffect, type CSSProperties } from 'react'
+import Image, { getImageProps } from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import styles from './Hero.module.css'
 import { RESEARCH_FIELDS, RESEARCH_SITES, RESEARCH_YEARS, szentkiralySeasons } from '@/lib/seasons'
+import { PARTNERS } from '@/lib/partners'
 import { useParallax } from '@/hooks/useParallax'
 import { useLoopActive } from '@/hooks/useLoopActive'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -18,33 +19,31 @@ import { bilingual, formatNumber, pagePath } from '@/lib/i18n/config'
 // Figures are true for every season (same source as the research page).
 const TEXT = bilingual(
   {
-    badge: 'Neumann János Egyetem × Agroskill Kft.',
     lead: 'A talaj nem',
     accent: 'végtelen erőforrás',
-    subtitle: `${RESEARCH_YEARS.length === 2 ? 'Két' : RESEARCH_YEARS.length} tenyészidő szántóföldi mérései az ásógép talajszerkezetre gyakorolt hatásáról, öntözött kertészeti kultúrákban`,
+    subtitle: `${RESEARCH_YEARS.length === 2 ? 'Két' : RESEARCH_YEARS.length} tenyészév szántóföldi mérései az ásógép talajszerkezetre gyakorolt hatásáról, öntözött kertészeti kultúrákban`,
     stats: [
       { number: String(RESEARCH_SITES.length), label: 'Helyszín', sublabel: 'Szentkirály · Kecskemét · Lakitelek' },
-      { number: String(RESEARCH_YEARS.length), label: 'Tenyészidő', sublabel: RESEARCH_YEARS.join(' és ') },
-      { number: String(RESEARCH_FIELDS), label: 'Kísérleti tábla', sublabel: 'Szentkirályon kettő' },
+      { number: String(RESEARCH_YEARS.length), label: 'Tenyészév', sublabel: RESEARCH_YEARS.join(' és ') },
+      { number: String(RESEARCH_FIELDS), label: 'Kísérleti tábla', sublabel: 'Ásógép és kontroll' },
     ],
     cta: 'Fedezd fel a kutatást',
-    cardHead: 'Szentkirály · laza réteg a tenyészidő végén',
+    cardHead: 'Szentkirály · optimálisan laza réteg a tenyészév végén',
     control: 'kontroll',
     spade: 'ásógép',
     more: 'Részletek',
   },
   {
-    badge: 'John von Neumann University × Agroskill Kft.',
     lead: 'Soil is not an',
     accent: 'infinite resource',
     subtitle: `${RESEARCH_YEARS.length === 2 ? 'Two' : RESEARCH_YEARS.length} growing seasons of field measurements on how the spading machine affects soil structure in irrigated horticultural crops`,
     stats: [
       { number: String(RESEARCH_SITES.length), label: 'Sites', sublabel: 'Szentkirály · Kecskemét · Lakitelek' },
       { number: String(RESEARCH_YEARS.length), label: 'Growing seasons', sublabel: RESEARCH_YEARS.join(' and ') },
-      { number: String(RESEARCH_FIELDS), label: 'Trial fields', sublabel: 'two at Szentkirály' },
+      { number: String(RESEARCH_FIELDS), label: 'Trial fields', sublabel: 'Spading machine and control' },
     ],
     cta: 'Explore the research',
-    cardHead: 'Szentkirály · loose layer, end of season',
+    cardHead: 'Szentkirály · optimally loose layer, end of season',
     control: 'control',
     spade: 'spading machine',
     more: 'Details',
@@ -174,8 +173,22 @@ export default function Hero() {
         <div className={styles.heroOverlay}></div>
       </div>
       <div className={styles.heroContent}>
+        {/* The partners by their own logos (light versions for the dark hero), in the badge's place */}
         <div className={`${styles.heroBadge} ${styles.rise}`}>
-          {t.badge}
+          {PARTNERS.map((p, i) => (
+            <Fragment key={p.name}>
+              {i > 0 && <span className={styles.badgeDivider} aria-hidden="true" />}
+              <Image
+                src={p.logo}
+                alt={locale === 'en' ? p.nameEn : p.name}
+                width={p.width}
+                height={p.height}
+                unoptimized
+                priority
+                className={styles.badgeLogo}
+              />
+            </Fragment>
+          ))}
         </div>
 
         <h1 className={styles.heroTitle} aria-label={`${t.lead} ${t.accent}`}>
@@ -256,6 +269,16 @@ export default function Hero() {
           <span className={styles.seasonMore}>{t.more} <ArrowRight size={14} /></span>
         </span>
       </Link>
+
+      {/* The soil's surface at the bottom edge (ticket 031): the footer's gold line, the ground under it */}
+      <svg className={`${styles.edge} ${styles.edgeWide}`} viewBox="0 0 1440 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 21c17 2 26-4 48-3s20 6 36 5s33-7 60-6s20 2 36 3s23-4 42-3s40 3 72 4s36 2 66 1s20-5 36-4s26 1 48 2s33-2 60-1s33 3 60 2s20-1 36 0s33-2 60-3s40 2 72 1s26-1 48 0s36 3 66 4s33-3 60-4s36 0 66 1s20 0 36 1s40-1 72-2s30-1 54-2s26 6 48 5s33 0 60 1s40-5 72-6s36 4 66 5s33 1 60 0V32H0z" />
+        <path className={styles.edgeLine} d="M0 21c17 2 26-4 48-3s20 6 36 5s33-7 60-6s20 2 36 3s23-4 42-3s40 3 72 4s36 2 66 1s20-5 36-4s26 1 48 2s33-2 60-1s33 3 60 2s20-1 36 0s33-2 60-3s40 2 72 1s26-1 48 0s36 3 66 4s33-3 60-4s36 0 66 1s20 0 36 1s40-1 72-2s30-1 54-2s26 6 48 5s33 0 60 1s40-5 72-6s36 4 66 5s33 1 60 0" />
+      </svg>
+      <svg className={`${styles.edge} ${styles.edgeNarrow}`} viewBox="0 0 390 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 21c18-2 34 1 52-1s30-4 48-2 36 4 54 2 28-5 46-4 34 4 52 3 30-3 46-3 34 3 50 2 26-2 42-1V32H0z" />
+        <path className={styles.edgeLine} d="M0 21c18-2 34 1 52-1s30-4 48-2 36 4 54 2 28-5 46-4 34 4 52 3 30-3 46-3 34 3 50 2 26-2 42-1" />
+      </svg>
     </header>
   )
 }

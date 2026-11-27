@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import ContactFooter from '@/components/shared/ContactFooter/ContactFooter'
@@ -22,6 +23,30 @@ export interface PageEndNext {
  */
 export default function PageEnd({ next }: { next: PageEndNext }) {
   const t = SCROLL_TEXT[useLocale()]
+  const trackRef = useRef<HTMLDivElement>(null)
+  const footerRef = useRef<HTMLElement>(null)
+
+  // Curtain reveal: the footer's sticky track reaches its whole height under the lid, so the footer
+  // stands still and the lid lifts fully off it. A footer taller than the window would keep its top
+  // hidden forever, so there the track is 0 and the footer scrolls in like the rest of the page.
+  useEffect(() => {
+    const track = trackRef.current
+    const footer = footerRef.current
+    if (!track || !footer) return
+    const update = () => {
+      const h = footer.offsetHeight
+      track.style.setProperty('--reveal', h <= window.innerHeight ? `${h}px` : '0px')
+    }
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(footer)
+    window.addEventListener('resize', update)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
   return (
     <div className={styles.pageEnd}>
       {/* The lid: it slides up over the contact footer, which stays put (curtain reveal) */}
@@ -36,12 +61,15 @@ export default function PageEnd({ next }: { next: PageEndNext }) {
         </nav>
       </div>
 
-      <footer className={styles.contact}>
-        <SoilHorizon />
-        <div className={styles.contactInner}>
-          <ContactFooter />
-        </div>
-      </footer>
+      {/* The footer's sticky track (see the effect above) */}
+      <div ref={trackRef} className={styles.contactTrack}>
+        <footer ref={footerRef} className={styles.contact}>
+          <SoilHorizon />
+          <div className={styles.contactInner}>
+            <ContactFooter />
+          </div>
+        </footer>
+      </div>
     </div>
   )
 }

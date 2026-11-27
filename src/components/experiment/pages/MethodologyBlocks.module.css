@@ -36,51 +36,12 @@
   background: rgba(20, 17, 14, 0.55);
 }
 
-.cardTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-sm);
-}
-
 .cardName {
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 700;
   color: var(--color-white);
   line-height: 1.25;
-}
-
-.years {
-  flex: none;
-  display: inline-flex;
-  gap: var(--space-xs);
-}
-
-.yearOn,
-.yearOff {
-  min-width: 28px;
-  height: 20px;
-  padding: 0 var(--space-xs);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  border-radius: 5px;
-  font-family: var(--font-mono, monospace);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-.yearOn {
-  background: var(--color-gold);
-  color: var(--color-earth-900);
-}
-
-.yearOff {
-  border: 1px dashed rgba(255, 255, 255, 0.3);
-  color: rgba(255, 255, 255, 0.5);
-  font-weight: 400;
 }
 
 .cardWhat {
@@ -131,36 +92,6 @@
 .fieldList strong {
   color: var(--color-white);
   font-weight: 600;
-}
-
-.legend {
-  margin-left: auto;
-  display: inline-flex;
-  gap: var(--space-md);
-  color: rgba(255, 255, 255, 0.6);
-  font-size: var(--text-sm);
-}
-
-.legend > span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.keyOn,
-.keyOff {
-  display: inline-block;
-  width: 14px;
-  height: 10px;
-  border-radius: 3px;
-}
-
-.keyOn {
-  background: var(--color-gold);
-}
-
-.keyOff {
-  border: 1px dashed rgba(255, 255, 255, 0.4);
 }
 
 /* ── Soil-life method ── */
@@ -369,10 +300,6 @@
   .split {
     grid-template-columns: 1fr;
     gap: var(--space-lg);
-  }
-
-  .legend {
-    margin-left: 0;
   }
 
   .roundList li {

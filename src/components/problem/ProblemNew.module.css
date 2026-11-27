@@ -19,6 +19,11 @@
 .contentWrapper {
   margin-top: var(--space-2xl);
   min-height: 600px;
+  /* same 1400px frame as /technologia and /kutatas, so wide screens don't stretch the blocks */
+  width: 100%;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .compactionPageWrapper {

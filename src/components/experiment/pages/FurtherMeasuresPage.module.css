@@ -1,23 +1,10 @@
 /* "További mérések": one small chart per chapter (frame: story/Story) */
 
-/* Tábla switch: a control, so it sits under the title (the year eyebrow above the title is text
-   only, ticket 015); 16px from the title, full width on phones and tablets */
-.fieldSwitch {
-  order: 3;
-  margin-top: var(--space-md);
-}
-
-@media (max-width: 1024px) {
-  .fieldSwitch {
-    width: 100%;
-  }
-}
-
+/* title, then the unit line: always two rows, so a longer unit does not change the block's height */
 .chartHead {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-xs) 12px;
+  flex-direction: column;
+  gap: var(--space-xs);
 }
 
 .chartTitle {
@@ -71,10 +58,6 @@
   --series-band: rgba(212, 168, 75, 0.3);
 }
 
-.soft {
-  opacity: 0.55;
-}
-
 @keyframes draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
@@ -106,27 +89,12 @@
   stroke-width: 1.5;
 }
 
-.hollow {
-  fill: var(--color-earth-900);
-  stroke: var(--series);
-  stroke-width: 2;
-}
-
 .endLabel {
   fill: var(--series);
   font-family: var(--font-mono, monospace);
   font-weight: 600;
-}
-
-.rowName {
-  fill: var(--series, rgba(255, 255, 255, 0.8));
-  font-family: var(--font-display);
-  font-weight: 600;
-}
-
-.rowValue {
-  fill: rgba(255, 255, 255, 0.8);
-  font-family: var(--font-mono, monospace);
+  /* labels never take the pointer from a dot under them (hover flicker on the water chart) */
+  pointer-events: none;
 }
 
 .bracket {
@@ -162,5 +130,162 @@
   .colBand,
   .fadeIn {
     animation: none;
+  }
+}
+
+/* Water content: a mouse over a dot names its parcel (the buttons under the chart do it by tap / keyboard) */
+.waterDot {
+  cursor: pointer;
+}
+
+.dotName {
+  pointer-events: none;
+  fill: var(--color-gold-light);
+  font-family: var(--font-mono, monospace);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--color-earth-900);
+  stroke-width: 4px;
+}
+
+/* ---------- Lakitelek: two dates per parcel as a table, the change in a word (mockup A) ---------- */
+.tableWrap {
+  overflow-x: auto;
+}
+
+/* keeps its place, shows nothing (the Lakitelek parcel row on the table steps) */
+.ghost {
+  visibility: hidden;
+}
+
+/* phones: the tables are taller than the chart anyway, the placeholder would only add height */
+@media (max-width: 1024px) {
+  .ghost {
+    display: none;
+  }
+}
+
+.changeTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.changeTable th,
+.changeTable td {
+  padding: 10px var(--space-sm);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.changeTable thead th {
+  padding-top: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.changeTable tbody tr:last-child th,
+.changeTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.changeTable .num {
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.changeTable td.num,
+.cBoth .num {
+  color: var(--color-cream);
+}
+
+.changeTable .cDate {
+  text-align: right;
+}
+
+/* the parcel with the largest change */
+.rowHl th,
+.rowHl td {
+  background: rgba(212, 168, 75, 0.08);
+}
+
+.pNum {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--color-gold-light);
+}
+
+.pOther {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.treat {
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip .num {
+  font-size: var(--text-xs);
+  opacity: 0.85;
+}
+
+.good {
+  color: var(--color-green-text);
+  background: color-mix(in srgb, var(--color-green-text) 16%, transparent);
+}
+
+.bad {
+  color: var(--color-accent-light);
+  background: color-mix(in srgb, var(--color-accent-light) 16%, transparent);
+}
+
+.flat {
+  color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* desktop: treatment and both dates in their own columns; phones: dates and treatment share one cell */
+.cBoth {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .changeTable .cTreat,
+  .changeTable .cDate {
+    display: none;
+  }
+
+  .changeTable .cBoth {
+    display: table-cell;
+  }
+
+  .cBoth .treat {
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* "0,564 → 0,473" stays on one line */
+  .cBoth .num {
+    white-space: nowrap;
+    font-size: var(--text-sm);
+  }
+
+  .changeTable th,
+  .changeTable td {
+    padding: var(--space-sm) 6px;
   }
 }

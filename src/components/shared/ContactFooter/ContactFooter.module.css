@@ -1,26 +1,26 @@
 /* Contact footer (ticket 023, canvas variant 5).
-   Desktop: brand | pages | Agroskill | NJE columns, © line under them.
+   Desktop: pages | Agroskill card | NJE card, each card headed by its own logo (ticket 031), © line under them.
    <=1024px: the soil-profile variant E (the columns, pages, logo row and © line are hidden). */
 .contact {
   display: grid;
-  /* Columns as wide as their content, spread so the gaps between them read equal */
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
+  /* The pages as wide as their names, the two partner cards share the rest */
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  /* Two rows for the cards (head, contacts), shared by both through subgrid, so a two-line title in one
+     card never pushes its phone number below the other's */
   grid-template-areas:
-    'brand pages agro nje'
-    'legal legal legal legal';
-  gap: var(--space-2xl) var(--space-2xl);
+    'pages agro nje'
+    'pages agro nje'
+    'legal legal legal';
+  gap: var(--space-2xl) var(--space-xl);
   color: var(--color-white);
   text-align: left;
 }
 
-.brand { grid-area: brand; }
 .pages { grid-area: pages; }
 .partner:nth-of-type(1) { grid-area: agro; }
 .partner:nth-of-type(2) { grid-area: nje; }
 .legal { grid-area: legal; }
 
-.brand,
 .pages,
 .partner {
   display: flex;
@@ -40,14 +40,25 @@
   color: rgba(255, 255, 255, 0.5);
 }
 
-/* Logos stacked beside a hairline; fixed heights, the width follows the file's ratio */
-.logos {
+/* Partner cards: logo and title on top, a hairline, then the contacts */
+.partner {
+  display: grid;
+  grid-template-rows: subgrid;
+  align-content: start;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.cardHead {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-lg);
-  padding-left: var(--space-lg);
-  border-left: 1px solid rgba(255, 255, 255, 0.15);
+  gap: var(--space-sm);
+  padding-bottom: var(--space-lg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .logoLink {
@@ -61,16 +72,18 @@
   opacity: 0.8;
 }
 
-.logoNje,
-.logoAgro {
+/* Both logos the same height (as in the hero); the width follows the file's ratio */
+.cardLogo {
   display: block;
   flex: none;
-  align-self: flex-start;
   width: auto;
+  height: 30px;
 }
 
-.logoNje { height: 40px; }
-.logoAgro { height: 30px; }
+/* The pages line up with the cards' first line */
+.pages {
+  padding-top: var(--space-xl);
+}
 
 /* Pages */
 .pageList {
@@ -231,7 +244,6 @@ a.row:hover .route {
 
   .partner,
   .pages,
-  .brand,
   .legal {
     display: none;
   }

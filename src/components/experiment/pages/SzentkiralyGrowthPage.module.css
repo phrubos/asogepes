@@ -644,7 +644,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  min-height: 64px;
+  /* the longest caption (3 lines, step 1): every step keeps this height, so the block does not jump */
+  min-height: 68px;
 }
 
 .caption {

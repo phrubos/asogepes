@@ -6,11 +6,11 @@ import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MapPin, Maximize2, X, TrendingUp, Layers, Play } from 'lucide-react'
 import { lakitelekSeasons, formatCm } from '@/lib/seasons'
-import { useDisclosureTrigger } from '@/hooks/useDisclosureTrigger'
 import { useSeason } from '../season/SeasonContext'
 import { SeasonLabel } from '../season/SeasonOnly'
 import { monthName } from '@/lib/months'
 import styles from './LakitelekChartPage.module.css'
+import { ZONE_CSS, zoneOf } from '../looseZones'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
 import { useResearchData } from '@/lib/i18n/useResearchData'
@@ -18,15 +18,16 @@ import { useResearchData } from '@/lib/i18n/useResearchData'
 const TEXT = bilingual(
   {
     summary: 'Eredmények összefoglalása',
+    depth: 'Optimálisan laza réteg, cm',
+    key: 'Színjelölés',
     table: 'táblázat',
-    stubble: 'tarló',
     compare: '7 művelési kombináció összehasonlítása',
     fullscreen: 'Teljes képernyő',
     load: '3D modell betöltése',
     loadTitle: '3D Modell Betöltése',
     interactive: 'Interaktív vizualizáció',
     detailed: 'Részletes elemzés és összehasonlítás',
-    loose: 'Laza réteg:',
+    loose: 'Optimálisan laza réteg:',
     best: 'Legnagyobb hatékonyság',
     hide: 'Eredmények elrejtése',
     show: 'Eredmények mutatása',
@@ -34,15 +35,16 @@ const TEXT = bilingual(
   },
   {
     summary: 'Summary of results',
+    depth: 'Optimally loose layer, cm',
+    key: 'Colour key',
     table: 'table',
-    stubble: 'stubble',
     compare: 'Comparison of 7 tillage combinations',
     fullscreen: 'Full screen',
     load: 'Load the 3D model',
     loadTitle: 'Load the 3D model',
     interactive: 'Interactive visualisation',
     detailed: 'Detailed analysis and comparison',
-    loose: 'Loose layer:',
+    loose: 'Optimally loose layer:',
     best: 'Most effective',
     hide: 'Hide results',
     show: 'Show results',
@@ -51,57 +53,6 @@ const TEXT = bilingual(
 )
 
 const FieldChart3DCanvas = dynamic(() => import('../FieldChart3DCanvas'), { ssr: false })
-
-/**
- * Parcel description in the results table: clamped to two lines on desktop; when it is cut off,
- * the whole text appears in a tooltip on hover, tap or Enter (phones show it in full, no tooltip).
- * The tooltip goes to <body> with fixed coordinates, so the scrolling side panel cannot clip it.
- */
-function ResultDesc({ id, text, isOpen, onOpen, onClose }: { id: string; text?: string; isOpen: boolean; onOpen: () => void; onClose: () => void }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const [pos, setPos] = useState<{ left: number; top: number; width: number; above: boolean } | null>(null)
-  const { hover, trigger } = useDisclosureTrigger({ isOpen, onOpen, onClose })
-
-  useEffect(() => {
-    const el = ref.current
-    if (!isOpen || !el || el.scrollHeight <= el.clientHeight + 1) { setPos(null); return }
-    const r = el.getBoundingClientRect()
-    const width = Math.min(320, Math.max(r.width + 24, 240), window.innerWidth - 32)
-    const left = Math.max(16, Math.min(r.left - 12, window.innerWidth - width - 16))
-    const above = r.bottom + 120 > window.innerHeight
-    setPos({ left, top: above ? r.top - 8 : r.bottom + 8, width, above })
-    // the panel or the page scrolled: the fixed tooltip would drift away from its row
-    const close = () => onClose()
-    window.addEventListener('scroll', close, { capture: true, passive: true, once: true })
-    return () => window.removeEventListener('scroll', close, { capture: true })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen])
-
-  return (
-    <>
-      <span
-        ref={ref}
-        {...hover}
-        {...trigger}
-        aria-describedby={pos ? id : undefined}
-        className={`${styles.resultDesc} ${isOpen ? styles.resultDescActive : ''}`}
-      >
-        {text}
-      </span>
-      {pos && createPortal(
-        <span
-          id={id}
-          role="tooltip"
-          className={`${styles.descTooltip} ${pos.above ? styles.descTooltipAbove : ''}`}
-          style={{ left: pos.left, top: pos.top, width: pos.width }}
-        >
-          {text}
-        </span>,
-        document.body,
-      )}
-    </>
-  )
-}
 
 export default function LakitelekChartPage() {
   const locale = useLocale()
@@ -112,13 +63,11 @@ export default function LakitelekChartPage() {
   const parcels = season.parcels
   // memoised: a new object on every render (e.g. a tooltip opening) rebuilt the 3D scene and restarted its intro
   const conclusions = useMemo(() => ({ summary: season.summary, bestResults: season.bestResults }), [season])
-  // 2025 has the researchers' rating per parcel; later seasons show the measured values
-  const rated = parcels.every((p) => p.rating !== undefined)
+  // machine models are known for 2025 only (both years show the same values table, client 2026-11-27)
+  const showMachines = season.year === 2025
   const [isChartFullscreen, setIsChartFullscreen] = useState(false)
   const [isChartLoaded, setIsChartLoaded] = useState(false)
   const [showResults, setShowResults] = useState(false)
-  // the results table lives in an inline component, so the open description is kept here
-  const [openDesc, setOpenDesc] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
   const isBestResult = (num: string) => conclusions?.bestResults.includes(num)
@@ -165,36 +114,28 @@ export default function LakitelekChartPage() {
         role="region"
         aria-label={`${t.summary} – ${t.table}, ${season.year}`}
       >
-        {!rated && (
-          <div className={styles.seasonNote}>
-            <p>{season.summary}</p>
-            {season.flagNote && (
-              <p className={styles.seasonFlagNote}>
-                <span className={styles.flag}>{t.stubble}</span>{' '}
-                {season.flagNote}
-              </p>
-            )}
+        <div className={styles.seasonNote}>
+          <p>{season.summary}</p>
+        </div>
+        <div className={styles.valuesHead} aria-hidden="true">
+          <span className={styles.valuesHeadLabel}>{t.depth}</span>
+          <div className={styles.resultValues}>
+            {season.dates.map((d, i) => (
+              <span key={i} className={styles.valuesHeadCell}>
+                {/* phones: "Augusztus" is wider than the 40px column, so the first three letters */}
+                <span className={styles.monthFull}>{monthName(d, locale)}</span>
+                <span className={styles.monthShort}>{monthName(d, locale).slice(0, 3)}.</span>
+              </span>
+            ))}
           </div>
-        )}
-        {!rated && (
-          <div className={styles.valuesHead} aria-hidden="true">
-            <span>cm</span>
-            <div className={styles.resultValues}>
-              {season.dates.map((d, i) => (
-                <span key={i} className={styles.valuesHeadCell}>
-                  {monthName(d, locale)}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
+        </div>
         <div className={styles.resultsTable}>
-          {parcels.map((parcel, index) => {
+          {parcels.map((parcel) => {
             const isBest = isBestResult(parcel.num)
             return (
               <motion.div
                 key={parcel.num}
-                className={`${styles.resultRow} ${isBest ? styles.resultRowBest : ''} ${rated ? '' : styles.resultRowCompact}`}
+                className={`${styles.resultRow} ${isBest ? styles.resultRowBest : ''} ${styles.resultRowCompact}`}
                 // the table arrives as one block; Framer animates only opacity, the hover nudge is CSS's
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -206,53 +147,33 @@ export default function LakitelekChartPage() {
                     {isBest && <sup className={styles.bestGridStar}>★</sup>}
                   </span>
                   <div className={styles.resultInfo}>
-                    {rated ? (
-                      <>
-                        <span className={styles.resultTreatment}>{parcel.treatment}</span>
-                        <ResultDesc
-                          id={`lk-desc-${parcel.num}`}
-                          text={parcel.description}
-                          isOpen={openDesc === parcel.num}
-                          onOpen={() => setOpenDesc(parcel.num)}
-                          onClose={() => setOpenDesc((o) => (o === parcel.num ? null : o))}
-                        />
-                      </>
-                    ) : (
-                      <span className={`${styles.resultTreatment} ${styles.resultTreatmentWrap}`}>{parcel.detail}</span>
-                    )}
+                    <span className={`${styles.resultTreatment} ${styles.resultTreatmentWrap}`}>{parcel.detail ?? parcel.treatment}</span>
                   </div>
                 </div>
-                {!rated ? (
-                  <div
-                    className={styles.resultValues}
-                    aria-label={season.dates.map((_, i) => `${formatCm(parcel.values[i], locale)} cm`).join(', ')}
-                  >
-                    {parcel.values.map((v, i) => (
-                      <span key={i} className={`${styles.resultValue} ${season.dateFlags?.[i] ? styles.resultValueFlagged : ''}`}>
-                        {formatCm(v, locale)}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                <div className={styles.resultRight}>
-                  <div className={`${styles.ratingBar} ${isBest ? styles.ratingBarBest : ''}`}>
-                    <motion.div
-                      className={styles.ratingFill}
-                      style={{ originX: 0 }}
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: (parcel.rating ?? 0) / 100 }}
-                      transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                  </div>
-                  <span className={`${styles.resultRating} ${(parcel.rating ?? 0) >= 90 ? styles.resultRatingGood : ''}`}>
-                    {/* Percentage removed */}
-                  </span>
+                <div
+                  className={styles.resultValues}
+                  aria-label={season.dates.map((_, i) => `${formatCm(parcel.values[i], locale)} cm`).join(', ')}
+                >
+                  {/* a small dot in the cylinder's colour (<= 10 red, 10–25 yellow, > 25 cm green); the figure stays neutral */}
+                  {parcel.values.map((v, i) => (
+                    <span key={i} className={styles.resultValue}>
+                      <span className={styles.zoneDot} style={{ background: ZONE_CSS[zoneOf(v)] }} aria-hidden="true" />
+                      {formatCm(v, locale)}
+                    </span>
+                  ))}
                 </div>
-                )}
               </motion.div>
             )
           })}
         </div>
+        <ul className={styles.zoneKey} aria-label={t.key}>
+          {(['red', 'yellow', 'green'] as const).map((z) => (
+            <li key={z}>
+              <span className={styles.zoneSwatch} style={{ background: ZONE_CSS[z] }} />
+              {z === 'red' ? '≤ 10 cm' : z === 'yellow' ? '10–25 cm' : '> 25 cm'}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   )
@@ -337,7 +258,7 @@ export default function LakitelekChartPage() {
                       transition={{ duration: 1 }}
                       style={{ width: '100%', height: '100%' }}
                     >
-                      <FieldChart3DCanvas key={season.year} parcels={parcels} conclusions={conclusions} monthLabels={season.chartLabels} showMachines={rated} />
+                      <FieldChart3DCanvas key={season.year} parcels={parcels} conclusions={conclusions} monthLabels={season.chartLabels} showMachines={showMachines} year={season.year} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -414,7 +335,8 @@ export default function LakitelekChartPage() {
                     parcels={parcels}
                     conclusions={conclusions}
                     monthLabels={season.chartLabels}
-                    showMachines={rated}
+                    showMachines={showMachines}
+                    year={season.year}
                     isFullscreen={true}
                   />
                 </div>
