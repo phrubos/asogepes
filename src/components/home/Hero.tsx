@@ -25,7 +25,7 @@ const TEXT = bilingual(
     stats: [
       { number: String(RESEARCH_SITES.length), label: 'Helyszín', sublabel: 'Szentkirály · Kecskemét · Lakitelek' },
       { number: String(RESEARCH_YEARS.length), label: 'Tenyészév', sublabel: RESEARCH_YEARS.join(' és ') },
-      { number: String(RESEARCH_FIELDS), label: 'Kísérleti tábla', sublabel: 'Ásógép és kontroll' },
+      { number: String(RESEARCH_FIELDS), label: 'Kísérleti tábla', sublabel: 'Ásógépes és hagyományos művelés' },
     ],
     cta: 'Fedezd fel a kutatást',
     cardHead: 'Szentkirály · optimálisan laza réteg a tenyészév végén',
@@ -40,7 +40,7 @@ const TEXT = bilingual(
     stats: [
       { number: String(RESEARCH_SITES.length), label: 'Sites', sublabel: 'Szentkirály · Kecskemét · Lakitelek' },
       { number: String(RESEARCH_YEARS.length), label: 'Growing seasons', sublabel: RESEARCH_YEARS.join(' and ') },
-      { number: String(RESEARCH_FIELDS), label: 'Trial fields', sublabel: 'Spading machine and control' },
+      { number: String(RESEARCH_FIELDS), label: 'Trial fields', sublabel: 'Spading vs conventional tillage' },
     ],
     cta: 'Explore the research',
     cardHead: 'Szentkirály · optimally loose layer, end of season',
@@ -258,7 +258,7 @@ export default function Hero() {
                 <span className={styles.barSpade} style={{ width: `${(s.spade / endMax) * 100}%` }} />
               </span>
               <span className={styles.seasonValue}>
-                {cm(s.control)} → {cm(s.spade)} cm
+                <span className={styles.valControl}>{cm(s.control)}</span> / <span className={styles.valSpade}>{cm(s.spade)}</span> cm
               </span>
             </span>
           ))}

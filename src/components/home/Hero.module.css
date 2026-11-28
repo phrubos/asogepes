@@ -551,12 +551,10 @@
 }
 
 .seasonCardHead {
-    font-family: var(--font-mono, monospace);
-    font-size: var(--text-xs);
+    font-size: var(--text-base);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.65);
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.9);
 }
 
 .seasonRows {
@@ -612,6 +610,15 @@
     font-size: var(--text-sm);
     color: rgba(255, 255, 255, 0.9);
     white-space: nowrap;
+}
+
+/* control / spader figures in the legend's colours */
+.valControl {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.valSpade {
+    color: var(--color-gold);
 }
 
 .seasonFoot {
@@ -672,5 +679,31 @@
         bottom: auto;
         width: auto;
         max-width: 420px;
+    }
+}
+/* Desktop: the three figures in equal columns (as wide as the widest one) */
+@media (min-width: 1025px) {
+    .heroStats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: fit-content;
+        gap: var(--space-xl);
+    }
+}
+
+/* Wide screens: text and card side by side in one grid row, the card's bottom on the button's bottom */
+@media (min-width: 1280px) {
+    .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 50rem) minmax(0, 1fr);
+        align-content: center;
+        align-items: end;
+    }
+
+    .seasonCard {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        justify-self: end;
     }
 }
