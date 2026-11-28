@@ -261,6 +261,9 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
   const placed = useRef(false)
   const onThisPage = useCallback(() => placed.current && window.location.pathname === pathname, [pathname])
   const isMobile = useMediaQuery('(max-width: 1024px)')
+  // the page was opened with ?section= (e.g. a link from the home page): land on the target at once instead of
+  // jumping short of it and smooth-scrolling the last stretch, which read as a second hop (client, 2026-11-28)
+  const instantNext = useRef(false)
 
   // Get scroll offset based on target
   const getScrollOffset = useCallback((targetId: string) => {
@@ -278,7 +281,8 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
     const spot: Spot = { id: targetId, top: offset }
     if (url.search !== window.location.search) window.history.pushState({ [SPOT_KEY]: spot }, '', url.pathname + url.search)
     else window.history.replaceState({ [SPOT_KEY]: spot }, '', url.pathname + url.search)
-    scrollToElement(element, offset)
+    scrollToElement(element, offset, instantNext.current)
+    instantNext.current = false
   }, [sections])
 
   // Handle main section click - activates section AND first subsection
@@ -378,7 +382,11 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
       if (window.location.pathname !== pathname && Date.now() - started < 3000) return void setTimeout(place, 50)
       const spot = storedSpot(window.history.state)
       const sectionId = new URLSearchParams(window.location.search).get('section')
-      if (!(spot && latest.current.restoreSpot(spot)) && sectionId) latest.current.scrollToSection(sectionId)
+      if (!(spot && latest.current.restoreSpot(spot)) && sectionId) {
+        instantNext.current = true
+        latest.current.scrollToSection(sectionId)
+        instantNext.current = false
+      }
       placed.current = true
     }
     setTimeout(place, 100)
