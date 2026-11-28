@@ -324,6 +324,65 @@
     text-transform: uppercase;
 }
 
+/* Framed area (e.g. the control strip) */
+.overlayRect {
+    position: absolute;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+    z-index: 14;
+}
+
+.overlayRectDashed {
+    border-style: dashed;
+}
+
+/* inside the frame, top centre: "cover" crops the image sides on some screens, so an edge-anchored label could be cut */
+.overlayRectLabel {
+    position: absolute;
+    left: 50%;
+    top: var(--space-xs);
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Free text on the image, optionally rotated along a feature (e.g. a machine track) */
+.overlayText {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 15;
+}
+
+/* Plot numbers: gold = spading-related tillage, muted = conventional (legend beside the photo) */
+.overlayTextGold {
+    color: var(--color-gold-light);
+    border: 1px solid rgba(212, 168, 75, 0.5);
+}
+
+.overlayTextMuted {
+    color: #c9c0b4;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Faint border line, e.g. between plots */
+.overlayLineSubtle {
+    border-top: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: none;
+}
+
 /* Vertical Lines */
 .overlayVerticalLine {
     position: absolute;
@@ -342,6 +401,11 @@
 .overlayVerticalLine.solid {
     border-left: 3px solid rgba(255, 255, 255, 0.9);
     filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6));
+}
+
+/* Faint vertical border, e.g. between plots */
+.overlayVerticalLineSubtle {
+    border-left: 1px solid rgba(255, 255, 255, 0.45);
 }
 
 .overlayVerticalLineLabel {

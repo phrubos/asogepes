@@ -40,6 +40,8 @@ export const SITE_POINTS = {
   /** North-west corner of the 7-parcel field */
   lakitelek: [20.00579, 46.91406] as LonLat,
   szentkiralyOnion: [[19.84286, 46.92441], [19.84765, 46.92592]] as LonLat[],
+  /** the 2025 onion field: its six surveyed corners, in order (client 2026-11-28) */
+  szentkiralyOnion2025: [[19.84373, 46.92065], [19.84448, 46.92032], [19.84424, 46.91996], [19.84534, 46.91947], [19.84785, 46.92207], [19.84572, 46.92301]] as LonLat[],
   szentkiralyTomato: [[19.86722, 46.93885], [19.87077, 46.93607]] as LonLat[],
   kecskemetBorbas: [[19.82227, 46.93469], [19.81573, 46.93433]] as LonLat[],
 }
@@ -52,7 +54,7 @@ export const SITE_DOTS = {
   kecskemetBorbas: mid(SITE_POINTS.kecskemetBorbas),
 }
 /** Szentkirály has two chapters (ticket 033): each pins its own field */
-export const SZK_ONION_PIN = mid(SITE_POINTS.szentkiralyOnion)
+export const SZK_ONION_PIN = mid([...SITE_POINTS.szentkiralyOnion, ...SITE_POINTS.szentkiralyOnion2025])
 export const SZK_TOMATO_PIN = mid(SITE_POINTS.szentkiralyTomato)
 
 /** A field of parallel strips (parcels), drawn from one corner along its long axis */
@@ -76,6 +78,8 @@ export interface MapField {
   labelEn?: string
   /** Smaller second line, e.g. "2025–2026" */
   sub?: string
+  /** Where the label goes: under the field (default) or left of it (when another field lies below) */
+  labelAt?: 'below' | 'left'
   outline?: LonLat[]
   strips?: StripField
 }
@@ -104,12 +108,23 @@ export function rectAlong(a: LonLat, b: LonLat, width: number): LonLat[] {
   return [offset(a, pe, pn), offset(b, pe, pn), offset(b, -pe, -pn), offset(a, -pe, -pn)]
 }
 
-/** Szentkirály, onion: the two points are opposite corners (SW and E); long side ~58° (image) → ≈ 336 × 220 m */
+/** Szentkirály, onion 2025: a different field, south of the 2026 one (six surveyed corners) */
+export const szentkiralyOnionField2025: MapField = {
+  id: 'onion-2025',
+  label: 'Vöröshagyma',
+  labelEn: 'Onion',
+  sub: '2025',
+  outline: SITE_POINTS.szentkiralyOnion2025,
+}
+
+/** Szentkirály, onion 2026: the two points are opposite corners (SW and E); long side ~58° (image) → ≈ 336 × 220 m */
 export const szentkiralyOnionField: MapField = {
   id: 'onion',
   label: 'Vöröshagyma',
   labelEn: 'Onion',
-  sub: '2025–2026',
+  sub: '2026',
+  // the 2025 field lies just south: a label underneath would sit on it
+  labelAt: 'left',
   outline: rectFromDiagonal(SITE_POINTS.szentkiralyOnion[0], SITE_POINTS.szentkiralyOnion[1], 58),
 }
 

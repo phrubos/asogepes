@@ -81,8 +81,11 @@ const CHAPTERS_HU = [
   {
     title: 'Gomba és baktérium',
     body:
-      `Ennyi gombaszén jut 1 egység baktériumszénre. A ${P.length} parcella átlaga ${hu2(Math.min(...fbEarly))}–${hu2(Math.max(...fbEarly))} volt, ` +
-      `${lowerDate(n - 1)} ${hu2(fbAvgs[n - 1])}: ${fbFell === P.length ? `mind a ${P.length}` : fbFell} parcellán kevesebb, mint áprilisban.`,
+      // text A, accepted by the user 2026-11-28
+      `A szám azt mutatja, mennyi gombaszén jut egy egység baktériumszénre. 2025 májusától 2026 áprilisáig a ${P.length} parcella átlaga ` +
+      `${hu2(Math.min(...fbEarly))} és ${hu2(Math.max(...fbEarly))} között mozgott, júliusra ${hu2(fbAvgs[n - 1])}-re esett, és ` +
+      `${fbFell === P.length ? `mind a ${P.length}` : fbFell} parcellán kisebb lett, mint áprilisban. ` +
+      'A gombák a bolygatást és a kiszáradást rosszabbul viselik, mint a baktériumok, ezért a magasabb arány a nyugodtabb, stabilabb talajra jellemző.',
   },
   {
     title: 'Kövess egy parcellát',
@@ -122,8 +125,10 @@ const CHAPTERS_EN = [
   {
     title: 'Fungi and bacteria',
     body:
-      `This much fungal carbon falls on 1 unit of bacterial carbon. The mean of the ${P.length} plots was ${en2(Math.min(...fbEarly))}–${en2(Math.max(...fbEarly))}; ` +
-      `in ${lowerDate(n - 1, 'en')} ${en2(fbAvgs[n - 1])}: ${fbFell === P.length ? `all ${P.length}` : fbFell} plots had less than in April.`,
+      `The figure shows how much fungal carbon there is per unit of bacterial carbon. From May 2025 to April 2026 the mean of the ${P.length} plots ` +
+      `stayed between ${en2(Math.min(...fbEarly))} and ${en2(Math.max(...fbEarly))}; by July it fell to ${en2(fbAvgs[n - 1])}, ` +
+      `and ${fbFell === P.length ? `all ${P.length}` : fbFell} plots were lower than in April. ` +
+      'Fungi cope worse with disturbance and drying out than bacteria, so a higher ratio marks a calmer, more stable soil.',
   },
   {
     title: 'Follow one plot',
@@ -164,7 +169,8 @@ export default function LakitelekSoilLifePage() {
   // month ticks: full names ("Szeptember") need a size less on the narrow phone chart
   const TFS = phone ? FS - 2 : FS - 1
   const PH = phone ? 300 : 320
-  const yTop = FS * 3.2
+  // header rows: year, crop, then the axis unit on its own line (it ran into the crop name)
+  const yTop = FS * 4.7
   const yBot = yTop + PH
   const tickY = yBot + FS + 10
   const H = tickY + (FS + 3) + 8 // month, then the optional 'tarló' flag
@@ -174,7 +180,8 @@ export default function LakitelekSoilLifePage() {
   const t1 = Date.parse('2026-11-01')
   const X = (iso: string) => X0 + ((Date.parse(iso) - t0) / (t1 - t0)) * (X1 - X0)
   const Yc = (v: number) => yBot - ((v - 150) / (650 - 150)) * PH
-  const Yf = (v: number) => yBot - ((v - 0.3) / (1.3 - 0.3)) * PH
+  // 0.2 at the bottom: the mean row sits under the lowest tick (0.4), clear of it
+  const Yf = (v: number) => yBot - ((v - 0.2) / (1.3 - 0.2)) * PH
   const Y = Yc
   const xs = site.samples.map((s) => X(s.iso))
   const jitter = phone ? 6 : 9
@@ -241,7 +248,7 @@ export default function LakitelekSoilLifePage() {
           </g>
         )
       })}
-      <text x={4} y={Y(650) + 4} fontSize={FS - 1} className={own.axisUnit}>{fbMode ? (en ? 'fungi : bacteria' : 'gomba : baktérium') : site.unit}</text>
+      <text x={4} y={FS * 4} fontSize={FS - 1} className={own.axisUnit}>{fbMode ? (en ? 'fungi / bacteria ratio' : 'gomba / baktérium arány') : site.unit}</text>
 
       {/* The mean of the parcels at each date */}
       <polyline
@@ -255,19 +262,6 @@ export default function LakitelekSoilLifePage() {
       {fbMode && (
         <g key="fb" aria-hidden="true">
           <polyline points={fbAvgs.map((a, j) => `${xs[j].toFixed(1)},${Yf(a).toFixed(1)}`).join(' ')} pathLength={1} className={`${own.avgLine} ${own.drawn}`} />
-          {fbAvgs.map((a, j) => (
-            <text
-              key={j}
-              x={j === n - 1 ? xs[j] + jitter * 3 + FS : xs[j]}
-              y={j === n - 1 ? Yf(a) + 5 : Yf(a) - 14}
-              fontSize={FS - 1}
-              textAnchor={j === n - 1 ? 'start' : 'middle'}
-              className={`${own.label} ${own.labelIn}`}
-              style={{ animationDelay: `${200 + j * 120}ms` }}
-            >
-              {hu2(a)}
-            </text>
-          ))}
         </g>
       )}
       <g className={storyStyles.focus} style={{ opacity: step === 1 ? 1 : 0 }} aria-hidden="true">
@@ -315,6 +309,30 @@ export default function LakitelekSoilLifePage() {
             />
           )
         })
+      )}
+
+      {/* Fungi : bacteria mean: a cream marker on the line (above the parcel dots, one of them sits on it),
+          the values in one row along the bottom of the plot where no dot reaches (labels above the line ran into the dots) */}
+      {fbMode && (
+        <g key="fb-avg" aria-hidden="true">
+          {fbAvgs.map((a, j) => (
+            <circle key={j} cx={xs[j]} cy={Yf(a)} r={phone ? 4.5 : 5} className={own.avgMarker} />
+          ))}
+          <text x={4} y={Yf(0.27)} fontSize={FS - 1} className={own.axisUnit}>{en ? 'mean' : 'átlag'}</text>
+          {fbAvgs.map((a, j) => (
+            <text
+              key={`v${j}`}
+              x={xs[j]}
+              y={Yf(0.27)}
+              fontSize={FS}
+              textAnchor="middle"
+              className={`${own.label} ${own.labelIn}`}
+              style={{ animationDelay: `${200 + j * 120}ms` }}
+            >
+              {en ? en2(a) : hu2(a)}
+            </text>
+          ))}
+        </g>
       )}
 
       {/* hit areas over the dots: the dots sit 9 px apart, so the area is the dot itself */}
@@ -396,6 +414,7 @@ export default function LakitelekSoilLifePage() {
         <li><span className={`${own.key} ${own.spade}`} />{en ? 'spading machine' : 'ásógéppel'}</li>
         <li><span className={`${own.key} ${own.deep}`} />{en ? 'deep spading machine' : 'mélyásógép'}</li>
         <li><span className={`${own.key} ${own.other}`} />{en ? 'no spading machine' : 'ásógép nélkül'}</li>
+        <li><span className={own.keyLine} />{en ? `mean of the ${P.length} plots` : `a ${P.length} parcella átlaga`}</li>
         <li className={own.note}>{site.note}</li>
       </ul>
     </>

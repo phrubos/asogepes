@@ -4,47 +4,7 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, ArrowLeft, ArrowRight } from 'lucide-react'
 import styles from './BeforeAfterSlider.module.css'
-
-interface ThermalOverlay {
-    scale?: {
-        min: number
-        max: number
-        unit: string
-        gradient?: string
-        right?: number // Optional right position override
-    }
-    points?: {
-        x: number // percentage
-        y: number // percentage
-        label: string
-        value: string
-        hideRing?: boolean
-        alwaysVisible?: boolean
-    }[]
-    lines?: {
-        y: number
-        label?: string
-        xStart?: number // Percentage
-        xEnd?: number   // Percentage
-        color?: string
-        alwaysVisible?: boolean
-        hasArrows?: boolean
-    }[]
-    verticalLines?: {
-        x: number
-        label?: string
-        style?: 'dashed' | 'solid'
-        alwaysVisible?: boolean
-    }[]
-    arrows?: {
-        x: number
-        y: number
-        direction: 'left' | 'right' | 'down' | 'none'
-        label?: string
-        subLabel?: string
-        alwaysVisible?: boolean
-    }[]
-}
+import { scaleEnd, type ThermalOverlayData as ThermalOverlay } from '../ThermalOverlays/ThermalOverlays'
 
 interface BeforeAfterSliderProps {
     leftImage: string
@@ -451,7 +411,7 @@ export default function BeforeAfterSlider({
                             {overlays.verticalLines?.map((line, idx) => (
                                 <div
                                     key={`vline-${idx}`}
-                                    className={`${styles.overlayVerticalLine} ${line.style === 'solid' ? styles.solid : styles.dashed}`}
+                                    className={`${styles.overlayVerticalLine} ${line.subtle ? styles.overlayVerticalLineSubtle : line.style === 'solid' ? styles.solid : styles.dashed}`}
                                     style={{ left: `${line.x}%` }}
                                 >
                                     {line.label && <span className={styles.overlayVerticalLineLabel}>{line.label}</span>}
@@ -625,14 +585,14 @@ export default function BeforeAfterSlider({
                         line.alwaysVisible && (
                             <div
                                 key={`static-line-${idx}`}
-                                className={`${styles.overlayLine} ${line.hasArrows ? styles.overlayLineWithArrows : ''}`}
+                                className={`${styles.overlayLine} ${line.hasArrows ? styles.overlayLineWithArrows : ''} ${line.subtle ? styles.overlayLineSubtle : ''}`}
                                 style={{
                                     top: `${line.y}%`,
                                     left: line.xStart !== undefined ? `${line.xStart}%` : 0,
                                     width: line.xEnd !== undefined && line.xStart !== undefined
                                         ? `${line.xEnd - line.xStart}%`
                                         : (line.xEnd !== undefined ? `${line.xEnd}%` : '100%'),
-                                    borderColor: line.color || 'rgba(255, 255, 255, 1)',
+                                    borderColor: line.subtle ? undefined : line.color || 'rgba(255, 255, 255, 1)',
                                     zIndex: 14
                                 }}
                             >
@@ -644,7 +604,7 @@ export default function BeforeAfterSlider({
                         line.alwaysVisible && (
                             <div
                                 key={`static-vline-${idx}`}
-                                className={`${styles.overlayVerticalLine} ${line.style === 'solid' ? styles.solid : styles.dashed}`}
+                                className={`${styles.overlayVerticalLine} ${line.subtle ? styles.overlayVerticalLineSubtle : line.style === 'solid' ? styles.solid : styles.dashed}`}
                                 style={{ left: `${line.x}%`, zIndex: 14 }}
                             >
                                 {line.label && <span className={styles.overlayVerticalLineLabel}>{line.label}</span>}
@@ -666,6 +626,37 @@ export default function BeforeAfterSlider({
                             </div>
                         )
                     ))}
+                    {overlays?.rects?.map((rect, idx) => (
+                        <div
+                            key={`static-rect-${idx}`}
+                            className={`${styles.overlayRect} ${rect.dashed ? styles.overlayRectDashed : ''}`}
+                            style={{
+                                left: `${rect.x}%`,
+                                top: `${rect.y}%`,
+                                width: `${rect.width}%`,
+                                height: `${rect.height}%`,
+                                borderColor: rect.borderColor,
+                            }}
+                        >
+                            {rect.label && <span className={styles.overlayRectLabel}>{rect.label}</span>}
+                        </div>
+                    ))}
+                    {overlays?.textLabels?.map((t, idx) => (
+                        <span
+                            key={`static-text-${idx}`}
+                            className={`${styles.overlayText} ${t.tone === 'gold' ? styles.overlayTextGold : t.tone === 'muted' ? styles.overlayTextMuted : ''}`}
+                            style={{
+                                left: `${t.x}%`,
+                                top: `${t.y}%`,
+                                transform: `translate(-50%, -50%) rotate(${t.rotation ?? 0}deg)`,
+                                color: t.color,
+                                fontSize: t.fontSize,
+                                fontWeight: t.fontWeight,
+                            }}
+                        >
+                            {t.text}
+                        </span>
+                    ))}
                 </div>
             </div>
 
@@ -681,7 +672,7 @@ export default function BeforeAfterSlider({
                     }}
                 >
                     <div className={styles.scaleMax}>
-                        <span className={styles.scaleValue}>{overlays.scale.max}{overlays.scale.unit}</span>
+                        <span className={styles.scaleValue}>{scaleEnd(overlays.scale, 'max')}</span>
                         <div className={styles.scaleMarker} />
                     </div>
                     <div
@@ -689,7 +680,7 @@ export default function BeforeAfterSlider({
                         style={overlays.scale.gradient ? { background: overlays.scale.gradient } : undefined}
                     />
                     <div className={styles.scaleMin}>
-                        <span className={styles.scaleValue}>{overlays.scale.min}{overlays.scale.unit}</span>
+                        <span className={styles.scaleValue}>{scaleEnd(overlays.scale, 'min')}</span>
                         <div className={styles.scaleMarker} />
                     </div>
                 </div>
@@ -707,7 +698,7 @@ export default function BeforeAfterSlider({
                     }}
                 >
                     <div className={styles.scaleMax}>
-                        <span className={styles.scaleValue}>{leftOverlays.scale.max}{leftOverlays.scale.unit}</span>
+                        <span className={styles.scaleValue}>{scaleEnd(leftOverlays.scale, 'max')}</span>
                         <div className={styles.scaleMarker} />
                     </div>
                     <div
@@ -715,7 +706,7 @@ export default function BeforeAfterSlider({
                         style={leftOverlays.scale.gradient ? { background: leftOverlays.scale.gradient } : undefined}
                     />
                     <div className={styles.scaleMin}>
-                        <span className={styles.scaleValue}>{leftOverlays.scale.min}{leftOverlays.scale.unit}</span>
+                        <span className={styles.scaleValue}>{scaleEnd(leftOverlays.scale, 'min')}</span>
                         <div className={styles.scaleMarker} />
                     </div>
                 </div>

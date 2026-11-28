@@ -244,7 +244,8 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
 
       // 3. the fields; two outlined fields get a dashed link with their distance (Szentkirály: 2.3 km)
       const outlined = geo.filter((g) => !g.f.strips && g.pts.length)
-      if (outlined.length === 2) {
+      // (two years of the same crop are not a distance to show: only fields with different labels)
+      if (outlined.length === 2 && outlined[0].f.label !== outlined[1].f.label) {
         const [c1, c2] = outlined.map((g) => g.pts.reduce<Pt>((a, p) => [a[0] + p[0] / g.pts.length, a[1] + p[1] / g.pts.length], [0, 0]))
         const r = outlined.map((g, k) => Math.max(...g.pts.map((p) => Math.hypot(p[0] - [c1, c2][k][0], p[1] - [c1, c2][k][1]))))
         const d = Math.hypot(c2[0] - c1[0], c2[1] - c1[1]), ux = (c2[0] - c1[0]) / d, uy = (c2[1] - c1[1]) / d
@@ -280,9 +281,15 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
         el('polygon', { points: g.pts.map((p) => p.join(',')).join(' '), 'data-field': g.f.id, class: `${styles.strip} ${styles.field} ${off ? styles.fieldOff : ''}`, style: `--i:${i++}`, 'vector-effect': 'non-scaling-stroke' }, fieldsG)
         if (g.f.label) {
           const cx = g.pts.reduce((a, p) => a + p[0], 0) / g.pts.length, by = Math.max(...g.pts.map((p) => p[1]))
+          const left = g.f.labelAt === 'left'
+          // left: right-aligned beside the field's west edge, the two lines around its middle
+          const cy = g.pts.reduce((a, p) => a + p[1], 0) / g.pts.length
+          const lx = left ? Math.min(...g.pts.map((p) => p[0])) - 12 * u2 : cx
+          const ly = left ? cy - 4 * u2 : by + 18 * u2
+          const anchor = left ? 'end' : 'middle'
           const lg = el('g', { 'data-field': g.f.id, class: off ? styles.fieldOff : '' }, L2)
-          el('text', { x: cx, y: by + 18 * u2, 'font-size': 13 * u2, 'text-anchor': 'middle', class: styles.fieldLbl }, lg, (locale === 'en' && g.f.labelEn) || g.f.label)
-          if (g.f.sub) el('text', { x: cx, y: by + 36 * u2, 'font-size': 12 * u2, 'text-anchor': 'middle', class: styles.townLbl }, lg, g.f.sub)
+          el('text', { x: lx, y: ly, 'font-size': 13 * u2, 'text-anchor': anchor, class: styles.fieldLbl }, lg, (locale === 'en' && g.f.labelEn) || g.f.label)
+          if (g.f.sub) el('text', { x: lx, y: ly + 18 * u2, 'font-size': 12 * u2, 'text-anchor': anchor, class: styles.townLbl }, lg, g.f.sub)
         }
       }
     }

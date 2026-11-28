@@ -12,7 +12,7 @@ import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { useResearchData } from '@/lib/i18n/useResearchData'
 
 
-/** 2025: the photo viewer; 2026: the seven rye bundles of May (LakitelekRyeBoard) */
+/** 2025: the photo viewer; 2026: the seven rye bundles of May (LakitelekRyeBoard), under them the drone ortho / thermal pairs (ticket 035) */
 export default function LakitelekPhotosPage() {
   const { year } = useSeason()
   const data = useResearchData(locations).lakitelek
@@ -41,7 +41,14 @@ export default function LakitelekPhotosPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
       >
-        {year === 2026 ? <LakitelekRyeBoard /> : <PhotoViewer items={data.photos || []} />}
+        {year === 2026 ? (
+          <>
+            <LakitelekRyeBoard />
+            <PhotoViewer items={data.photos2026 || []} />
+          </>
+        ) : (
+          <PhotoViewer items={data.photos || []} />
+        )}
       </motion.div>
     </div>
   )

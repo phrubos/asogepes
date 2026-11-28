@@ -6,8 +6,10 @@ import Image from 'next/image'
 import styles from './PhotoViewer.module.css'
 import BeforeAfterSlider from '../BeforeAfterSlider/BeforeAfterSlider'
 import ThermalOverlays from '../ThermalOverlays/ThermalOverlays'
+import type { ThermalOverlayData as ThermalOverlay } from '../ThermalOverlays/ThermalOverlays'
 import SoilLoader from '@/components/ui/SoilLoader'
 import { FormattedText } from './FormattedText'
+import { PhotoLegend, type PhotoLegendData } from './PhotoLegend'
 import PhotoCredit from '@/components/ui/PhotoCredit/PhotoCredit'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
@@ -16,38 +18,6 @@ const TEXT = bilingual(
     { loading: 'Betöltés...', close: 'Bezárás', image: 'KÉP', details: 'Fotó részletei' },
     { loading: 'Loading...', close: 'Close', image: 'IMAGE', details: 'Photo details' },
 )
-
-interface ThermalOverlay {
-    scale?: {
-        min: number
-        max: number
-        unit: string
-        gradient?: string
-    }
-    points?: {
-        x: number // percentage
-        y: number // percentage
-        label: string
-        value: string
-        hideRing?: boolean
-    }[]
-    lines?: {
-        y: number
-        label?: string
-    }[]
-    verticalLines?: {
-        x: number
-        label?: string
-        style?: 'dashed' | 'solid'
-    }[]
-    arrows?: {
-        x: number
-        y: number
-        direction: 'left' | 'right' | 'down' | 'none'
-        label?: string
-        subLabel?: string
-    }[]
-}
 
 interface PhotoViewerModalProps {
     isOpen: boolean
@@ -73,6 +43,7 @@ interface PhotoViewerModalProps {
             lines: string[]
         }
         initialSliderPosition?: number
+        legend?: PhotoLegendData
         /** drawn content in place of the photo (e.g. a photo with an SVG layer); calls onLoad when its image is in */
         content?: (onLoad: () => void) => ReactNode
     }
@@ -423,6 +394,7 @@ export function PhotoViewerModal({
                                         ? (sliderPos >= 50 ? currentImage.leftDescription : currentImage.rightDescription)
                                         : currentImage.description}
                                 />
+                                <PhotoLegend legend={currentImage.legend} />
                                 {currentImage.credit && <PhotoCredit>{currentImage.credit}</PhotoCredit>}
                             </div>
                         </div>

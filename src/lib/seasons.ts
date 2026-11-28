@@ -298,8 +298,6 @@ export interface ParcelSeason {
   /** Name as in the 3D chart (no depths) */
   treatment: string
   shortName: string
-  /** The tillage with depths, shown in the results list */
-  detail?: string
   /** cm, one value per measurement date */
   values: number[]
   /** 2025 only: the researchers' rating and comment */
@@ -373,13 +371,13 @@ export const lakitelekSeasons: { seasons: FieldSeason[] } = {
       ],
       chartLabels: ['Április', 'Május', 'Július'],
       parcels: [
-        { num: 'I.', treatment: 'Mélyásógép', shortName: 'mély.ág', detail: 'mélyásógép 45 cm', values: [41.0, 22.7, 7.6] },
-        { num: 'II.', treatment: 'Lazítás + Ásógép', shortName: 'laz+ág', detail: 'lazítás 50 + ásógép 30 cm', values: [27.6, 20.6, 8.1] },
-        { num: 'III.', treatment: 'Ásógép', shortName: 'ág', detail: 'ásógép 30 cm', values: [23.0, 19.6, 10.4] },
-        { num: 'IV.', treatment: 'Lazítás + Szántás + Kombinátor', shortName: 'laz+sz+komb', detail: 'lazítás 50 + szántás 30 + kombinátor 8 cm', values: [32.8, 21.3, 9.1] },
-        { num: 'V.', treatment: 'Szántás + Kombinátor', shortName: 'sz+komb', detail: 'szántás 30 + kombinátor 8 cm', values: [34.0, 22.7, 8.9] },
-        { num: 'VI.', treatment: 'Lazítás + Szántás + Ásógép', shortName: 'laz+sz+ág', detail: 'lazítás 50 + szántás 30 + ásógép 25 cm', values: [35.0, 22.9, 7.6] },
-        { num: 'VII.', treatment: 'Szántás + Ásógép', shortName: 'sz+ág', detail: 'szántás 30 + ásógép 25 cm', values: [32.4, 20.9, 7.1] },
+        { num: 'I.', treatment: 'Mélyásógép', shortName: 'mély.ág', values: [41.0, 22.7, 7.6] },
+        { num: 'II.', treatment: 'Lazítás + Ásógép', shortName: 'laz+ág', values: [27.6, 20.6, 8.1] },
+        { num: 'III.', treatment: 'Ásógép', shortName: 'ág', values: [23.0, 19.6, 10.4] },
+        { num: 'IV.', treatment: 'Lazítás + Szántás + Kombinátor', shortName: 'laz+sz+komb', values: [32.8, 21.3, 9.1] },
+        { num: 'V.', treatment: 'Szántás + Kombinátor', shortName: 'sz+komb', values: [34.0, 22.7, 8.9] },
+        { num: 'VI.', treatment: 'Lazítás + Szántás + Ásógép', shortName: 'laz+sz+ág', values: [35.0, 22.9, 7.6] },
+        { num: 'VII.', treatment: 'Szántás + Ásógép', shortName: 'sz+ág', values: [32.4, 20.9, 7.1] },
       ],
       // client decision 2026-11-08: III. gets the star in 2026 (highest value at the July measurement)
       bestResults: ['III.'],

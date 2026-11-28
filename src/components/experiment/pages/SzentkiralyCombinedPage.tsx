@@ -14,7 +14,7 @@ const YEARS = szentkiralySeasons.seasons.map((s) => s.year)
 
 /**
  * Szentkirály, onion field only (ticket 033); the tomato field is its own chapter. Helyszín adatok has
- * an ÉV switch; the loose layer and the soil temperature show both years, one under the other.
+ * an ÉV switch; the loose layer, the soil temperature and the photos show both years, one under the other.
  */
 const blocks: SiteBlock[] = [
     { id: 'szentkiraly-info', component: <SzentkirályInfoPage />, years: YEARS, toggle: 'evad-szk' },
@@ -22,7 +22,7 @@ const blocks: SiteBlock[] = [
     { id: 'szentkiraly-temp', component: <SzentkirályTempPage />, years: YEARS },
     { id: 'szentkiraly-fejlodes', component: <SzentkiralyGrowthPage />, years: [2026], phoneHeight: 760 },
     { id: 'szentkiraly-meresek', component: <FurtherMeasuresPage site="onion" />, years: [2026], phoneHeight: 790 },
-    { id: 'szentkiraly-photos', component: <SzentkirályPhotosPage />, years: [2025] },
+    { id: 'szentkiraly-photos', component: <SzentkirályPhotosPage />, years: YEARS },
 ]
 
 export default function SzentkiralyCombinedPage() {

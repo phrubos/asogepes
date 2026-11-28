@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { szentkiralySeasons, findSeason, type Treatment } from '@/lib/seasons'
-import { szentkiralyOnionField, SZK_ONION_PIN } from '@/lib/field-maps'
+import { szentkiralyOnionField, szentkiralyOnionField2025, SZK_ONION_PIN } from '@/lib/field-maps'
 import { useSeason } from '../season/SeasonContext'
 import SeasonSwitch from '../season/SeasonSwitch'
 import FieldMapCard from '../fieldmap/FieldMapCard'
@@ -34,8 +34,11 @@ const TEXT = bilingual(
 )
 
 const SITE = szentkiralySeasons
-// the onion field only (ticket 033): the tomato field has its own chapter and map
-const FIELDS = [szentkiralyOnionField]
+// the onion fields only (ticket 033): the tomato field has its own chapter and map.
+// The onion moved: 2025 and 2026 are two fields, the year switch dims the other one
+const FIELDS = [szentkiralyOnionField2025, szentkiralyOnionField]
+const OFF_2025 = [szentkiralyOnionField.id]
+const OFF_2026 = [szentkiralyOnionField2025.id]
 
 function TreatmentCard({ t }: { t: Treatment }) {
   const spade = t.role === 'spade'
@@ -82,6 +85,7 @@ export default function SzentkirályInfoPage() {
           title={t.mapTitle}
           fields={FIELDS}
           pin={SZK_ONION_PIN}
+          inactive={season.year === 2025 ? OFF_2025 : OFF_2026}
         />
       }
     >

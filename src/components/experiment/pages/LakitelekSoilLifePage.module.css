@@ -85,6 +85,13 @@
   fill: var(--color-cream);
 }
 
+/* fungi : bacteria mean, drawn over the parcel dots: the dark ring keeps it apart from a parcel underneath */
+.avgMarker {
+  fill: var(--color-cream);
+  stroke: var(--color-earth-900);
+  stroke-width: 2;
+}
+
 .label {
   fill: var(--color-white);
   font-family: var(--font-mono, monospace);
@@ -231,6 +238,13 @@
   height: 11px;
   border-radius: var(--radius-round);
   box-sizing: border-box;
+}
+
+.keyLine {
+  width: 18px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-cream);
 }
 
 .legend .note {

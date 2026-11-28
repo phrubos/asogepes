@@ -728,7 +728,8 @@
         box-shadow: none;
     }
 
-    .descriptionArea .description {
+    .descriptionArea .description,
+    .descriptionArea .legend {
         display: none;
     }
 
@@ -760,4 +761,55 @@
     .descriptionArea::after {
         display: none;
     }
+}
+
+/* Key to the marks on the photo (PhotoLegend), e.g. which plot had which tillage */
+.legend {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+
+.legendNote {
+    margin: 0;
+    font-size: var(--text-md);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.legendList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    font-size: var(--text-base);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.legendItem {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.legendMark {
+    min-width: 2.5rem;
+    text-align: center;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    background: rgba(0, 0, 0, 0.6);
+    font-size: var(--text-xs);
+    font-weight: 700;
+}
+
+.legendMarkGold {
+    color: var(--color-gold-light);
+    border: 1px solid rgba(212, 168, 75, 0.5);
+}
+
+.legendMarkMuted {
+    color: #c9c0b4;
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }

@@ -7,8 +7,10 @@ import { usePhotoNavigation } from './usePhotoNavigation'
 import { PhotoViewerModal } from './PhotoViewerModal'
 import BeforeAfterSlider from '../BeforeAfterSlider/BeforeAfterSlider'
 import ThermalOverlays from '../ThermalOverlays/ThermalOverlays'
+import type { ThermalOverlayData as ThermalOverlay } from '../ThermalOverlays/ThermalOverlays'
 import SoilLoader from '@/components/ui/SoilLoader'
 import { FormattedText } from './FormattedText'
+import { PhotoLegend, type PhotoLegendData } from './PhotoLegend'
 import PhotoCredit from '@/components/ui/PhotoCredit/PhotoCredit'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
@@ -36,44 +38,6 @@ const TEXT = bilingual(
     },
 )
 
-interface ThermalOverlay {
-    scale?: {
-        min: number
-        max: number
-        unit: string
-        gradient?: string
-        right?: number
-    }
-    points?: {
-        x: number // percentage
-        y: number // percentage
-        label: string
-        value: string
-        hideRing?: boolean
-    }[]
-    lines?: {
-        y: number
-        label?: string
-        xStart?: number
-        xEnd?: number
-        color?: string
-        alwaysVisible?: boolean
-        hasArrows?: boolean
-    }[]
-    verticalLines?: {
-        x: number
-        label?: string
-        style?: 'dashed' | 'solid'
-    }[]
-    arrows?: {
-        x: number
-        y: number
-        direction: 'left' | 'right' | 'down' | 'none'
-        label?: string
-        subLabel?: string
-    }[]
-}
-
 export interface PhotoItem {
     src: string
     alt: string
@@ -98,6 +62,8 @@ export interface PhotoItem {
     objectFit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down'
     aspectRatio?: string
     initialSliderPosition?: number
+    /** key to the marks on the photo, shown under the description */
+    legend?: PhotoLegendData
 }
 
 interface PhotoViewerProps {
@@ -317,6 +283,7 @@ export default function PhotoViewer({ items }: PhotoViewerProps) {
                     >
                         <h3 className={styles.title}>{currentItem.title || t.photo}</h3>
                         <FormattedText className={styles.description} text={displayDescription} />
+                        <PhotoLegend legend={currentItem.legend} />
                         {currentItem.credit && <PhotoCredit>{currentItem.credit}</PhotoCredit>}
                     </motion.div>
                 </AnimatePresence>

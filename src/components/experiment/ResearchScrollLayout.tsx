@@ -107,7 +107,7 @@ function ResearchSections() {
                 split('szentkiraly-temp', t.temp, ONION_YEARS),
                 { id: 'szentkiraly-fejlodes', label: t.growth },
                 { id: 'szentkiraly-meresek', label: t.further },
-                { id: 'szentkiraly-photos', label: t.photos },
+                split('szentkiraly-photos', t.photos, ONION_YEARS),
             ],
         },
         // the tomato field is its own chapter (ticket 033); its id keeps old ?section=szentkiraly-paradicsom links
@@ -120,6 +120,7 @@ function ResearchSections() {
                 { id: 'paradicsom-talajszerkezet', label: t.structure },
                 { id: 'paradicsom-homerseklet', label: t.temp },
                 { id: 'paradicsom-meresek', label: t.further },
+                { id: 'paradicsom-fotok', label: t.photos },
             ],
         },
         {

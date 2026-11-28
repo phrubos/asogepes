@@ -200,7 +200,7 @@ function modelText(locale: Locale) {
   wx38.sort((a, b) => a.year - b.year)
 
   // Blocks shown once per season on /kutatas: link the season the fact is from, not the block's first year
-  const SPLIT = new Set(['szentkiraly-timeline', 'szentkiraly-temp', 'lakitelek-chart', 'lakitelek-photos'])
+  const SPLIT = new Set(['szentkiraly-timeline', 'szentkiraly-temp', 'szentkiraly-photos', 'lakitelek-chart', 'lakitelek-photos'])
   const toSeason = (rs: Result[]) => rs.map((r) => (SPLIT.has(r.section) ? { ...r, section: `${r.section}-${r.year}` } : r))
   const results: Record<ModelId, Result[]> = { '38sx': toSeason(sx38), '38wx': toSeason(wx38), '40sx': toSeason(sx40) }
   const aside: Record<ModelId, string> = en

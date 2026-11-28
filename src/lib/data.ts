@@ -1,6 +1,19 @@
 import type { PhotoItem } from '@/components/shared/PhotoViewer/PhotoViewer'
 
 // Location data for the experiment section
+/** Lakitelek plot key for the drone photos: gold = the tillage includes spading, muted = conventional */
+const LAKITELEK_PLOT_LEGEND = {
+  items: [
+    { mark: 'I.', text: 'Mélyásógép', tone: 'gold' as const },
+    { mark: 'II.', text: 'Lazítás + ásógép', tone: 'gold' as const },
+    { mark: 'III.', text: 'Ásógép', tone: 'gold' as const },
+    { mark: 'IV.', text: 'Lazítás + szántás + kombinátor', tone: 'muted' as const },
+    { mark: 'V.', text: 'Szántás + kombinátor', tone: 'muted' as const },
+    { mark: 'VI.', text: 'Lazítás + szántás + ásógép', tone: 'gold' as const },
+    { mark: 'VII.', text: 'Szántás + ásógép', tone: 'gold' as const },
+  ],
+}
+
 export const locations = {
   szentkiraly: {
     name: 'Szentkirály',
@@ -91,6 +104,262 @@ export const locations = {
         credit: 'Szentkirály, 2025. június',
         description: 'Az ábrán a jól fejlett hagyma állományt látjuk. A gépnyomtól balra az ásógépezett, jobbra a kontroll, kultivátorozott és kombinátorozott felület. Jól látszik, hogy az ásógépezés gyomszabályozó hatása sokkal erőteljesebb, a preemergens gyomírtószer hatóanyagának aktiválódásakor a magról kelő gyomok éppen optimális fejlettségi állapotban voltak.',
         type: 'image' as const
+      }
+    ] as PhotoItem[],
+    /**
+     * 2026 drone photos (ticket 035). Pix4Dfields project "260301_Ásó-MK_HE_1", 100 × 83 m cut, rotated so the rows lie
+     * horizontal (scripts/drone). The 2026 thermal export is a coloured image without temperature values, so the
+     * scale says colder / warmer instead of °C. Overlay % are of the cut image (2560 × 2125).
+     */
+    photos2026: [
+      {
+        src: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-03-01_orto.jpg',
+        alt: 'Szentkirály, ortofotó és hőtérkép vetés előtt, 2026. március 1.',
+        title: 'Ortofotó és hőtérkép vetés előtt',
+        credit: 'Szentkirály, 2026. március 1.',
+        description: 'A felvétel vetés előtt készült. Bekeretezve a kontroll sáv, körülötte az ásógépezett felület. Átlósan a mélyásógép nyoma fut végig a táblán.\n\nA pontok a talajmintavétel helyei ([[K]] – kontroll, [[Á]] – ásógépezett); a mérési eredmények ezeknek a pontoknak az átlagai.',
+        type: 'comparison' as const,
+        leftSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-03-01_orto.jpg',
+        rightSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-03-01_termal.jpg',
+        leftLabel: 'Ortofotó',
+        rightLabel: 'Hőtérkép',
+        leftDescription: 'A felvétel vetés előtt készült.\n\nAhol az ásógép dolgozott, a felszín egyenletes, szabályosan csipkézett. A bekeretezett kontroll sáv felülete rögös, egyenetlen.\n\nÁtlósan jól látszik a [[mélyásógép]] nyoma: a nyomvonalán sötétebb, nedvesebb a talaj.\n\nA pontok a talajmintavétel helyei ([[K]] – kontroll, [[Á]] – ásógépezett); a mérési eredmények ezeknek a pontoknak az átlagai.',
+        rightDescription: 'A felvétel vetés előtt készült.\n\nA hőtérképen a [[kontroll sáv]] egyenetlen felszíne élesen elválik az ásógépezett felülettől, amelynek hőképe egyenletes.\n\nKevésbé, de a [[mélyásógép]] átlós nyoma is kivehető.\n\nA pontok a talajmintavétel helyei ([[K]] – kontroll, [[Á]] – ásógépezett).',
+        overlays: {
+          scale: {
+            minLabel: 'hidegebb',
+            maxLabel: 'melegebb',
+            gradient: 'linear-gradient(to top, #000000, #008080, #ffff00, #ff0000)'
+          },
+          points: [
+            { x: 7.9, y: 76.6, label: 'K', value: '', alwaysVisible: true },
+            { x: 55.1, y: 79.4, label: 'K', value: '', alwaysVisible: true },
+            { x: 62.4, y: 26.7, label: 'Á', value: '', alwaysVisible: true }
+          ],
+          rects: [
+            { x: 0.4, y: 69.8, width: 94.2, height: 15.7, label: 'Kontroll', dashed: true }
+          ],
+          textLabels: [
+            { x: 43.1, y: 31.4, text: 'Mélyásógép nyoma', rotation: -39 },
+            { x: 20, y: 61, text: 'Ásógépezett' },
+            { x: 20, y: 93, text: 'Ásógépezett' }
+          ]
+        },
+        watermark: {
+          lines: ['szoftver: Pix4D']
+        }
+      },
+      {
+        // field end, 43 × 36 m; control strip borders carried over from the 03-01 image; thermal re-aligned locally (scripts/drone/cut.py)
+        src: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-05-15_orto.jpg',
+        alt: 'Szentkirály, ortofotó és hőtérkép a tábla végén, 2026. május 15.',
+        title: 'A két hónapos hagyma a tábla végén',
+        credit: 'Szentkirály, 2026. május 15.',
+        description: 'A hagyma két hónapos. Bekeretezve a kontroll sáv, fölötte és alatta ásógépezett felület; a határvonalakat a márciusi felvételről vettük át. A kép jobb szélén a tábla vége látszik.\n\nA [[kontroll]] sávban a sorok között kicsit több a kelő gyom.',
+        type: 'comparison' as const,
+        leftSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-05-15_orto.jpg',
+        rightSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-05-15_termal.jpg',
+        leftLabel: 'Ortofotó',
+        rightLabel: 'Hőtérkép',
+        leftDescription: 'A hagyma két hónapos. Bekeretezve a kontroll sáv, fölötte és alatta ásógépezett felület; a határvonalakat a márciusi felvételről vettük át. A kép jobb szélén a tábla vége látszik.\n\nA [[kontroll]] sávban a sorok között kicsit több a kelő gyom, mint az ásógépezett felületen.',
+        rightDescription: 'A hőtérkép ugyanerről a részletről készült; a csúszkával soronként összevethető a légifotóval.',
+        overlays: {
+          scale: {
+            minLabel: 'hidegebb',
+            maxLabel: 'melegebb',
+            gradient: 'linear-gradient(to top, #000000, #008080, #ffff00, #ff0000)'
+          },
+          rects: [
+            { x: 0.4, y: 33.5, width: 84, height: 32.4, label: 'Kontroll', dashed: true }
+          ],
+          textLabels: [
+            { x: 42, y: 16, text: 'Ásógépezett' },
+            { x: 42, y: 83, text: 'Ásógépezett' }
+          ]
+        },
+        watermark: {
+          lines: ['szoftver: Pix4D']
+        }
+      },
+      {
+        // 40 × 33 m at ~200 m along the strip; thermal re-aligned on the weed patches seen in both images
+        src: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-06-24_orto.jpg',
+        alt: 'Szentkirály, ortofotó és hőtérkép, gyomosság, 2026. június 24.',
+        title: 'Gyomosság júniusban',
+        credit: 'Szentkirály, 2026. június 24.',
+        description: 'A bekeretezett [[kontroll]] sávban a sorok között nagy, terebélyes gyomcsomók nőttek, a szomszédos [[ásógépezett]] sávok szinte gyommentesek. A határvonalakat a márciusi felvételről vettük át.',
+        type: 'comparison' as const,
+        leftSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-06-24_orto.jpg',
+        rightSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-06-24_termal.jpg',
+        leftLabel: 'Ortofotó',
+        rightLabel: 'Hőtérkép',
+        leftDescription: 'A bekeretezett [[kontroll]] sávban a sorok között nagy, terebélyes gyomcsomók nőttek, a szomszédos [[ásógépezett]] sávok szinte gyommentesek.\n\nA határvonalakat a márciusi felvételről vettük át.',
+        rightDescription: 'A hőtérképen a kontroll sáv gyomcsomói sötét, hűvösebb foltként rajzolódnak ki; az ásógépezett sávokban ilyen foltok alig vannak.',
+        overlays: {
+          scale: {
+            minLabel: 'hidegebb',
+            maxLabel: 'melegebb',
+            gradient: 'linear-gradient(to top, #000000, #008080, #ffff00, #ff0000)'
+          },
+          points: [
+            { x: 84, y: 34.7, label: 'K', value: '', alwaysVisible: true }
+          ],
+          rects: [
+            { x: 0.4, y: 18.8, width: 99.2, height: 35.1, label: 'Kontroll', dashed: true }
+          ],
+          textLabels: [
+            { x: 30, y: 9, text: 'Ásógépezett' },
+            { x: 30, y: 77, text: 'Ásógépezett' }
+          ]
+        },
+        watermark: {
+          lines: ['szoftver: Pix4D']
+        }
+      }
+    ] as PhotoItem[],
+    /** Tomato field, 2026 drone pairs (ticket 035): a 102 × 78 m window east of the geodetic tower, turned 90° (ROTATE=ccw)
+     * so the strips run vertically: the north strip (spaded) on the left, the south one (combinator) on the right, split at x 44 %. The May thermal is stretched across the field
+     * (+3.2 m at the top, -3.3 m at the bottom), cut.py takes both shifts. */
+    tomatoPhotos2026: [
+      {
+        src: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-04-10_r_orto.jpg',
+        alt: 'Szentkirály, ortofotó és hőtérkép a paradicsomtábláról, 2026. április 10.',
+        title: 'Talajfelszín ültetés előtt',
+        credit: 'Szentkirály, 2026. április 10.',
+        description: 'Bal oldalon az [[ásógépezett]], jobb oldalon a [[kombinátorozott]] parcella. Az ásógépezett felszín egyenletesebben elmunkált, a hőtérképen a talaj nedvessége is egyenletesebb.',
+        type: 'comparison' as const,
+        leftSrc: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-04-10_r_orto.jpg',
+        rightSrc: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-04-10_r_termal.jpg',
+        leftLabel: 'Ortofotó',
+        rightLabel: 'Hőtérkép',
+        leftDescription: 'Bal oldalon az [[ásógépezett]], jobb oldalon a [[kombinátorozott]] parcella.\n\nA légifotón jól látszik a felszín különbsége: az [[ásógépezett]] parcella egyenletesen elmunkált, a kombinátorozott felszín foltosabb, barázdáltabb.',
+        rightDescription: 'A hőtérkép a felszín nedvességét is jelzi: a nedvesebb talaj hidegebb. Az [[ásógépezett]] parcellán a szín egyenletesebb, a kombinátorozotton foltosabb.',
+        overlays: {
+          scale: {
+            minLabel: 'hidegebb',
+            maxLabel: 'melegebb',
+            gradient: 'linear-gradient(to top, #000000, #008080, #ffff00, #ff0000)'
+          },
+          points: [
+            { x: 24.3, y: 41.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 69.7, y: 65.5, label: 'Kombinátorozott felület', value: '', hideRing: true, alwaysVisible: true }
+          ],
+          lines: [
+            { y: 38, xStart: 4.6, xEnd: 44, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 62, xStart: 44, xEnd: 95.4, color: '#d4a84b', alwaysVisible: true, hasArrows: true }
+          ],
+          verticalLines: [
+            { x: 44, subtle: true, alwaysVisible: true }
+          ]
+        },
+        watermark: {
+          lines: ['szoftver: Pix4D']
+        }
+      },
+      {
+        src: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-05-22_r_orto.jpg',
+        alt: 'Szentkirály, ortofotó és hőtérkép a paradicsomtábláról, 2026. május 22.',
+        title: 'Felmelegedés májusban',
+        credit: 'Szentkirály, 2026. május 22.',
+        description: 'Bal oldalon az [[ásógépezett]], jobb oldalon a [[kombinátorozott]] parcella. A hőtérképen az ásógépezett talaj melegebb: jobban felmelegszik.',
+        type: 'comparison' as const,
+        leftSrc: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-05-22_r_orto.jpg',
+        rightSrc: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-05-22_r_termal.jpg',
+        leftLabel: 'Ortofotó',
+        rightLabel: 'Hőtérkép',
+        leftDescription: 'Bal oldalon az [[ásógépezett]], jobb oldalon a [[kombinátorozott]] parcella.\n\nA csúszkát balra húzva a hőtérképen látszik, hogy az [[ásógépezett]] talaj jobban felmelegszik.',
+        rightDescription: 'Az [[ásógépezett]] parcella melegebb (sárgásabb), a kombinátorozott hűvösebb (zöldesebb, sötétebb).',
+        overlays: {
+          scale: {
+            minLabel: 'hidegebb',
+            maxLabel: 'melegebb',
+            gradient: 'linear-gradient(to top, #000000, #008080, #ffff00, #ff0000)'
+          },
+          points: [
+            { x: 24.3, y: 41.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 69.7, y: 65.5, label: 'Kombinátorozott felület', value: '', hideRing: true, alwaysVisible: true }
+          ],
+          lines: [
+            { y: 38, xStart: 4.6, xEnd: 44, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 62, xStart: 44, xEnd: 95.4, color: '#d4a84b', alwaysVisible: true, hasArrows: true }
+          ],
+          verticalLines: [
+            { x: 44, subtle: true, alwaysVisible: true }
+          ]
+        },
+        watermark: {
+          lines: ['szoftver: Pix4D']
+        }
+      },
+      {
+        src: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-07-25_r_orto.jpg',
+        alt: 'Szentkirály, ortofotó és GNDVI indextérkép a paradicsomról, 2026. július 25.',
+        title: 'A paradicsom júliusban',
+        credit: 'Szentkirály, 2026. július 25.',
+        description: 'Bal oldalon az [[ásógépezett]], jobb oldalon a [[kombinátorozott]] parcella. A GNDVI index az ásógépezett parcellán valamivel magasabb és egyenletesebb.',
+        type: 'comparison' as const,
+        leftSrc: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-07-25_r_orto.jpg',
+        rightSrc: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-07-25_r_gndvi.jpg',
+        leftLabel: 'Ortofotó',
+        rightLabel: 'GNDVI index',
+        leftDescription: 'Bal oldalon az [[ásógépezett]], jobb oldalon a [[kombinátorozott]] parcella.\n\nA függőleges csíkok a művelőutak nyomai.',
+        rightDescription: 'A GNDVI index a lomb klorofilltartalmát jelzi: a magasabb érték (zöldebb) vitálisabb növényt mutat. Az [[ásógépezett]] parcellán valamivel magasabb és egyenletesebb, mint a kombinátorozotton.',
+        overlays: {
+          scale: {
+            minLabel: 'alacsonyabb',
+            maxLabel: 'magasabb',
+            gradient: 'linear-gradient(to top, #c8281e, #f59628, #fae63c, #78c83c)'
+          },
+          points: [
+            { x: 24.3, y: 41.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 69.7, y: 65.5, label: 'Kombinátorozott felület', value: '', hideRing: true, alwaysVisible: true }
+          ],
+          lines: [
+            { y: 38, xStart: 4.6, xEnd: 44, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 62, xStart: 44, xEnd: 95.4, color: '#d4a84b', alwaysVisible: true, hasArrows: true }
+          ],
+          verticalLines: [
+            { x: 44, subtle: true, alwaysVisible: true }
+          ]
+        },
+        watermark: {
+          lines: ['szoftver: Pix4D']
+        }
+      },
+      {
+        src: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-07-25_r_orto.jpg',
+        alt: 'Szentkirály, ortofotó és hőtérkép a paradicsomról, 2026. július 25.',
+        title: 'A lomb hőmérséklete júliusban',
+        credit: 'Szentkirály, 2026. július 25.',
+        description: 'Bal oldalon az [[ásógépezett]], jobb oldalon a [[kombinátorozott]] parcella. A hőtérképen az ásógépezett parcella lombja hűvösebb: a jobban párologtató, vízzel jobban ellátott növény hűvösebb.',
+        type: 'comparison' as const,
+        leftSrc: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-07-25_r_orto.jpg',
+        rightSrc: '/images/kutatás_pics/Szentkirály/2026/paradicsom_2026-07-25_r_termal.jpg',
+        leftLabel: 'Ortofotó',
+        rightLabel: 'Hőtérkép',
+        leftDescription: 'Bal oldalon az [[ásógépezett]], jobb oldalon a [[kombinátorozott]] parcella.\n\nA csúszkát balra húzva a hőtérképen látszik, hogy az [[ásógépezett]] parcella lombja hűvösebb.',
+        rightDescription: 'A növény a párologtatással hűti a levelét: a jobban párologtató, vízzel jobban ellátott lomb hűvösebb. Az [[ásógépezett]] parcella lombja hűvösebb (sötétebb), a kombinátorozotté melegebb, több rajta a sárgás folt.',
+        overlays: {
+          scale: {
+            minLabel: 'hidegebb',
+            maxLabel: 'melegebb',
+            gradient: 'linear-gradient(to top, #000000, #008080, #ffff00, #ff0000)'
+          },
+          points: [
+            { x: 24.3, y: 41.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 69.7, y: 65.5, label: 'Kombinátorozott felület', value: '', hideRing: true, alwaysVisible: true }
+          ],
+          lines: [
+            { y: 38, xStart: 4.6, xEnd: 44, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 62, xStart: 44, xEnd: 95.4, color: '#d4a84b', alwaysVisible: true, hasArrows: true }
+          ],
+          verticalLines: [
+            { x: 44, subtle: true, alwaysVisible: true }
+          ]
+        },
+        watermark: {
+          lines: ['szoftver: Pix4D']
+        }
       }
     ] as PhotoItem[]
   },
@@ -359,6 +628,164 @@ export const locations = {
         leftOverlays: {},
         watermark: {
           lines: ['szoftver: Pix4D', 'fotó: DJI MAVIC 3 Thermal']
+        }
+      }
+    ] as PhotoItem[],
+    /** 2026 drone pairs (ticket 035): turned 90° (ROTATE=ccw in scripts/drone/cut.py) so the plots run vertically with I. on
+     * the left, marked like the 2025 photo (gold arrows per plot group, faint plot borders, LAKITELEK_PLOT_LEGEND).
+     * April ortho vs SIPI2 and July near the east end, June mid-field; thermal re-aligned per flight. */
+    photos2026: [
+      {
+        src: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-04-10_r_orto.jpg',
+        alt: 'Lakitelek, ortofotó és SIPI2 indextérkép a rozsról, 2026. április 10.',
+        title: 'A rozs áprilisban',
+        credit: 'Lakitelek, 2026. április 10.',
+        description: 'Az [[I–III.]] parcellán mélyebb, a [[IV–VII.]] parcellán sekélyebb volt a vetés. A sekélyebben vetett parcellákon a rozs zöldebb, fejlettebb.',
+        type: 'comparison' as const,
+        leftSrc: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-04-10_r_orto.jpg',
+        rightSrc: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-04-10_r_sipi2.jpg',
+        leftLabel: 'Ortofotó',
+        rightLabel: 'SIPI2 index',
+        leftDescription: 'Az [[I–III.]] parcellán mélyebb, a [[IV–VII.]] parcellán sekélyebb volt a vetés. A sekélyebben vetett parcellákon a rozs zöldebb, fejlettebb.',
+        rightDescription: 'A SIPI2 index a levél pigmentjeinek arányát mutatja: a magasabb érték a klorofillhoz képest több karotinoidot jelez. A mélyebben vetett [[I–III.]] parcellán magasabb és foltosabb, a sekélyebben vetett [[IV–VII.]] parcellán alacsonyabb és egyenletesebb.',
+        legend: LAKITELEK_PLOT_LEGEND,
+        overlays: {
+          scale: {
+            minLabel: 'alacsonyabb',
+            maxLabel: 'magasabb',
+            gradient: 'linear-gradient(to top, #c8281e, #f59628, #fae63c, #78c83c)'
+          },
+          points: [
+            { x: 12.4, y: 26.5, label: 'I.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 32.3, y: 40.5, label: 'II. - III.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 57.1, y: 58.5, label: 'IV. - V.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 82.0, y: 72.5, label: 'VI. - VII.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 12.4, y: 33.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 32.3, y: 47.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 57.1, y: 65.5, label: 'Kombinátorozott felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 82.0, y: 79.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true }
+          ],
+          lines: [
+            { y: 30, xStart: 5.0, xEnd: 19.9, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 44, xStart: 19.9, xEnd: 44.8, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 62, xStart: 44.8, xEnd: 69.5, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 76, xStart: 69.5, xEnd: 94.6, color: '#d4a84b', alwaysVisible: true, hasArrows: true }
+          ],
+          verticalLines: [
+            { x: 5.0, subtle: true, alwaysVisible: true },
+            { x: 19.9, subtle: true, alwaysVisible: true },
+            { x: 32.0, subtle: true, alwaysVisible: true },
+            { x: 44.8, subtle: true, alwaysVisible: true },
+            { x: 57.0, subtle: true, alwaysVisible: true },
+            { x: 69.5, subtle: true, alwaysVisible: true },
+            { x: 81.2, subtle: true, alwaysVisible: true },
+            { x: 94.6, subtle: true, alwaysVisible: true }
+          ]
+        },
+        watermark: {
+          lines: ['szoftver: Pix4D']
+        }
+      },
+      {
+        src: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-06-05_r_orto.jpg',
+        alt: 'Lakitelek, ortofotó és hőtérkép a rozsról, 2026. június 5.',
+        title: 'A rozs júniusban',
+        credit: 'Lakitelek, 2026. június 5.',
+        description: 'A hőtérképen a [[mélyásógépes]] I. és a mellette lévő II. parcella hűvösebb a többinél.',
+        type: 'comparison' as const,
+        leftSrc: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-06-05_r_orto.jpg',
+        rightSrc: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-06-05_r_termal.jpg',
+        leftLabel: 'Ortofotó',
+        rightLabel: 'Hőtérkép',
+        leftDescription: 'A csúszkát balra húzva a hőtérképen látszik: a [[mélyásógépes]] I. és a mellette lévő II. parcella hűvösebb a többinél.',
+        rightDescription: 'A [[mélyásógépes]] I. és a mellette lévő II. parcella hűvösebb a többinél (sötétebb szín).',
+        legend: LAKITELEK_PLOT_LEGEND,
+        overlays: {
+          scale: {
+            minLabel: 'hidegebb',
+            maxLabel: 'melegebb',
+            gradient: 'linear-gradient(to top, #000000, #008080, #ffff00, #ff0000)'
+          },
+          points: [
+            { x: 12.4, y: 26.5, label: 'I.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 32.3, y: 40.5, label: 'II. - III.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 57.1, y: 58.5, label: 'IV. - V.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 82.0, y: 72.5, label: 'VI. - VII.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 12.4, y: 33.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 32.3, y: 47.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 57.1, y: 65.5, label: 'Kombinátorozott felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 82.0, y: 79.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true }
+          ],
+          lines: [
+            { y: 30, xStart: 5.0, xEnd: 19.9, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 44, xStart: 19.9, xEnd: 44.8, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 62, xStart: 44.8, xEnd: 69.5, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 76, xStart: 69.5, xEnd: 94.6, color: '#d4a84b', alwaysVisible: true, hasArrows: true }
+          ],
+          verticalLines: [
+            { x: 5.0, subtle: true, alwaysVisible: true },
+            { x: 19.9, subtle: true, alwaysVisible: true },
+            { x: 32.0, subtle: true, alwaysVisible: true },
+            { x: 44.8, subtle: true, alwaysVisible: true },
+            { x: 57.0, subtle: true, alwaysVisible: true },
+            { x: 69.5, subtle: true, alwaysVisible: true },
+            { x: 81.2, subtle: true, alwaysVisible: true },
+            { x: 94.6, subtle: true, alwaysVisible: true }
+          ]
+        },
+        watermark: {
+          lines: ['szoftver: Pix4D']
+        }
+      },
+      {
+        src: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-07-25_r_orto.jpg',
+        alt: 'Lakitelek, ortofotó és hőtérkép a tarlóról, 2026. július 25.',
+        title: 'Tarló bálákkal júliusban',
+        credit: 'Lakitelek, 2026. július 25.',
+        description: 'Aratás után: a tarlón a bálák. A hőtérképen a IV., V. és VI. parcella sokkal hidegebb a többinél.',
+        type: 'comparison' as const,
+        leftSrc: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-07-25_r_orto.jpg',
+        rightSrc: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-07-25_r_termal.jpg',
+        leftLabel: 'Ortofotó',
+        rightLabel: 'Hőtérkép',
+        leftDescription: 'Aratás után, a tarlón a bálák. A teljes táblán parcellánként 4–8 bála van; ez a parcellák termését nem tükrözi.',
+        rightDescription: 'A [[IV., V. és VI.]] parcella sokkal hidegebb a többinél, a teljes parcellahosszon.',
+        legend: LAKITELEK_PLOT_LEGEND,
+        overlays: {
+          scale: {
+            minLabel: 'hidegebb',
+            maxLabel: 'melegebb',
+            gradient: 'linear-gradient(to top, #000000, #008080, #ffff00, #ff0000)'
+          },
+          points: [
+            { x: 12.4, y: 26.5, label: 'I.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 32.3, y: 40.5, label: 'II. - III.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 57.1, y: 58.5, label: 'IV. - V.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 82.0, y: 72.5, label: 'VI. - VII.', value: '', hideRing: true, alwaysVisible: true },
+            { x: 12.4, y: 33.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 32.3, y: 47.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 57.1, y: 65.5, label: 'Kombinátorozott felület', value: '', hideRing: true, alwaysVisible: true },
+            { x: 82.0, y: 79.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true }
+          ],
+          lines: [
+            { y: 30, xStart: 5.0, xEnd: 19.9, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 44, xStart: 19.9, xEnd: 44.8, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 62, xStart: 44.8, xEnd: 69.5, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
+            { y: 76, xStart: 69.5, xEnd: 94.6, color: '#d4a84b', alwaysVisible: true, hasArrows: true }
+          ],
+          verticalLines: [
+            { x: 5.0, subtle: true, alwaysVisible: true },
+            { x: 19.9, subtle: true, alwaysVisible: true },
+            { x: 32.0, subtle: true, alwaysVisible: true },
+            { x: 44.8, subtle: true, alwaysVisible: true },
+            { x: 57.0, subtle: true, alwaysVisible: true },
+            { x: 69.5, subtle: true, alwaysVisible: true },
+            { x: 81.2, subtle: true, alwaysVisible: true },
+            { x: 94.6, subtle: true, alwaysVisible: true }
+          ]
+        },
+        watermark: {
+          lines: ['szoftver: Pix4D']
         }
       }
     ] as PhotoItem[]

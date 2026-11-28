@@ -3,14 +3,18 @@
 import styles from './ThermalOverlays.module.css'
 import { ArrowLeft, ArrowRight, ArrowDown } from 'lucide-react'
 
-// Reuse the interface from your project
+/** Marks drawn over a photo (PhotoViewer, its modal and BeforeAfterSlider share this type). x/y/width/height are % of the image. */
 export interface ThermalOverlayData {
+    /** Colour scale. Numbers with a unit (°C), or `minLabel`/`maxLabel` text when the export has no temperature values. */
     scale?: {
-        min: number
-        max: number
-        unit: string
+        min?: number
+        max?: number
+        unit?: string
+        minLabel?: string
+        maxLabel?: string
         gradient?: string
         position?: 'left' | 'right'
+        right?: number // px from the edge (BeforeAfterSlider)
     }
     points?: {
         x: number // percentage
@@ -28,6 +32,8 @@ export interface ThermalOverlayData {
         color?: string
         alwaysVisible?: boolean
         hasArrows?: boolean
+        /** thin, faint line (e.g. plot borders) instead of the 3px marker line */
+        subtle?: boolean
     }[]
     arrows?: {
         x: number
@@ -43,6 +49,9 @@ export interface ThermalOverlayData {
         width: number
         height: number
         borderColor?: string
+        /** caption at the frame's top-left corner (BeforeAfterSlider) */
+        label?: string
+        dashed?: boolean
     }[]
     textLabels?: {
         x: number
@@ -52,13 +61,23 @@ export interface ThermalOverlayData {
         color?: string
         fontWeight?: string | number
         rotation?: number
+        /** gold = spading-related plot number, muted = conventional tillage (BeforeAfterSlider) */
+        tone?: 'gold' | 'muted'
     }[]
     verticalLines?: {
         x: number
         label?: string
         style?: 'dashed' | 'solid'
         alwaysVisible?: boolean
+        /** thin, faint line (e.g. plot borders) instead of the 3px marker line */
+        subtle?: boolean
     }[]
+}
+
+/** Text at one end of the colour scale: the label if given, else value + unit. */
+export function scaleEnd(scale: NonNullable<ThermalOverlayData['scale']>, end: 'min' | 'max'): string {
+    const label = end === 'min' ? scale.minLabel : scale.maxLabel
+    return label ?? `${scale[end] ?? ''}${scale.unit ?? ''}`
 }
 
 interface ThermalOverlaysProps {
@@ -129,7 +148,7 @@ export default function ThermalOverlays({ overlays }: ThermalOverlaysProps) {
                     }}
                 >
                     <div className={styles.scaleMax}>
-                        <span className={styles.scaleValue}>{overlays.scale.max}{overlays.scale.unit}</span>
+                        <span className={styles.scaleValue}>{scaleEnd(overlays.scale, 'max')}</span>
                         <div className={styles.scaleMarker} />
                     </div>
                     <div
@@ -137,7 +156,7 @@ export default function ThermalOverlays({ overlays }: ThermalOverlaysProps) {
                         style={overlays.scale.gradient ? { background: overlays.scale.gradient } : undefined}
                     />
                     <div className={styles.scaleMin}>
-                        <span className={styles.scaleValue}>{overlays.scale.min}{overlays.scale.unit}</span>
+                        <span className={styles.scaleValue}>{scaleEnd(overlays.scale, 'min')}</span>
                         <div className={styles.scaleMarker} />
                     </div>
                 </div>

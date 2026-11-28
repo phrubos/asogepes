@@ -50,6 +50,8 @@
 .content {
   display: flex;
   flex-direction: column;
+  /* 2026: rye board, then the drone photo viewer */
+  gap: var(--space-2xl);
   max-width: 100%;
   /* Full width within container (1200px) */
   margin: 0 auto;

@@ -147,7 +147,7 @@ export default function LakitelekChartPage() {
                     {isBest && <sup className={styles.bestGridStar}>★</sup>}
                   </span>
                   <div className={styles.resultInfo}>
-                    <span className={`${styles.resultTreatment} ${styles.resultTreatmentWrap}`}>{parcel.detail ?? parcel.treatment}</span>
+                    <span className={`${styles.resultTreatment} ${styles.resultTreatmentWrap}`}>{parcel.treatment}</span>
                   </div>
                 </div>
                 <div
