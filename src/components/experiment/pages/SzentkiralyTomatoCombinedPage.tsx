@@ -2,6 +2,7 @@
 
 import SzentkiralyTomatoInfoPage from './SzentkiralyTomatoInfoPage'
 import SzentkiralyTomatoPage from './SzentkiralyTomatoPage'
+import SzentkiralyTomatoGrowthPage from './SzentkiralyTomatoGrowthPage'
 import SzentkiralyTomatoTempPage from './SzentkiralyTomatoTempPage'
 import FurtherMeasuresPage from './FurtherMeasuresPage'
 import SzentkirályPhotosPage from './SzentkirályPhotosPage'
@@ -12,6 +13,7 @@ import styles from './CombinedPage.module.css'
 const blocks: SiteBlock[] = [
     { id: 'paradicsom-info', component: <SzentkiralyTomatoInfoPage />, years: [2026] },
     { id: 'paradicsom-talajszerkezet', component: <SzentkiralyTomatoPage />, years: [2026] },
+    { id: 'paradicsom-hajtas-gyoker', component: <SzentkiralyTomatoGrowthPage />, years: [2026] },
     { id: 'paradicsom-homerseklet', component: <SzentkiralyTomatoTempPage />, years: [2026] },
     { id: 'paradicsom-meresek', component: <FurtherMeasuresPage site="tomato" />, years: [2026], phoneHeight: 790 },
     { id: 'paradicsom-fotok', component: <SzentkirályPhotosPage site="tomato" />, years: [2026] },

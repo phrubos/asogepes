@@ -1,5 +1,5 @@
-/* "Föld felett, föld alatt": photo pair above the soil line, root pair below, a spine between them.
-   Same card look as the Timeline chart above it. */
+/* "Hajtáshossz és gyökérszövet-sűrűség": photo pair above the soil line, root pair below, a spine between them.
+   Same card look as the Timeline chart; the title is the block title above the card (SzentkiralyTomatoGrowthPage). */
 .card {
   --spine: 204px;
   --gap-photo: 0px;
@@ -10,22 +10,6 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: linear-gradient(180deg, rgba(26, 23, 20, 0.95), rgba(35, 30, 25, 0.98));
   color: var(--color-cream);
-}
-
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: var(--space-md);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  color: var(--color-white);
 }
 
 .kicker {

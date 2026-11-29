@@ -116,7 +116,7 @@ function Photo({ spinner = 'sm', ...props }: ImageProps & { spinner?: 'sm' | 'md
 }
 
 /**
- * Lakitelek › Egyéb fotók, 2026: the seven rye bundles of May side by side on one scale, the soil line at
+ * Lakitelek › További paraméterek, 2026: the seven rye bundles of May side by side on one scale, the soil line at
  * the root crown, the measured shoot/root under each, and a card for the chosen parcel.
  * A filter dims the parcels that don't fit; the choice jumps to the first one that does.
  */

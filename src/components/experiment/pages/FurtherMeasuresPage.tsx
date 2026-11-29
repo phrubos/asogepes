@@ -23,6 +23,7 @@ import styles from './SzentkirályTimelinePage.module.css'
 import own from './FurtherMeasuresPage.module.css'
 // the parcel buttons of the soil-life block
 import pick from './LakitelekSoilLifePage.module.css'
+import LakitelekRyeBoard from './LakitelekRyeBoard'
 
 const hu = (v: number, d: number) => v.toFixed(d).replace('.', ',')
 const lin = (d0: number, d1: number, r0: number, r1: number) => (v: number) => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0)
@@ -101,7 +102,7 @@ const TOMATO_HU: Chapter[] = [
     title: 'Humusz',
     body: `${cap(namedIn(tom.humus.dates[0]))} egyforma volt (${hu(tom.humus.control[0], 2)} és ${hu(tom.humus.spade[0], 2)} m/m%). ${cap(namedIn(tom.humus.dates[1]))} az ásógépezett parcellán ${hu(tom.humus.spade[1], 2)}, a kombinátorozotton ${hu(tom.humus.control[1], 2)}.`,
   },
-  // Hajtáshossz lives in the "Föld felett, föld alatt" block of the tomato section (photos + numbers)
+  // Hajtáshossz lives in its own block, "Hajtáshossz és gyökérszövet-sűrűség" (SzentkiralyTomatoGrowthPage)
   {
     title: 'Talajélet',
     body:
@@ -125,7 +126,7 @@ const LAKI_HU: Chapter[] = [
       `10 cm mélyen, a ${laki.water.parcels.length} parcella átlagai: ${laki.water.dates.map((d, j) => `${named(d)} ${hu(lakiWater[j].lo, 1)}–${hu(lakiWater[j].hi, 1)} %`).join(', ')}.` +
       (wetAboveAll ? ` ${cap(namedIn(laki.water.dates[wetIdx]))} mind a ${laki.water.parcels.length} parcellán nedvesebb volt, mint a másik két mérésnél.` : ''),
   },
-  // Hajtás és gyökér lives in the Egyéb fotók block (LakitelekRyeBoard: the seven bundles with the measured lengths)
+  // Hajtás és gyökér: the rye board under the steps (LakitelekRyeBoard: the seven bundles with the measured lengths)
   {
     title: 'Humusz',
     body:
@@ -604,8 +605,13 @@ export default function FurtherMeasuresPage({ site }: { site: 'onion' | 'tomato'
           {p.num.replace('.', '')}
         </button>
       ))}
-      <span className={pick.pickName} aria-live="polite">
-        {waterStep && hl !== null ? `${HUM_NAMES[locale][hl]}: ${laki.water.parcels[hl].map((v) => pct(fmt(v, 1))).join(' → ')}` : ''}
+      <span className={`${pick.pickName} ${own.readout}`} aria-live="polite">
+        {waterStep && hl !== null && (
+          <>
+            <span className={own.readoutName}>{HUM_NAMES[locale][hl]}:</span>{' '}
+            <span className={own.readoutName}>{laki.water.parcels[hl].map((v) => pct(fmt(v, 1))).join(' → ')}</span>
+          </>
+        )}
       </span>
     </div>
   ) : null
@@ -661,6 +667,13 @@ export default function FurtherMeasuresPage({ site }: { site: 'onion' | 'tomato'
         stage={stage}
         footer={footer}
       />
+
+      {/* Lakitelek: the measured shoot and root of May, under the soil parameters (was in Egyéb fotók; there 2026 opens with the drone pairs, like 2025) */}
+      {isLaki && (
+        <div className={own.rye}>
+          <LakitelekRyeBoard />
+        </div>
+      )}
     </div>
   )
 }

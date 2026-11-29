@@ -14,7 +14,7 @@ const blocks: SiteBlock[] = [
     { id: 'lakitelek-info', component: <LakitelekInfoPage />, years: LAKITELEK_YEARS, toggle: 'evad-lk' },
     { id: 'lakitelek-chart', component: <LakitelekChartPage />, years: LAKITELEK_YEARS },
     { id: 'lakitelek-talajelet', component: <LakitelekSoilLifePage />, years: LAKITELEK_YEARS, once: true, phoneHeight: 930 },
-    { id: 'lakitelek-meresek', component: <FurtherMeasuresPage site="lakitelek" />, years: [2026], phoneHeight: 730 },
+    { id: 'lakitelek-meresek', component: <FurtherMeasuresPage site="lakitelek" />, years: [2026], phoneHeight: 2340 },
     { id: 'lakitelek-photos', component: <LakitelekPhotosPage />, years: LAKITELEK_YEARS },
 ]
 

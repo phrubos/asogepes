@@ -14,7 +14,6 @@ import { bilingual } from '@/lib/i18n/config'
 const TEXT = bilingual(
   {
     loupe: 'Sematikus nagyítás: a hajszálgyökerek a talajszemcsék közti pórusokból veszik fel a vizet',
-    title: 'Hajtáshossz és gyökérszövet-sűrűség',
     comb: 'KOMBINÁTOROZOTT PARCELLA',
     spade: 'ÁSÓGÉPEZETT PARCELLA',
     altComb: 'Kutató a kombinátoros parcellán: a paradicsom lombja a térdéig ér',
@@ -37,7 +36,6 @@ const TEXT = bilingual(
   },
   {
     loupe: 'Schematic close-up: the root hairs take up water from the pores between the soil particles',
-    title: 'Shoot length and root density',
     comb: 'COMBINATION-CULTIVATED PLOT',
     spade: 'SPADED PLOT',
     altComb: 'A researcher on the combination-cultivated plot: the tomato foliage reaches the knee',
@@ -159,10 +157,11 @@ function Loupe() {
 }
 
 /**
- * "Hajtáshossz és gyökérszövet-sűrűség" (was "Föld felett, föld alatt"): the same researcher in both plots on one scale (canopy height read on the body),
+ * "Hajtáshossz és gyökérszövet-sűrűség" (was "Föld felett, föld alatt"; its title is the block title of
+ * SzentkiralyTomatoGrowthPage, `labelledBy`): the same researcher in both plots on one scale (canopy height read on the body),
  * the measured shoot length between them, and below the soil line the dug-up root pair of the same day.
  */
-export default function AboveBelowGround() {
+export default function AboveBelowGround({ labelledBy }: { labelledBy?: string }) {
   const locale = useLocale()
   const t = TEXT[locale]
   const ref = useRef<HTMLDivElement>(null)
@@ -171,10 +170,7 @@ export default function AboveBelowGround() {
   const leader = useLeader(rootRow)
 
   return (
-    <section ref={ref} className={`${s.card} ${seen ? s.seen : ''}`} aria-labelledby="fold-felett-cim">
-      <div className={s.head}>
-        <h4 id="fold-felett-cim" className={s.title}>{t.title}</h4>
-      </div>
+    <section ref={ref} className={`${s.card} ${seen ? s.seen : ''}`} aria-labelledby={labelledBy}>
 
       <div className={s.colHeads} aria-hidden="true">
         <span>{t.comb}</span>

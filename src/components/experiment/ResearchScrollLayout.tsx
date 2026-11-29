@@ -27,6 +27,7 @@ const TEXT = bilingual(
         structure: 'A talajszerkezet változása',
         temp: 'Talajhőmérséklet',
         growth: 'Fejlődés (2026)',
+        shootRoot: 'Hajtáshossz és gyökérszövet-sűrűség',
         further: 'További paraméterek (2026)',
         szkOnion: 'Szentkirály\n(hagyma)',
         szkTomato: 'Szentkirály\n(paradicsom)',
@@ -49,6 +50,7 @@ const TEXT = bilingual(
         structure: 'Change in soil structure',
         temp: 'Soil temperature',
         growth: 'Plant growth (2026)',
+        shootRoot: 'Shoot length and root density',
         further: 'Further parameters (2026)',
         szkOnion: 'Szentkirály\n(onion)',
         szkTomato: 'Szentkirály\n(tomato)',
@@ -118,6 +120,7 @@ function ResearchSections() {
             subsections: [
                 { id: 'paradicsom-info', label: t.site },
                 { id: 'paradicsom-talajszerkezet', label: t.structure },
+                { id: 'paradicsom-hajtas-gyoker', label: t.shootRoot },
                 { id: 'paradicsom-homerseklet', label: t.temp },
                 { id: 'paradicsom-meresek', label: t.further },
                 { id: 'paradicsom-fotok', label: t.photos },
