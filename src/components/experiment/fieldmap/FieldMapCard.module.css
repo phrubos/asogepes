@@ -270,7 +270,7 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* one label layer per zoom step; the svg carries s0 / s1 / s2 */
+/* labels of the last view; the svg carries s2 there */
 /* hidden layers are also visibility: hidden once faded, so nothing off-frame counts as visible text */
 .lay {
   opacity: 0;
@@ -278,8 +278,6 @@
   transition: opacity var(--dur-base) var(--ease-out), visibility 0s linear 0.25s;
 }
 
-.s0 .l0,
-.s1 .l1,
 .s2 .l2 {
   opacity: 1;
   visibility: visible;
