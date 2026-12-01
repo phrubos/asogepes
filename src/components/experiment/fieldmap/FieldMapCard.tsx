@@ -216,7 +216,11 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
         el('text', { x: x + (anc === 'start' ? 8 : -8) * u0, y: y + 4 * u0, 'font-size': (cap ? 13 : 12) * u0, 'text-anchor': anc, class: cap ? styles.lbl : styles.townLbl }, L0, n)
       }
       const dl = project([18.92, 46.75]), tl = project([20.21, 46.45])
-      el('text', { x: dl[0] - 8 * u0, y: dl[1], 'font-size': 13 * u0, 'text-anchor': 'end', class: styles.riverLbl }, L0, t.danube)
+      const danube = el('text', { x: dl[0] - 8 * u0, y: dl[1], 'font-size': 13 * u0, 'text-anchor': 'end', class: styles.riverLbl }, L0, t.danube) as SVGTextElement
+      // left of the river; on a narrow map the longer English name has no room there
+      if (dl[0] - 8 * u0 - danube.getComputedTextLength() < boxOf(STAGES[0])[0] + 4 * u0) {
+        danube.setAttribute('x', String(dl[0] + 8 * u0)); danube.setAttribute('text-anchor', 'start')
+      }
       el('text', { x: tl[0] + 8 * u0, y: tl[1], 'font-size': 13 * u0, class: styles.riverLbl }, L0, 'Tisza')
       const z = boxOf(STAGES[1])
       el('rect', { x: z[0], y: z[1], width: z[2], height: z[3], class: styles.zoomFrame, 'stroke-dasharray': `${4 * u0} ${3 * u0}`, 'vector-effect': 'non-scaling-stroke' }, L0)
@@ -428,21 +432,24 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
       ;(pin as SVGElement).style.opacity = '1'
       pin.classList.remove(styles.drop)
       showFields(false)
-      // labels leave as the zoom starts and arrive near its end: they never slide across the frame edge
-      const layerAt = (from: number, to: number, t: number) =>
-        svgClass(t < 0.12 ? styles[`s${from}` as 's0'] : t > 0.72 ? styles[`s${to}` as 's0'] : '')
+      // labels fade out (FADE_MS, --dur-base) before the zoom starts and come back when it has all but stopped:
+      // they never slide across the frame edge
+      const FADE_MS = 250
+      const layerAt = (to: number, t: number) => svgClass(t > 0.9 ? styles[`s${to}` as 's0'] : '')
       // ≈ 6.3 s: wide view 2.4 s (pin at 0.6 s), zoom 1.1 s, hold 0.9 s, zoom 1.4 s, fields 0.5 s
       later(() => pin.classList.add(styles.drop), 600)
+      later(() => svgClass(), 2400 - FADE_MS)
       later(() => {
         zoom(b0, b1, 1100, (b, t) => {
-          labelMix = ease(t); sizePin(b); layerAt(0, 1, t)
+          labelMix = ease(t); sizePin(b); layerAt(1, t)
           if (t > 0.5 && tagRef.current) tagRef.current.textContent = STAGES[1].tag
         }, () => {
           setStage(1)
+          later(() => svgClass(), 900 - FADE_MS)
           later(() => {
             zoom(b1, b2, 1400, (b, t) => {
               sizePin(b)
-              layerAt(1, 2, t)
+              layerAt(2, t)
               // the pin stays until the fields arrive, so the map is never empty mid-zoom
               ;(pin as SVGElement).style.opacity = String(Math.max(0, Math.min(1, (0.8 - t) / 0.2)))
               if (t > 0.6) { showFields(true); if (tagRef.current) tagRef.current.textContent = STAGES[2].tag }
