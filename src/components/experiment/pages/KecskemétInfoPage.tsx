@@ -19,10 +19,11 @@ export default function KecskemétInfoPage() {
   const facts = siteFacts(data, undefined, locale)
   return (
     <SiteInfoLayout
+      crop="tomato"
       badge={en ? 'Site 02' : '02. helyszín'}
       season={<SeasonOnly years={[2025]} />}
       title={data.name}
-      lead={en ? 'Under processing tomato, a control and a spaded plot side by side, under the same conditions.' : 'Ipari paradicsom alatt kontroll és ásógépes parcella egymás mellett, azonos körülmények között.'}
+      lead={en ? 'Processing tomato, a control and a spaded plot.' : 'Ipari paradicsom kultúra, kontroll és ásógépezett parcella.'}
       facts={facts}
       factsKey={2025}
       map={<FieldMapCard site="kecskemetBorbas" title={en ? 'Kecskemét-Borbás · trial field' : 'Kecskemét-Borbás · kísérleti tábla'} fields={FIELDS} />}

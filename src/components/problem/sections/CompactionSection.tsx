@@ -2,18 +2,20 @@
 
 import CompactionStatsPage from '../pages/CompactionStatsPage'
 import styles from '../ProblemNew.module.css'
+import SectionTitle from '../SectionTitle'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
 
 const TITLE = bilingual('Az öntözés okozta tömörödés', 'Irrigation-induced compaction')
+const BADGE = bilingual('Kockázatok', 'Risks')
 
 export default function CompactionSection() {
-    const title = TITLE[useLocale()]
+    const locale = useLocale()
+    const title = TITLE[locale]
     return (
         <div id="compaction-stats" className={styles.scrollSection}>
             <div className={styles.contentWrapper}>
-                {/* section heading for screen readers and the outline (the visible titles are the hero cards) */}
-                <h2 className="sr-only">{title}</h2>
+                <SectionTitle badge={BADGE[locale]} title={title} block="compaction" />
                 <CompactionStatsPage />
             </div>
         </div>

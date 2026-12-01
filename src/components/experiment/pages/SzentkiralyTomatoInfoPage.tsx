@@ -13,28 +13,28 @@ import { useResearchData } from '@/lib/i18n/useResearchData'
 const TEXT = bilingual(
   {
     badge: '01. helyszín',
-    title: 'Szentkirály (paradicsom)',
-    lead: 'Ipari paradicsom alatt 2 művelési típus egymás mellett: kombinátorozott és ásógépezett parcella, 2,3 km-re a hagymatáblától.',
+    title: 'Szentkirály, ipari paradicsom',
+    lead: 'Ipari paradicsom kultúra, két művelési típus: kombinátorozott és ásógépezett parcellák.',
     mapTitle: 'Szentkirály · paradicsomtábla',
     facts: [
-      { label: 'Talaj', value: 'Réti csernozjom', sub: 'mint a hagymatáblán' },
-      { label: 'Kultúra', value: 'Ipari paradicsom', sub: 'két 1,4 ha-os tábla' },
+      { label: 'Talaj', value: 'Réti csernozjom' },
+      { label: 'Kultúra', value: 'Ipari paradicsom', sub: 'kezelésenként 1,4 ha' },
       { label: 'Öntözés', value: 'Csepegtető öntözés' },
       { label: 'Időszak', value: 'Április – Augusztus' },
-      { label: 'Mérések', value: '3 alkalom', sub: 'penetrométerrel, 6 mérési pont' },
+      { label: 'Mérések', value: '3 alkalom', sub: '6 mérési pont' },
     ],
   },
   {
     badge: 'Site 01',
-    title: 'Szentkirály (tomato)',
-    lead: 'Under processing tomato, 2 tillage types side by side: a combination-cultivated and a spaded plot, 2.3 km from the onion field.',
+    title: 'Szentkirály, processing tomato',
+    lead: 'Processing tomato, two tillage types: combination-cultivated and spaded plots.',
     mapTitle: 'Szentkirály · tomato field',
     facts: [
-      { label: 'Soil', value: 'Meadow chernozem', sub: 'as on the onion field' },
-      { label: 'Crop', value: 'Processing tomato', sub: 'two 1.4 ha fields' },
+      { label: 'Soil', value: 'Meadow chernozem' },
+      { label: 'Crop', value: 'Processing tomato', sub: '1.4 ha per treatment' },
       { label: 'Irrigation', value: 'Drip irrigation' },
       { label: 'Period', value: 'April – August' },
-      { label: 'Measurements', value: '3 rounds', sub: 'with a penetrometer, 6 measuring points' },
+      { label: 'Measurements', value: '3 rounds', sub: '6 measuring points' },
     ],
   },
 )
@@ -52,6 +52,7 @@ export default function SzentkiralyTomatoInfoPage() {
 
   return (
     <SiteInfoLayout
+      crop="tomato"
       badge={t.badge}
       season={<SeasonOnly years={YEARS} />}
       title={t.title}

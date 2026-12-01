@@ -190,7 +190,12 @@ function PartnerCard({ c }: { c: PartnerContact }) {
             <Logo partner={p} className={styles.cardLogo} />
           </a>
         )}
-        <h2 className={styles.label}>{titleOf(c, locale)}</h2>
+        {/* one line per part ('Kutatás' / 'NJE KVK Talaj- …'), so the lab name sits under the role (expert review, 2026-11-30) */}
+        <h2 className={styles.label}>
+          {titleOf(c, locale).split(' · ').map((part) => (
+            <span key={part} className={styles.labelLine}>{part}</span>
+          ))}
+        </h2>
       </div>
       <ContactRows c={c} />
     </section>

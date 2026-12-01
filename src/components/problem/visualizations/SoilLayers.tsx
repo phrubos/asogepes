@@ -121,10 +121,10 @@ export default function SoilLayers({ scene: makeScene }: { scene: () => Scene })
         return (t: number) => { overlay(t); layers(t) }
     }, [scene, cells])
 
-    const { state, toggle, showButton } = useSoilPlayback(stageRef, scene.duration, setup, true)
+    const { state, toggle, replayOnHover, showButton } = useSoilPlayback(stageRef, scene.duration, setup, true)
 
     return (
-        <div ref={stageRef} className={`${ui.frame} ${styles.stage}`}>
+        <div ref={stageRef} className={`${ui.frame} ${styles.stage}`} onPointerEnter={replayOnHover}>
             {/* The finished picture */}
             <svg viewBox="0 0 300 150" className={ui.svg} preserveAspectRatio="xMidYMid slice" data-base="">
                 <rect x="0" y="0" width="300" height="45" fill={scene.sky} />

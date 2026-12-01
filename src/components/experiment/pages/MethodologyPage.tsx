@@ -28,8 +28,8 @@ export default function MethodologyPage() {
               <Gauge size={28} />
             </div>
             <div>
-              <h2 className={styles.title}>{en ? 'Penetrometer measurement' : 'A penetrométeres mérés'}</h2>
-              <span className={styles.badge}>{en ? 'Methodology' : 'Módszertan'}</span>
+              <h2 className={styles.title}>{en ? 'Compaction' : 'Tömörödöttség'}</h2>
+              <p className={styles.subtitle}>{en ? 'Penetrometer measurement' : 'Penetrométeres mérés'}</p>
             </div>
           </div>
 
@@ -44,7 +44,7 @@ export default function MethodologyPage() {
               <>
                 A készülék acél szondatüskéjét kézi erővel, függőlegesen a talajba szúrjuk, egyenletesen haladva.
                 A fogantyú közepén elhelyezett manométer mutatja a talaj ellenállását a szonda csúcsánál.
-                A talaj szerkezete <strong>20 bar nyomásig</strong> tekinthető optimálisnak, tömörödésmentesnek.
+                A talaj szerkezete <strong>20 bar ellenállásig</strong> tekinthető optimálisnak, tömörödésmentesnek.
               </>
             )}
           </p>

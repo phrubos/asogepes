@@ -1,9 +1,9 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { MapPin } from 'lucide-react'
 import Timeline from '../Timeline'
 import { szentkiralyTomato } from '@/lib/seasons'
+import { BadgeIcon } from '../CropIcon'
 import SeasonOnly from '../season/SeasonOnly'
 // Same page frame as the onion field's loose-layer block
 import styles from './SzentkirályTimelinePage.module.css'
@@ -27,11 +27,11 @@ export default function SzentkiralyTomatoPage() {
         transition={{ duration: 0.5 }}
       >
         <div className={styles.headerBadge}>
-          <MapPin size={12} />
-          <span>{en ? 'Szentkirály, tomato' : 'Szentkirály, paradicsom'}</span>
+          <BadgeIcon crop="tomato" />
+          <span>{en ? 'Szentkirály, processing tomato' : 'Szentkirály, ipari paradicsom'}</span>
         </div>
         <div className={styles.seasonRow}>
-          <SeasonOnly years={site.seasons.map((s) => s.year)} />
+          <SeasonOnly crop="tomato" years={site.seasons.map((s) => s.year)} />
         </div>
         <h3 className={styles.headerTitle}>{en ? 'Change in soil structure' : 'A talajszerkezet változása'}</h3>
         <p className={own.about}>{season.about}</p>
@@ -44,7 +44,7 @@ export default function SzentkiralyTomatoPage() {
         transition={{ duration: 0.6, delay: 0.15 }}
       >
         <Timeline
-          title={en ? 'Depth of the optimally loose soil layer at 3 measurement dates' : 'Az optimálisan laza talajréteg mélysége 3 mérési időpontban'}
+          title={en ? 'Depth (cm) of the optimally loose soil layer at 3 measurement dates' : 'Az optimálisan laza talajréteg mélysége (cm) 3 mérési időpontban'}
           dates={season.dates}
           scaleMax={site.looseLayerMax}
           series={season.treatments.map((t) => ({

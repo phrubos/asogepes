@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import { MapPin } from 'lucide-react'
 import {
   lakitelekSoil2026 as laki,
   szentkiralyOnionSoil as szk,
@@ -11,6 +10,7 @@ import {
   type MeasureDate,
 } from '@/lib/seasons'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { BadgeIcon } from '../CropIcon'
 import SeasonOnly from '../season/SeasonOnly'
 import Story, { type Chapter } from '../story/Story'
 import Callout from '../story/Callout'
@@ -23,7 +23,6 @@ import styles from './SzentkirályTimelinePage.module.css'
 import own from './FurtherMeasuresPage.module.css'
 // the parcel buttons of the soil-life block
 import pick from './LakitelekSoilLifePage.module.css'
-import LakitelekRyeBoard from './LakitelekRyeBoard'
 
 const hu = (v: number, d: number) => v.toFixed(d).replace('.', ',')
 const lin = (d0: number, d1: number, r0: number, r1: number) => (v: number) => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0)
@@ -57,7 +56,6 @@ const HUM_NAMES = {
 
 /* Szentkirály onion soil life */
 const lifeFb = [...szkLife.fb.control, ...szkLife.fb.spade]
-const lifeCtlTop = szkLife.control[1] > szkLife.spade[1]
 
 
 /* Szentkirály tomato */
@@ -68,23 +66,22 @@ const r = Math.round
 const SZK_HU: Chapter[] = [
   {
     title: 'Térfogattömeg',
-    body: `${cap(namedIn(szk.bulkDensity.dates[0]))} megegyeztek (${hu(szk.bulkDensity.control[0], 2)} és ${hu(szk.bulkDensity.spade[0], 2)} g/cm³). Az ásógépes talajé ${namedIn(szk.bulkDensity.dates[2]).replace(/ban$|ben$/, 'ra').replace(/ végén$/, ' végére')} ${hu(szk.bulkDensity.spade[2], 2)}-re nőtt, a kontrollé ${hu(szk.bulkDensity.control[2], 2)}-ra. Kisebb érték = lazább talaj.`,
+    body: `${cap(namedIn(szk.bulkDensity.dates[0]))} a kiinduló értékek megegyeztek (${hu(szk.bulkDensity.control[0], 2)} és ${hu(szk.bulkDensity.spade[0], 2)} g/cm³). Az ásógépes talajé ${namedIn(szk.bulkDensity.dates[2]).replace(/ban$|ben$/, 'ra').replace(/ végén$/, ' végére')} ${hu(szk.bulkDensity.spade[2], 2)}-re nőtt, a kontrollé ${hu(szk.bulkDensity.control[2], 2)}-ra. Az eredmények szerint az ásógépezett talaj kevésbé tömörödött (100 nap alatt).`,
   },
   {
     title: 'Víztelítettség',
-    body: `${cap(namedIn(szk.water.date))}, 10 cm mélyen: az ásógépes talajban ${hu(szk.water.spade[0], 1)}–${hu(szk.water.spade[1], 1)} %, a kontrollban ${hu(szk.water.control[0], 1)}–${hu(szk.water.control[1], 1)} % volt a víztelítettség (mérési pontok).`,
+    body: `${cap(namedIn(szk.water.date))}, 10 cm mélyen: az ásógépes talajban ${hu(szk.water.spade[0], 1)}–${hu(szk.water.spade[1], 1)} %, a kontrollban ${hu(szk.water.control[0], 1)}–${hu(szk.water.control[1], 1)} % volt a víztelítettség, azonos öntözési feltételek mellett.`,
   },
   {
-    title: 'Humusz',
-    body: `${cap(namedIn(szk.humus.dates[0]))} az ásógépes parcellán több volt (${hu(szk.humus.spade[0], 2)} és ${hu(szk.humus.control[0], 2)} m/m%). ${cap(namedIn(szk.humus.dates[1]))} mindkettő ${hu(szk.humus.spade[1], 2)}.`,
+    title: 'Humusztartalom',
+    body: `${cap(namedIn(szk.humus.dates[0]))} a kiinduló állapotban az ásógépezett parcellán magasabb volt (${hu(szk.humus.spade[0], 2)} és ${hu(szk.humus.control[0], 2)} m/m%). ${cap(namedIn(szk.humus.dates[1]))} mindkettő ${hu(szk.humus.spade[1], 2)}.`,
   },
   {
     title: 'Talajélet',
     body:
-      `Élő mikrobiális szén (${szkLife.unit}). ${cap(namedIn(szkLife.dates[0]))} közel azonos volt (kontroll ${r(szkLife.control[0])}, ásógépes ${r(szkLife.spade[0])}), ` +
-      `${namedIn(szkLife.dates[1])} a ${lifeCtlTop ? 'kontroll' : 'ásógépes'} részen volt több (${r(szkLife.control[1])} és ${r(szkLife.spade[1])}). ` +
-      `Az ásógépes érték a tábla két feléből jön; a júliusi értékek 2 minta átlagai, az ásógépes részen nagy szórással (±${r(szkLife.julySpread)}). ` +
-      `Gomba : baktérium arány ${hu(Math.min(...lifeFb), 2)}–${hu(Math.max(...lifeFb), 2)}. Kísérő adat, nem az ásógép melletti bizonyíték.`,
+      `Élő mikrobiális szén (${szkLife.unit}). ${cap(namedIn(szkLife.dates[0]))} a kiinduló érték közel azonos volt (kontroll ${r(szkLife.control[0])}, ásógépes ${r(szkLife.spade[0])}). ` +
+      `Júliusra a kontroll parcella értéke kis mértékben növekedett (${r(szkLife.control[1])}), az ásógépes parcella értéke azonos szinten maradt (${r(szkLife.spade[1])}). ` +
+      `Gomba : baktérium arány ${hu(Math.min(...lifeFb), 2)}–${hu(Math.max(...lifeFb), 2)}.`,
   },
 ]
 
@@ -93,22 +90,21 @@ const TOMATO_HU: Chapter[] = [
   {
     title: 'Térfogattömeg',
     body:
-      `${cap(namedIn(tom.bulkDensity.dates[0]))} volt a legnagyobb a különbség: kombinátorozott ${hu(tom.bulkDensity.control[0], 2)}, ásógépezett ${hu(tom.bulkDensity.spade[0], 2)} g/cm³. ` +
-      `${cap(namedIn(tom.bulkDensity.dates[2]))} mindkettő tömörebb (${hu(tom.bulkDensity.control[2], 2)} és ${hu(tom.bulkDensity.spade[2], 2)})` +
-      (tomLooser ? `, de az ásógépezett talaj mind a ${tom.bulkDensity.dates.length} mérésnél lazább volt.` : '.') +
-      ' Kisebb érték = lazább talaj.',
+      `${cap(namedIn(tom.bulkDensity.dates[0]))}, a kiinduló állapotnál nagy a különbség: kombinátorozott parcella ${hu(tom.bulkDensity.control[0], 2)}, ásógépezett parcella ${hu(tom.bulkDensity.spade[0], 2)} g/cm³. ` +
+      `Júliusig mindkettő tömörödött (${hu(tom.bulkDensity.control[2], 2)} és ${hu(tom.bulkDensity.spade[2], 2)})` +
+      (tomLooser ? ', de az ásógépezett parcella talaja mindvégig lazább maradt.' : '.'),
   },
   {
     title: 'Humusz',
-    body: `${cap(namedIn(tom.humus.dates[0]))} egyforma volt (${hu(tom.humus.control[0], 2)} és ${hu(tom.humus.spade[0], 2)} m/m%). ${cap(namedIn(tom.humus.dates[1]))} az ásógépezett parcellán ${hu(tom.humus.spade[1], 2)}, a kombinátorozotton ${hu(tom.humus.control[1], 2)}.`,
+    body: `${cap(namedIn(tom.humus.dates[0]))} a kiindulási érték egyforma volt (${hu(tom.humus.control[0], 2)} és ${hu(tom.humus.spade[0], 2)} m/m%). Augusztusig az ásógépezett parcella talajában kis mértékben nőtt (${hu(tom.humus.spade[1], 2)}, kombinátorozott: ${hu(tom.humus.control[1], 2)}).`,
   },
   // Hajtáshossz lives in its own block, "Hajtáshossz és gyökérszövet-sűrűség" (SzentkiralyTomatoGrowthPage)
   {
     title: 'Talajélet',
     body:
-      `Élő mikrobiális szén (${tom.life.unit}). ${cap(namedIn(tom.life.dates[0]))} a kombinátorozott parcellán volt több (${r(tom.life.control[0])} és ${r(tom.life.spade[0])}), ` +
-      `${namedIn(tom.life.dates[1])} az ásógépesen (${r(tom.life.spade[1])} és ${r(tom.life.control[1])}); az augusztusi értékek 2 minta átlagai. ` +
-      `Gomba : baktérium arány ${hu(Math.min(...tomFb), 2)}–${hu(Math.max(...tomFb), 2)}. Kísérő adat.`,
+      `Élő mikrobiális szén (${tom.life.unit}). ${cap(namedIn(tom.life.dates[0]))} a kombinátorozott parcellán volt magasabb (${r(tom.life.control[0])}, ásógépezett: ${r(tom.life.spade[0])}). ` +
+      `${cap(namedIn(tom.life.dates[1]))} az ásógépezett parcellán volt magasabb (${r(tom.life.spade[1])}, kontroll: ${r(tom.life.control[1])}). ` +
+      `Gomba : baktérium arány ${hu(Math.min(...tomFb), 2)}–${hu(Math.max(...tomFb), 2)}.`,
   },
 ]
 
@@ -117,8 +113,8 @@ const LAKI_HU: Chapter[] = [
     title: 'Térfogattömeg',
     body:
       `${cap(named(laki.bulkDensity.dates[0]))} → ${named(laki.bulkDensity.dates[1])}: nincs nagy jelentőségű változás (${lakiUp} parcellán nőtt, ${lakiDown} parcellán csökkent, ${lakiSame} parcellán nem változott). ` +
-      `A legnagyobb tömörödést (+${hu(lakiMaxDelta / 100, 2)} g/cm³) a ${lakiBig.num} parcellán mértük, amelyen nem járt ásógép (${HUM_NAMES.hu[lakiBigIdx]}): ez a legkonzervatívabb. ` +
-      'Itt októberben volt a művelés, így az első mérésig 6 hónap telt el.',
+      `A legnagyobb tömörödést (+${hu(lakiMaxDelta / 100, 2)} g/cm³) a ${lakiBig.num} parcellán mértük, amelyen nem járt ásógép (${HUM_NAMES.hu[lakiBigIdx]}). ` +
+      'A 4 hónap alatt tapasztalt csekély mértékű változást a kezeléstől eltelt hosszú, 6 hónapos időszak indokolhatja.',
   },
   {
     title: 'Víztelítettség',
@@ -126,13 +122,12 @@ const LAKI_HU: Chapter[] = [
       `10 cm mélyen, a ${laki.water.parcels.length} parcella átlagai: ${laki.water.dates.map((d, j) => `${named(d)} ${hu(lakiWater[j].lo, 1)}–${hu(lakiWater[j].hi, 1)} %`).join(', ')}.` +
       (wetAboveAll ? ` ${cap(namedIn(laki.water.dates[wetIdx]))} mind a ${laki.water.parcels.length} parcellán nedvesebb volt, mint a másik két mérésnél.` : ''),
   },
-  // Hajtás és gyökér: the rye board under the steps (LakitelekRyeBoard: the seven bundles with the measured lengths)
   {
     title: 'Humusz',
     body:
-      `Minden parcelláról egyetlen mintát vettünk: a parcella átlója mentén szedett talajt kevertük össze. Egy mintából nem lehet pontos különbséget mondani, csak azt, merre mozdult az érték. ${cap(named(laki.humus.dates[0]))} → ${named(laki.humus.dates[1])}: ` +
+      `Tavasszal és a betakarítás után minden parcelláról átlagmintát vettünk: a parcella átlója mentén szedett talajt kevertük össze. Áprilistól júliusig: ` +
       `${humUp} parcellán nőtt, ${humDown} parcellán csökkent, ${humSame} parcellán alig változott (±0,05 m/m%-on belül). ` +
-      `A legnagyobb változás a ${humMaxP.num} parcellán (${HUM_NAMES.hu[humMax]}): ${hu(humMaxP.values[0], 3)} → ${hu(humMaxP.values[1], 3)} m/m%.`,
+      `A legnagyobb változást a ${humMaxP.num} parcellán (${HUM_NAMES.hu[humMax]}) mértük: ${hu(humMaxP.values[0], 3)} → ${hu(humMaxP.values[1], 3)} m/m%.`,
   },
 ]
 
@@ -145,23 +140,22 @@ const nm = (d: MeasureDate) => named(d, 'en')
 const SZK_EN: Chapter[] = [
   {
     title: 'Bulk density',
-    body: `${cap(nIn(szk.bulkDensity.dates[0]))} the two were the same (${en2(szk.bulkDensity.control[0], 2)} and ${en2(szk.bulkDensity.spade[0], 2)} g/cm³). ${cap(nIn(szk.bulkDensity.dates[2]))} the control soil was ${en2(szk.bulkDensity.control[2], 2)} and the spaded soil ${en2(szk.bulkDensity.spade[2], 2)} g/cm³. Lower = looser soil.`,
+    body: `${cap(nIn(szk.bulkDensity.dates[0]))} the starting values were the same (${en2(szk.bulkDensity.control[0], 2)} and ${en2(szk.bulkDensity.spade[0], 2)} g/cm³). ${cap(nIn(szk.bulkDensity.dates[2]))} the control soil was ${en2(szk.bulkDensity.control[2], 2)} and the spaded soil ${en2(szk.bulkDensity.spade[2], 2)} g/cm³. The results show that the spaded soil compacted less (over 100 days).`,
   },
   {
     title: 'Water content',
-    body: `${cap(nIn(szk.water.date))}, at 10 cm: the volumetric water content was ${en2(szk.water.spade[0], 1)}–${en2(szk.water.spade[1], 1)}% in the spaded soil and ${en2(szk.water.control[0], 1)}–${en2(szk.water.control[1], 1)}% in the control (measuring points).`,
+    body: `${cap(nIn(szk.water.date))}, at 10 cm: the volumetric water content was ${en2(szk.water.spade[0], 1)}–${en2(szk.water.spade[1], 1)}% in the spaded soil and ${en2(szk.water.control[0], 1)}–${en2(szk.water.control[1], 1)}% in the control, under the same irrigation.`,
   },
   {
-    title: 'Organic matter',
-    body: `${cap(nIn(szk.humus.dates[0]))} the spaded plot had more (${en2(szk.humus.spade[0], 2)} and ${en2(szk.humus.control[0], 2)}% m/m). ${cap(nIn(szk.humus.dates[1]))} both were ${en2(szk.humus.spade[1], 2)}.`,
+    title: 'Organic matter content',
+    body: `${cap(nIn(szk.humus.dates[0]))}, in the starting state, it was higher on the spaded plot (${en2(szk.humus.spade[0], 2)} and ${en2(szk.humus.control[0], 2)}% m/m). ${cap(nIn(szk.humus.dates[1]))} both were ${en2(szk.humus.spade[1], 2)}.`,
   },
   {
     title: 'Soil life',
     body:
-      `Microbial biomass carbon (${szkLife.unit}). ${cap(nIn(szkLife.dates[0]))} the two were close (control ${r(szkLife.control[0])}, spaded ${r(szkLife.spade[0])}); ` +
-      `${nIn(szkLife.dates[1])} the ${lifeCtlTop ? 'control' : 'spaded'} part had more (${r(szkLife.control[1])} and ${r(szkLife.spade[1])}). ` +
-      `The spaded value comes from both halves of the field; the July values are means of 2 samples, with a large spread on the spaded part (±${r(szkLife.julySpread)}). ` +
-      `Fungal-to-bacterial ratio ${en2(Math.min(...lifeFb), 2)}–${en2(Math.max(...lifeFb), 2)}. Supporting data, not evidence for the spading machine.`,
+      `Microbial biomass carbon (${szkLife.unit}). ${cap(nIn(szkLife.dates[0]))} the starting values were close (control ${r(szkLife.control[0])}, spaded ${r(szkLife.spade[0])}). ` +
+      `By July the value of the control plot had risen slightly (${r(szkLife.control[1])}), while the spaded plot stayed at the same level (${r(szkLife.spade[1])}). ` +
+      `Fungal-to-bacterial ratio ${en2(Math.min(...lifeFb), 2)}–${en2(Math.max(...lifeFb), 2)}.`,
   },
 ]
 
@@ -169,21 +163,20 @@ const TOMATO_EN: Chapter[] = [
   {
     title: 'Bulk density',
     body:
-      `${cap(nIn(tom.bulkDensity.dates[0]))} the difference was largest: combination cultivator ${en2(tom.bulkDensity.control[0], 2)}, spading machine ${en2(tom.bulkDensity.spade[0], 2)} g/cm³. ` +
-      `${cap(nIn(tom.bulkDensity.dates[2]))} both were denser (${en2(tom.bulkDensity.control[2], 2)} and ${en2(tom.bulkDensity.spade[2], 2)})` +
-      (tomLooser ? `, but the spaded soil was looser at all ${tom.bulkDensity.dates.length} measurements.` : '.') +
-      ' Lower = looser soil.',
+      `${cap(nIn(tom.bulkDensity.dates[0]))}, in the starting state, the difference is large: combination-cultivated plot ${en2(tom.bulkDensity.control[0], 2)}, spaded plot ${en2(tom.bulkDensity.spade[0], 2)} g/cm³. ` +
+      `By July both had compacted (${en2(tom.bulkDensity.control[2], 2)} and ${en2(tom.bulkDensity.spade[2], 2)})` +
+      (tomLooser ? ', but the soil of the spaded plot stayed looser throughout.' : '.'),
   },
   {
     title: 'Organic matter',
-    body: `${cap(nIn(tom.humus.dates[0]))} it was the same (${en2(tom.humus.control[0], 2)} and ${en2(tom.humus.spade[0], 2)}% m/m). ${cap(nIn(tom.humus.dates[1]))} it was ${en2(tom.humus.spade[1], 2)} on the spaded plot and ${en2(tom.humus.control[1], 2)} on the combination-cultivated one.`,
+    body: `${cap(nIn(tom.humus.dates[0]))} the starting value was the same (${en2(tom.humus.control[0], 2)} and ${en2(tom.humus.spade[0], 2)}% m/m). By August it had risen slightly in the soil of the spaded plot (${en2(tom.humus.spade[1], 2)}, combination-cultivated: ${en2(tom.humus.control[1], 2)}).`,
   },
   {
     title: 'Soil life',
     body:
-      `Microbial biomass carbon (${tom.life.unit}). ${cap(nIn(tom.life.dates[0]))} the combination-cultivated plot had more (${r(tom.life.control[0])} and ${r(tom.life.spade[0])}), ` +
-      `${nIn(tom.life.dates[1])} the spaded one (${r(tom.life.spade[1])} and ${r(tom.life.control[1])}); the August values are means of 2 samples. ` +
-      `Fungal-to-bacterial ratio ${en2(Math.min(...tomFb), 2)}–${en2(Math.max(...tomFb), 2)}. Supporting data.`,
+      `Microbial biomass carbon (${tom.life.unit}). ${cap(nIn(tom.life.dates[0]))} it was higher on the combination-cultivated plot (${r(tom.life.control[0])}, spaded: ${r(tom.life.spade[0])}). ` +
+      `${cap(nIn(tom.life.dates[1]))} it was higher on the spaded plot (${r(tom.life.spade[1])}, control: ${r(tom.life.control[1])}). ` +
+      `Fungal-to-bacterial ratio ${en2(Math.min(...tomFb), 2)}–${en2(Math.max(...tomFb), 2)}.`,
   },
 ]
 
@@ -192,8 +185,8 @@ const LAKI_EN: Chapter[] = [
     title: 'Bulk density',
     body:
       `${cap(nm(laki.bulkDensity.dates[0]))} → ${nm(laki.bulkDensity.dates[1])}: no change of real significance (it rose on ${lakiUp} plots, fell on ${lakiDown} and stayed the same on ${lakiSame}). ` +
-      `The largest compaction (+${en2(lakiMaxDelta / 100, 2)} g/cm³) was on plot ${lakiBig.num.replace('.', '')}, where no spading machine went (${HUM_NAMES.en[lakiBigIdx]}): the most conservative method. ` +
-      'It was tilled in October, so 6 months passed until the first measurement.',
+      `The largest compaction (+${en2(lakiMaxDelta / 100, 2)} g/cm³) was on plot ${lakiBig.num.replace('.', '')}, where no spading machine went (${HUM_NAMES.en[lakiBigIdx]}). ` +
+      'The slight change over the 4 months may be explained by the long, 6-month period since the treatment.',
   },
   {
     title: 'Water content',
@@ -204,7 +197,7 @@ const LAKI_EN: Chapter[] = [
   {
     title: 'Organic matter',
     body:
-      `Each plot gave a single sample: soil collected along the plot's diagonal, mixed together. One sample cannot prove an exact difference, only which way the value moved. ${cap(nm(laki.humus.dates[0]))} → ${nm(laki.humus.dates[1])}: ` +
+      `In spring and after harvest we took a composite sample from each plot: soil collected along the plot's diagonal, mixed together. From April to July: ` +
       `it rose on ${humUp} plots, fell on ${humDown} and hardly changed on ${humSame} (within ±0.05% m/m). ` +
       `The largest change was on plot ${humMaxP.num.replace('.', '')} (${HUM_NAMES.en[humMax]}): ${en2(humMaxP.values[0], 3)} → ${en2(humMaxP.values[1], 3)}% m/m.`,
   },
@@ -281,7 +274,7 @@ export default function FurtherMeasuresPage({ site }: { site: 'onion' | 'tomato'
     domain: [number, number],
     ticks: number[],
     digits: number,
-    callout: { main: string; sub: string },
+    callout: { main: string; sub?: string },
     /** the lines end high (every Szentkirály chart): the callout goes under them, not over the end labels */
     low = true,
   ) => {
@@ -347,7 +340,7 @@ export default function FurtherMeasuresPage({ site }: { site: 'onion' | 'tomato'
     unit = `${en ? '% m/m' : 'm/m%'} · ${when(d.dates[0])} → ${when(d.dates[1])}`
     pairChart(d, [1.5, 2.0], [1.5, 1.6, 1.7, 1.8, 1.9, 2.0], 2, {
       main: `${fmt(d.control[1], 2)} / ${fmt(d.spade[1], 2)}`,
-      sub: en ? `${when(d.dates[1])}: more on the spaded plot` : `${when(d.dates[1]).toLowerCase()}: az ásógépesen több`,
+      sub: en ? `${when(d.dates[1])}: higher on the spaded plot` : `${when(d.dates[1]).toLowerCase()}: az ásógépezett magasabb`,
     })
   }
 
@@ -357,7 +350,7 @@ export default function FurtherMeasuresPage({ site }: { site: 'onion' | 'tomato'
     unit = `${d.unit} · ${when(d.dates[0])} → ${when(d.dates[1])}`
     pairChart(d, [300, 650], [300, 400, 500, 600], 0, {
       main: `${r(d.control[1])} / ${r(d.spade[1])}`,
-      sub: en ? `${when(d.dates[1])}: 2 samples` : `${when(d.dates[1]).toLowerCase()}: 2 minta`,
+      sub: en ? when(d.dates[1]) : when(d.dates[1]).toLowerCase(),
     })
   }
 
@@ -393,7 +386,7 @@ export default function FurtherMeasuresPage({ site }: { site: 'onion' | 'tomato'
 
   if (isSzk && step === 3) {
     const d = szk.humus
-    title = en ? 'Organic matter' : 'Humusz'
+    title = en ? 'Organic matter content' : 'Humusztartalom'
     unit = `${en ? '% m/m' : 'm/m%'} · ${when(d.dates[0])} → ${when(d.dates[1])}`
     const y = lin(2.5, 2.8, yBot, yTop + FS)
     const xa = X0 + (phone ? 60 : 110)
@@ -485,14 +478,13 @@ export default function FurtherMeasuresPage({ site }: { site: 'onion' | 'tomato'
     unit = `${d.unit} · ${when(d.dates[0])} → ${when(d.dates[1])}`
     pairChart(d, [500, 750], [500, 550, 600, 650, 700, 750], 0, {
       main: `${r(d.control[1])} / ${r(d.spade[1])}`,
-      sub: en ? `${when(d.dates[1])}: 2 samples` : `${when(d.dates[1]).toLowerCase()}: 2 minta`,
     })
   }
 
   if (isLaki && step === 3) {
     const d = laki.humus
     title = en ? 'Organic matter per plot' : 'Humusz parcellánként'
-    unit = en ? '% m/m · more organic matter is better' : 'm/m% · a több humusz a jobb'
+    unit = en ? '% m/m · a higher organic matter content is more favourable' : 'm/m% · a magasabb humusztartalom a kedvezőbb'
     // under ±0,05 m/m% counts as no real change, as in the chapter text
     table = changeTable(d.parcels, d.dates, 3, (i) => {
       const v = humDelta[i]
@@ -644,36 +636,27 @@ export default function FurtherMeasuresPage({ site }: { site: 'onion' | 'tomato'
         transition={{ duration: 0.5 }}
       >
         <div className={styles.headerBadge}>
-          <MapPin size={12} />
-          <span>{isLaki ? 'Lakitelek' : isTom ? (en ? 'Szentkirály, tomato' : 'Szentkirály, paradicsom') : en ? 'Szentkirály, onion' : 'Szentkirály, hagyma'}</span>
+          <BadgeIcon crop={isLaki ? 'rye' : isTom ? 'tomato' : 'onion'} />
+          <span>{isLaki ? 'Lakitelek' : isTom ? (en ? 'Szentkirály, processing tomato' : 'Szentkirály, ipari paradicsom') : en ? 'Szentkirály, onion' : 'Szentkirály, vöröshagyma'}</span>
         </div>
         <div className={styles.seasonRow}>
-          <SeasonOnly years={[2026]} />
+          <SeasonOnly crop={isLaki ? 'rye' : isTom ? 'tomato' : 'onion'} years={[2026]} />
         </div>
         <h3 className={styles.headerTitle}>
-          {en
-            ? isLaki ? 'Further parameters: the soil under rye' : isTom ? 'Further parameters: the tomato field' : 'Further parameters: the soil under onion'
-            : isLaki ? 'További paraméterek: a talaj a rozs alatt' : isTom ? 'További paraméterek: a paradicsomtábla' : 'További paraméterek: a talaj a hagyma alatt'}
+          {en ? 'Further parameters' : 'További paraméterek'}
         </h3>
       </motion.div>
 
       <Story
         label={en
-          ? isLaki ? 'Further parameters, Lakitelek' : isTom ? 'Further parameters, Szentkirály, tomato' : 'Further parameters, Szentkirály, onion'
-          : isLaki ? 'További paraméterek, Lakitelek' : isTom ? 'További paraméterek, Szentkirály, paradicsom' : 'További paraméterek, Szentkirály, hagyma'}
+          ? isLaki ? 'Further parameters, Lakitelek' : isTom ? 'Further parameters, Szentkirály, processing tomato' : 'Further parameters, Szentkirály, onion'
+          : isLaki ? 'További paraméterek, Lakitelek' : isTom ? 'További paraméterek, Szentkirály, ipari paradicsom' : 'További paraméterek, Szentkirály, vöröshagyma'}
         chapters={chapters}
         step={step}
         onStep={onStep}
         stage={stage}
         footer={footer}
       />
-
-      {/* Lakitelek: the measured shoot and root of May, under the soil parameters (was in Egyéb fotók; there 2026 opens with the drone pairs, like 2025) */}
-      {isLaki && (
-        <div className={own.rye}>
-          <LakitelekRyeBoard />
-        </div>
-      )}
     </div>
   )
 }

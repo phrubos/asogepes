@@ -15,7 +15,7 @@ import {
 } from '@/lib/seasons'
 import {
   MEASURED_PROPERTIES,
-  POINTS_2026,
+  POINTS_BY_YEAR,
   MICROBIOMETER_EXAMPLE,
   MICROBIOMETER_ROUNDS,
   BULK_DENSITY_STEPS,
@@ -45,10 +45,10 @@ const LOCATIONS_EN: Overlay<typeof locations> = {
     soil: 'Meadow chernozem',
     irrigation: '350 mm (150 days), hose-reel irrigator',
     period: 'March – June',
-    measurements: '4 rounds',
+    measurements: '4 rounds, 6 measuring points',
     measurementLabel: 'Penetrometer measurements',
-    spade: { treatments: ['Autumn heavy cultivator', 'Spring heavy cultivator', 'Subsoiling with the 38WX (55 cm)', 'Spading machine: 38SX (30 cm)'] },
-    control: { treatments: ['Autumn heavy cultivator', 'Spring heavy cultivator', 'Combination cultivator'] },
+    spade: { treatments: ['Autumn heavy cultivator', 'Subsoiler (February)', 'Spading machine: 38SX'] },
+    control: { treatments: ['Autumn heavy cultivator', 'Subsoiler (February)', 'Combination cultivator'] },
     chartData: MONTHS_EN,
     evaluations: {
       control: 'The structure is uneven: between the cultivator tines the optimally loose layer is shallow, and by the 4th month the soil was compacted from 6 cm down.',
@@ -74,7 +74,7 @@ const LOCATIONS_EN: Overlay<typeof locations> = {
         title: 'The onion crop in June',
         credit: 'Szentkirály, June 2025',
         description:
-          'The image shows a well-developed onion crop. Left of the wheel track is the spaded surface, right of it the control, cultivator-tilled and combination-cultivated. The weed control effect of spading is clearly much stronger: when the pre-emergence herbicide was activated, the weeds germinating from seed were at just the right stage.',
+          'The image shows a well-developed onion crop. Left of the wheel track is the spaded surface, right of it the control, combination-cultivated. The weed control effect of spading is clearly much stronger: when the pre-emergence herbicide was activated, the weeds germinating from seed were at just the right stage.',
       },
     ],
     photos2026: [
@@ -87,7 +87,7 @@ const LOCATIONS_EN: Overlay<typeof locations> = {
         leftLabel: 'Orthophoto',
         rightLabel: 'Thermal map',
         leftDescription:
-          'The image was taken before sowing.\n\nWhere the spading machine worked, the surface is even, with a regular, crumbly ridge pattern. The framed control strip is cloddy and uneven.\n\nThe track of the [[deep spading machine]] shows clearly on the diagonal: along it the soil is darker and moister.\n\nThe dots are the soil sampling points ([[C]] – control, [[S]] – spaded); the measured results are the means of these points.',
+          'The image was taken before sowing.\n\nWhere the spading machine worked, the surface is favourably even, with a regular, crumbly ridge pattern. The framed control strip is cloddy and uneven.\n\nThe track of the [[deep spading machine]] shows clearly on the diagonal: along it the soil is darker and moister.\n\nThe dots are the soil sampling points ([[C]] – control, [[S]] – spaded); the measured results are the means of these points.',
         rightDescription:
           'The image was taken before sowing.\n\nOn the thermal map the uneven surface of the [[control strip]] stands out sharply from the spaded surface, whose thermal image is even.\n\nLess clearly, the diagonal track of the [[deep spading machine]] can also be made out.\n\nThe dots are the soil sampling points ([[C]] – control, [[S]] – spaded).',
         overlays: {
@@ -100,7 +100,7 @@ const LOCATIONS_EN: Overlay<typeof locations> = {
       },
       {
         alt: 'Szentkirály, orthophoto and thermal map at the field end, 15 May 2026',
-        title: 'The two-month-old onion at the field end',
+        title: 'Orthophoto and thermal map 2 months after emergence',
         credit: 'Szentkirály, 15 May 2026',
         description:
           'The onion is two months old. The framed strip is the control, above and below it the spaded surface; the borders are carried over from the March image. The right edge of the image shows the end of the field.\n\nIn the [[control]] strip a few more weeds are emerging between the rows.',
@@ -121,12 +121,12 @@ const LOCATIONS_EN: Overlay<typeof locations> = {
         title: 'Weeds in June',
         credit: 'Szentkirály, 24 June 2026',
         description:
-          'In the framed [[control]] strip large, spreading weed clumps have grown between the rows, while the neighbouring [[spaded]] strips are almost weed-free. The borders are carried over from the March image.',
+          'In the framed [[control]] strip large, spreading weeds have grown between the rows, while the neighbouring [[spaded]] strips are almost weed-free. The borders are carried over from the March image.',
         leftLabel: 'Orthophoto',
         rightLabel: 'Thermal map',
         leftDescription:
-          'In the framed [[control]] strip large, spreading weed clumps have grown between the rows, while the neighbouring [[spaded]] strips are almost weed-free.\n\nThe borders are carried over from the March image.',
-        rightDescription: 'On the thermal map the weed clumps of the control strip show as dark, cooler patches; the spaded strips have hardly any.',
+          'In the framed [[control]] strip large, spreading weeds have grown between the rows, while the neighbouring [[spaded]] strips are almost weed-free.\n\nThe borders are carried over from the March image.',
+        rightDescription: 'On the thermal map the weeds of the control strip show as dark, cooler patches; the spaded strips have hardly any.',
         overlays: {
           scale: { minLabel: 'colder', maxLabel: 'warmer' },
           points: [{ label: 'C' }],
@@ -190,7 +190,7 @@ const LOCATIONS_EN: Overlay<typeof locations> = {
         leftLabel: 'Orthophoto',
         rightLabel: 'Thermal map',
         leftDescription: 'Left: the [[spaded]] plot, right: the [[combinator-tilled]] plot.\n\nDrag the slider to the left to see on the thermal map that the canopy of the [[spaded]] plot is cooler.',
-        rightDescription: 'A plant cools its leaves by transpiration: foliage that transpires more and is better supplied with water stays cooler. The canopy of the [[spaded]] plot is cooler (darker), the combinator-tilled one warmer, with more yellowish patches.',
+        rightDescription: 'A plant cools its leaves by transpiration: foliage that transpires more and is better supplied with water stays cooler. The canopy of the [[spaded]] plot is darker (cooler), the combinator-tilled one warmer, with more yellowish patches.',
         overlays: {
           scale: { minLabel: 'colder', maxLabel: 'warmer' },
           points: [{ label: 'Spaded surface' }, { label: 'Combinator-tilled surface' }],
@@ -204,7 +204,7 @@ const LOCATIONS_EN: Overlay<typeof locations> = {
     soil: 'Meadow chernozem',
     irrigation: '400 mm (120 days), linear-move system',
     period: 'May – June',
-    measurements: '2 rounds',
+    measurements: '2 rounds, 5 measuring points',
     measurementLabel: 'Penetrometer measurements',
     spade: { treatments: ['Autumn ploughing (28 cm)', 'Levelling', 'Rotary spike harrow', '40SX deep spading machine (45 cm)'] },
     control: { treatments: ['Autumn ploughing (28 cm)', 'Levelling', 'Rotary spike harrow'] },
@@ -265,7 +265,7 @@ const LOCATIONS_EN: Overlay<typeof locations> = {
     soil: 'Humic sandy soil',
     irrigation: '450 mm (120 days), linear-move system',
     period: 'May – August',
-    measurements: '3 rounds',
+    measurements: '3 rounds, 7 plots, 35 measuring points',
     measurementLabel: 'Penetrometer measurements',
     treatmentCount: '7 different combinations',
     parcels: LAKITELEK_PARCELS_EN,
@@ -299,22 +299,6 @@ const LOCATIONS_EN: Overlay<typeof locations> = {
     ],
     photos2026: [
       {
-        alt: 'Lakitelek, orthophoto and SIPI2 index map of the rye, 10 April 2026',
-        title: 'The rye in April',
-        credit: 'Lakitelek, 10 April 2026',
-        description: 'Plots [[I–III.]] were sown deeper, plots [[IV–VII.]] shallower. On the shallower-sown plots the rye is greener and more developed.',
-        leftLabel: 'Orthophoto',
-        rightLabel: 'SIPI2 index',
-        leftDescription: 'Plots [[I–III.]] were sown deeper, plots [[IV–VII.]] shallower. On the shallower-sown plots the rye is greener and more developed.',
-        rightDescription: 'The SIPI2 index shows the ratio of leaf pigments: a higher value means more carotenoids relative to chlorophyll. On the deeper-sown plots [[I–III.]] it is higher and patchier, on the shallower-sown plots [[IV–VII.]] lower and more even.',
-        legend: { items: [{ text: 'Deep spading machine' }, { text: 'Subsoiling + spading' }, { text: 'Spading' }, { text: 'Subsoiling + ploughing + combinator' }, { text: 'Ploughing + combinator' }, { text: 'Subsoiling + ploughing + spading' }, { text: 'Ploughing + spading' }] },
-        overlays: {
-          scale: { minLabel: 'lower', maxLabel: 'higher' },
-          points: [undefined, undefined, undefined, undefined, { label: 'Spaded surface' }, { label: 'Spaded surface' }, { label: 'Combinator-tilled surface' }, { label: 'Spaded surface' }],
-        },
-        watermark: { lines: ['software: Pix4D'] },
-      },
-      {
         alt: 'Lakitelek, orthophoto and thermal map of the rye, 5 June 2026',
         title: 'The rye in June',
         credit: 'Lakitelek, 5 June 2026',
@@ -334,12 +318,12 @@ const LOCATIONS_EN: Overlay<typeof locations> = {
         alt: 'Lakitelek, orthophoto and thermal map of the stubble, 25 July 2026',
         title: 'Stubble with bales in July',
         credit: 'Lakitelek, 25 July 2026',
-        description: 'After harvest: the bales on the stubble. On the thermal map plots IV., V. and VI. are much colder than the others.',
+        description: 'After harvest: the bales on the stubble. On the thermal map plots IV., V. and VI. are colder than the others.',
         leftLabel: 'Orthophoto',
         rightLabel: 'Thermal map',
-        leftDescription: 'After harvest, the bales on the stubble. Across the whole field each plot holds 4–8 bales; this does not reflect the yield of the plots.',
-        rightDescription: 'Plots [[IV., V. and VI.]] are much colder than the others, along the whole plot length.',
-        legend: { items: [{ text: 'Deep spading machine' }, { text: 'Subsoiling + spading' }, { text: 'Spading' }, { text: 'Subsoiling + ploughing + combinator' }, { text: 'Ploughing + combinator' }, { text: 'Subsoiling + ploughing + spading' }, { text: 'Ploughing + spading' }] },
+        leftDescription: 'After harvest, the bales on the stubble. We counted them on the orthophoto to infer the mass of the biomass: plot [[IV.]] had the most, plot [[III.]] the fewest. This is an estimate; the bales were not weighed.',
+        rightDescription: 'Plots [[IV., V. and VI.]] are colder than the others, along the whole plot length.',
+        legend: { note: 'Bales, whole field', items: [{ text: 'Deep spading machine 6' }, { text: 'Subsoiling + spading 6' }, { text: 'Spading 4' }, { text: 'Subsoiling + ploughing + combinator 8' }, { text: 'Ploughing + combinator 6' }, { text: 'Subsoiling + ploughing + spading 7' }, { text: 'Ploughing + spading 6' }] },
         overlays: {
           scale: { minLabel: 'colder', maxLabel: 'warmer' },
           points: [undefined, undefined, undefined, undefined, { label: 'Spaded surface' }, { label: 'Spaded surface' }, { label: 'Combinator-tilled surface' }, { label: 'Spaded surface' }],
@@ -360,7 +344,7 @@ const SZENTKIRALY_EN: Overlay<typeof szentkiralySeasons> = {
         soil: 'Meadow chernozem',
         irrigation: '350 mm (150 days), hose-reel irrigator',
         period: 'March – June',
-        measurements: '4 rounds',
+        measurements: '4 rounds, 6 measuring points',
       },
       treatments: [
         { label: 'Control', short: 'Control', steps: LOCATIONS_EN.szentkiraly?.control?.treatments },
@@ -387,26 +371,25 @@ const SZENTKIRALY_EN: Overlay<typeof szentkiralySeasons> = {
         irrigation: '350 mm (150 days), hose-reel irrigator',
         period: 'March – July',
         measurements: '4 rounds, 10 measuring points',
-        base: 'Autumn 2025: cultivator, then spading machine over the whole field',
+        base: 'Autumn 2025: heavy cultivator over the whole field',
         treatmentNote: 'The four treatments differ only in the February 2026 tillage.',
       },
       treatments: [
-        { label: 'Control (cultivator)', short: 'Control', steps: ['Cultivator'] },
-        { label: 'Spading machine', short: 'Spading m.', steps: ['Spading machine'] },
-        { label: 'Control + deep spading machine', short: 'C + deep', flag: 'only one measuring point', steps: ['Cultivator', 'Deep spading machine'] },
-        { label: 'Spading machine + deep spading machine', short: 'S + deep', steps: ['Spading machine', 'Deep spading machine'] },
+        { label: 'Control (combination cultivator)', short: 'Control', steps: ['Combination cultivator'] },
+        { label: 'Spading machine', short: 'Spading m.', steps: ['Spading machine: 38SX'] },
+        { label: 'Control + deep spading machine', short: 'C + deep', flag: 'only one measuring point', steps: ['Combination cultivator', 'Deep spading machine: 40SX'] },
+        { label: 'Spading machine + deep spading machine', short: 'S + deep', steps: ['Spading machine: 38SX', 'Deep spading machine: 40SX'] },
       ],
       looseLayer: {
         title: 'Depth of the optimally loose soil layer (cm) over 4 months, 4 different tillage types',
         cards: [
-          { title: 'Control (cultivator)', text: 'Optimally loose to 28–37 cm in spring; by June compacted from 7 cm down.' },
+          { title: 'Control (combination cultivator)', text: 'Optimally loose to 28–37 cm in spring; by June compacted from 7 cm down.' },
           { title: 'Spading machine', text: 'Still optimally loose to 18 cm in June: two and a half times deeper than the control.' },
-          { title: '+ Deep spading machine', text: 'The deep spading machine lasted longest: 26–32 cm in June.' },
+          { title: 'Spading machine + deep spading machine', text: 'The effect of the deep spading machine lasted longest: in June 26 cm here, 32 cm on the control + deep spading machine plot.' },
         ],
-        summary: 'In both years the optimally loose layer stayed deeper on the spaded plot at the end of the growing season.',
       },
       temperature: {
-        title: 'Soil temperature over the growing season, around midday',
+        title: 'Soil temperature over the growing season, in the midday hours',
         explanation:
           'In spring the spaded soil warms up faster: [[+1.6 °C]] at 3 cm in April. In the 30 °C heat of June, however, it stayed [[4 °C cooler]], and it was moister too: 30–40% v/v water content at 10 cm, against 22–28% v/v on the control.',
       },
@@ -417,14 +400,14 @@ const SZENTKIRALY_EN: Overlay<typeof szentkiralySeasons> = {
 const TOMATO_EN: Overlay<typeof szentkiralyTomato> = {
   seasons: [
     {
-      about: 'Tilled in April 2026 · two 1.4 ha fields · 6 measuring points',
+      about: 'Tilled in April 2026 · 1.4 ha per treatment · 6 measuring points',
       treatments: [
         { label: 'Combination-cultivated plot', short: 'Comb.-cultivated', steps: ['Combination cultivator'] },
         { label: 'Spaded plot', short: 'Spaded', steps: ['Spading machine'] },
       ],
       cards: [
-        { title: 'Combination-cultivated plot', text: 'Optimally loose to 37.8 cm in April; compacted to 22.7 cm by June.' },
-        { title: 'Spaded plot', text: 'Still optimally loose to 36.7 cm in June: 14 cm deeper than the combination-cultivated plot.' },
+        { title: 'Combination-cultivated plot', text: 'Optimally loose to 38 cm in April; compacted to 23 cm by June.' },
+        { title: 'Spaded plot', text: 'Still optimally loose to 37 cm in June: 14 cm deeper than the combination-cultivated plot.' },
       ],
       summary: 'In April the combination-cultivated plot was still the looser one; by June the trend had reversed, and in July the spaded plot was still looser.',
       facts: [
@@ -433,9 +416,9 @@ const TOMATO_EN: Overlay<typeof szentkiralyTomato> = {
         { label: 'Organic matter', control: '1.70', spade: '1.89', unit: '% m/m', note: '1.62 and 1.63 in April' },
       ],
       temperature: {
-        title: 'Soil temperature over the growing season, around midday',
+        title: 'Soil temperature over the growing season, in the midday hours',
         explanation:
-          'On the tomato field the soil temperature of the two treatments hardly differed: at most [[0.6 °C]] across the three measurements. On the warm day in June (air temperature 27 °C) the spaded soil was slightly cooler.',
+          'On the tomato field the soil temperature of the two treatments hardly differed: [[0.6 °C]] was the largest recorded difference. On the warm day in June (air temperature 27 °C) the soil of the spaded plot was slightly cooler.',
       },
     },
   ],
@@ -461,8 +444,8 @@ const LAKITELEK_EN: Overlay<typeof lakitelekSeasons> = {
         crop: 'Rye',
         irrigation: 'approx. 120 mm rainfall + approx. 60 mm irrigation',
         period: 'April – July',
-        measurements: '3 rounds, 5 points per plot',
-        base: 'The 7 plots of 2025 were tilled again in October 2025',
+        measurements: '3 rounds, 7 plots, 35 measuring points',
+        base: 'The treatments were carried out in autumn 2025, before the rye was sown',
         soil: 'Humic sandy soil',
       },
       title: 'Depth of the optimally loose soil layer at 3 measurement dates',
@@ -477,7 +460,7 @@ const LAKITELEK_EN: Overlay<typeof lakitelekSeasons> = {
         { treatment: 'Ploughing + spading machine', shortName: 'pl+sp' },
       ],
       summary:
-        'By July the soil of every plot had dried out and compacted alike, so the April values look realistic: on the deep-spaded plot I the optimally loose layer still reached 41 cm in April, while on plot III, which had no deep tillage at all, it was already the shallowest in April (23 cm). The May and July states can be taken as uniform and markedly compacted; the main reason is the drying out.',
+        'By July the soil of every plot had dried out and compacted alike, so the April values look realistic: on the deep-spaded plot I the optimally loose layer still reached 41 cm in April, while on plot III, which had no deep tillage at all, it was a mere 23 cm already in April. The May and July states can be taken as uniform and markedly compacted, mainly because the soil dried out.',
     },
   ],
 }
@@ -503,27 +486,26 @@ const SOIL_LIFE_EN: Overlay<typeof lakitelekSoilLife> = {
     { name: 'Subsoiling + ploughing + spading machine' },
     { name: 'Ploughing + spading machine' },
   ],
-  lead: 'The amount of living microbes in the soil (microbial biomass carbon), 4 measurements from May 2025 to July 2026. More = livelier soil life.',
-  note: 'Supporting data, not proof: the effect of tillage is shown by the soil structure.',
+  lead: 'The amount of living microbes in the soil (microbial biomass carbon), 4 measurements from May 2025 to July 2026. Higher carbon value (C) = livelier soil life.',
 }
 
 const RYE_EN: Overlay<typeof lakitelekRye2026> = {
   photoDate: '19 May 2026',
   parcels: [
-    { short: 'deep sp', treatment: 'Deep spading machine', detail: 'deep spading machine 45 cm',
+    { short: 'deep sp', treatment: 'Deep spading machine', detail: '45 cm',
       above: 'Medium-dense bunch; the ears have emerged.', below: 'The root system spreads sideways, with many long roots.' },
-    { short: 'sub+sp', treatment: 'Subsoiling + spading machine', detail: 'subsoiling 50 + spading machine 30 cm',
+    { short: 'sub+sp', treatment: 'Subsoiling + spading machine', detail: '50 cm',
       above: 'Even, medium bunch.', below: 'Dense, round root ball; the sand clings well to the roots.' },
-    { short: 'sp', treatment: 'Spading machine', detail: 'spading machine 30 cm',
+    { short: 'sp', treatment: 'Spading machine', detail: '30 cm',
       above: 'Slimmer, sparser bunch with fewer stems.', below: 'The root system stays compact, in a smaller ball.',
       note: 'In May the optimally loose layer was shallowest here (19.6 cm); in July, on stubble, we measured the deepest value here (10.4 cm).' },
-    { short: 'sub+pl+cc', treatment: 'Subsoiling + ploughing + combination cultivator', detail: 'subsoiling 50 + ploughing 30 + combination cultivator 8 cm',
+    { short: 'sub+pl+cc', treatment: 'Subsoiling + ploughing + combination cultivator', detail: 'subsoiling 50 cm + ploughing 30 cm + combination cultivator 8 cm',
       above: 'Wide bunch.', below: 'Bushy root system with many fine roots.' },
-    { short: 'pl+cc', treatment: 'Ploughing + combination cultivator', detail: 'ploughing 30 + combination cultivator 8 cm',
+    { short: 'pl+cc', treatment: 'Ploughing + combination cultivator', detail: 'ploughing 30 cm + combination cultivator 8 cm',
       above: 'Medium bunch, tall shoots.', below: 'Medium-sized root ball.' },
-    { short: 'sub+pl+sp', treatment: 'Subsoiling + ploughing + spading machine', detail: 'subsoiling 50 + ploughing 30 + spading machine 25 cm',
+    { short: 'sub+pl+sp', treatment: 'Subsoiling + ploughing + spading machine', detail: 'subsoiling 50 cm + ploughing 30 cm + spading machine 30 cm',
       above: 'The densest bunch, with many stems.', below: 'The largest and deepest-reaching root ball of the seven.' },
-    { short: 'pl+sp', treatment: 'Ploughing + spading machine', detail: 'ploughing 30 + spading machine 25 cm',
+    { short: 'pl+sp', treatment: 'Ploughing + spading machine', detail: 'ploughing 30 cm + spading machine 30 cm',
       above: 'Many stems, tall shoots.', below: 'Dense root system, in two clumps.' },
   ],
 }
@@ -540,27 +522,38 @@ const SITES_EN: Overlay<typeof RESEARCH_SITES> = [
 // ── lib/methodology.ts ──────────────────────────────────────────────────────
 
 const MEASURED_EN: Overlay<typeof MEASURED_PROPERTIES> = [
-  { name: 'Compaction', what: 'How deep the soil stays optimally loose (below 20 bar)', how: 'penetrometer, mean of 3 insertions per point' },
-  { name: 'Soil temperature', what: 'How much the soil warms up', how: 'at two depths (onion: 3 and 10 cm, the other fields: 10 and 20 cm)' },
-  { name: 'Water content (VWC)', what: 'How much water the soil holds in its capillaries', unit: '% v/v', how: 'at two depths, per point' },
-  { name: 'Dissolved salts', what: 'Salt content of the soil solution', how: 'at two depths, per point' },
-  { name: 'Bulk density', what: 'How compacted the soil is; lower mass = looser structure', how: 'core sample from 10–15 cm, mean of the points' },
-  { name: 'Organic matter', what: 'Organic matter content of the soil', unit: '% m/m', how: 'loss on ignition, composite sample' },
+  { name: 'Compaction', what: 'How deep the soil stayed optimally loose (up to 20 bar resistance)', how: 'penetrometer, mean of 3 insertions per point' },
+  { name: 'Bulk density', what: 'How compacted the soil is; lower mass = looser structure', how: 'down to 10–15 cm, mean of 3 cores per point' },
+  { name: 'Organic matter', what: 'Organic matter content of the soil', unit: '% m/m', how: 'composite sample, Tyurin method' },
+  { name: 'Soil temperature', what: 'How much the soil warms up', how: 'at two depths (onion: 3 and 10 cm, the other crops: 10 and 20 cm)' },
+  { name: 'Water content (VWC)', what: 'How much water the soil holds in its pores', unit: '% v/v', how: 'at 2 depths per point' },
+  { name: 'Dissolved salts', what: 'Salt content of the soil solution', how: 'at 2 depths per point' },
   { name: 'Growth', what: 'How the crop develops', unit: 'cm, pcs, mm', how: 'leaf, bulb, shoot and root measurements' },
-  { name: 'Soil life', what: 'How many living microbes the soil holds (carbon content of the living biomass)', how: 'MicroBIOMETER, 3 replicate samples' },
+  { name: 'Soil life', what: 'How many living microbes the soil holds (carbon content of the living biomass)', how: 'MicroBIOMETER, composite sample, 3 replicates' },
 ]
 
-const POINTS_EN: Overlay<typeof POINTS_2026> = [
-  { field: 'Szentkirály, onion field', points: '10 measuring points', span: 'March – June' },
-  { field: 'Szentkirály, tomato field', points: '6 measuring points', span: 'April – July' },
-  { field: 'Lakitelek', points: '7 plots × 5 measuring points', span: 'April – July' },
+const POINTS_EN: Overlay<typeof POINTS_BY_YEAR> = [
+  {
+    fields: [
+      { field: 'Szentkirály, onion field', points: '5 spaded measuring points, a different spot in the control strip each time', span: 'March – June' },
+      { field: 'Kecskemét-Borbás, tomato field', points: '5 measuring points', span: 'May – June' },
+      { field: 'Lakitelek', points: '7 plots × 5 measuring points', span: 'May – August' },
+    ],
+  },
+  {
+    fields: [
+      { field: 'Szentkirály, onion field', points: '10 measuring points', span: 'March – June' },
+      { field: 'Szentkirály, tomato field', points: '6 measuring points', span: 'April – July' },
+      { field: 'Lakitelek', points: '7 plots × 5 measuring points', span: 'April – July' },
+    ],
+  },
 ]
 
 const ROUNDS_EN: Overlay<typeof MICROBIOMETER_ROUNDS> = [
   { when: 'May 2025' },
   { when: 'September 2025' },
-  { when: 'April 2026', where: 'Lakitelek, Szentkirály (2 fields)' },
-  { when: 'July–August 2026', where: 'Lakitelek, Szentkirály (2 fields)' },
+  { when: 'April 2026' },
+  { when: 'July–August 2026' },
 ]
 
 const STEPS_EN: Overlay<typeof BULK_DENSITY_STEPS> = [
@@ -592,7 +585,7 @@ export const RESEARCH_EN = new Map<unknown, unknown>([
   [lakitelekRye2026, overlay(lakitelekRye2026, RYE_EN)],
   [RESEARCH_SITES, overlay(RESEARCH_SITES, SITES_EN)],
   [MEASURED_PROPERTIES, overlay(MEASURED_PROPERTIES, MEASURED_EN)],
-  [POINTS_2026, overlay(POINTS_2026, POINTS_EN)],
+  [POINTS_BY_YEAR, overlay(POINTS_BY_YEAR, POINTS_EN)],
   [MICROBIOMETER_EXAMPLE, overlay(MICROBIOMETER_EXAMPLE, { when: 'April 2026' })],
   [MICROBIOMETER_ROUNDS, overlay(MICROBIOMETER_ROUNDS, ROUNDS_EN)],
   [BULK_DENSITY_STEPS, overlay(BULK_DENSITY_STEPS, STEPS_EN)],

@@ -14,23 +14,23 @@ const TEXT = bilingual(
     stats: [
       { label: 'Helyszín', detail: 'Kecskemét környékén' },
       { label: 'Tenyészév', detail: HERO_YEARS.join(' és ') },
-      { label: 'Kísérleti tábla', detail: 'Ásógép és kontroll' },
+      { label: 'Kísérleti tábla', detail: 'Ásógépes és hagyományos művelés' },
     ],
     badge: 'A KUTATÁS',
     titleA: 'Szántóföldi talajszerkezet',
     titleB: 'vizsgálatok',
-    lead: `Három helyszínen, ${HERO_YEARS.length === 2 ? 'két' : HERO_YEARS.length} tenyészéven át mértük, hogyan változik a talaj ásógépes és hagyományos művelés után.`,
+    lead: `Három helyszínen, ${HERO_YEARS.length === 2 ? 'két' : HERO_YEARS.length} tenyészéven át mértük, hogyan változik a talaj ásógépes és hagyományos művelés során`,
   },
   {
     stats: [
       { label: 'Sites', detail: 'around Kecskemét' },
       { label: 'Growing seasons', detail: HERO_YEARS.join(' and ') },
-      { label: 'Trial fields', detail: 'Spading machine and control' },
+      { label: 'Trial fields', detail: 'Spading vs conventional tillage' },
     ],
     badge: 'THE RESEARCH',
     titleA: 'Soil structure studies',
     titleB: 'in the field',
-    lead: `At three sites, over ${HERO_YEARS.length === 2 ? 'two' : HERO_YEARS.length} growing seasons, we measured how the soil changes after spading-machine and conventional tillage.`,
+    lead: `At three sites, over ${HERO_YEARS.length === 2 ? 'two' : HERO_YEARS.length} growing seasons, we measured how the soil changes under spading-machine and conventional tillage`,
   },
 )
 

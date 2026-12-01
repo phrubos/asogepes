@@ -21,17 +21,11 @@ const FILTERS: { id: Filter; label: Record<Locale, string> }[] = [
   { id: 'spade', label: { hu: 'Ásógéppel', en: 'With spading machine' } },
   { id: 'other', label: { hu: 'Ásógép nélkül', en: 'Without spading machine' } },
 ]
-const ROLES = {
-  hu: { deep: 'mélyásógép', spade: 'ásógéppel', other: 'ásógép nélkül' },
-  en: { deep: 'deep spading machine', spade: 'spading machine', other: 'no spading machine' },
-} as const
-
 const TEXT = {
   hu: {
     plot: (n: string) => `${n} parcella`,
-    title: 'Rozs a hét parcellában, májusban',
     lead: 'Parcellánként egy maroknyi gabonabokor, a májusi talajmérés napján. A talajszint fölött a hajtás, alatta a gyökércsomó.',
-    allSeven: 'Mind a hét egy képen',
+    allSeven: 'Mind a hét kezelés egy képen',
     original: 'eredeti fotó, mért értékekkel',
     filterBy: 'Szűrés kezelés szerint',
     count: (n: number, all: boolean) => (all ? '7 parcella' : `${n} parcella választható`),
@@ -41,28 +35,25 @@ const TEXT = {
     next: 'Következő parcella',
     seven: 'Mind a hét',
     above: 'Föld felett',
-    shootM: 'hajtás, mért',
+    shootM: 'hajtáshosszúság, mért',
     soil: 'TALAJSZINT',
     below: 'Föld alatt',
-    rootM: 'gyökér, mért',
+    rootM: 'gyökérhossz, mért',
     loose: 'optimálisan laza réteg',
     looseShort: 'laza réteg',
     tileAria: (n: string, t: string, sh: number, ro: number) => `${n} parcella, ${t}: hajtás ${sh} cm, gyökér ${ro} cm`,
     zoomAria: (n: string) => `A ${n} parcella nagyítva`,
     up: '↑ hajtás',
     down: '↓ gyökér',
-    nums: 'hajtás / gyökér, mért',
     shoot: 'hajtás',
     root: 'gyökér',
     ovAlt: 'Hét kiásott rozsbokor fehér zsákokon, balról jobbra az I–VII. parcella, középen mérőszalag',
-    ovDesc:
-      'Az eredeti fotó: egy kép, egy lépték, középen mérőszalag.\n\nArany vonal: talajszint (gyökérnyak); szaggatott: hajtás; fehér: gyökér. A számok mért hosszak; a fotó ferde szögű, ezért a vonalak hossza csak irány.',
+    ovDesc: 'Sárga folytonos vonal: talajszint (gyökérnyak)\nSárga szaggatott vonal: hajtás\nFehér vonal: gyökér',
   },
   en: {
     plot: (n: string) => `Plot ${n.replace('.', '')}`,
-    title: 'Rye on the seven plots, in May',
     lead: 'A handful of rye per plot, dug up on the day of the May soil measurement. Above the soil line the shoot, below it the root ball.',
-    allSeven: 'All seven in one image',
+    allSeven: 'All seven treatments in one image',
     original: 'original photo, with measured values',
     filterBy: 'Filter by treatment',
     count: (n: number, all: boolean) => (all ? '7 plots' : `${n} plots to choose from`),
@@ -72,30 +63,32 @@ const TEXT = {
     next: 'Next plot',
     seven: 'All seven',
     above: 'Above ground',
-    shootM: 'shoot, measured',
+    shootM: 'shoot length, measured',
     soil: 'SOIL LEVEL',
     below: 'Below ground',
-    rootM: 'root, measured',
+    rootM: 'root length, measured',
     loose: 'optimally loose layer',
     looseShort: 'loose layer',
     tileAria: (n: string, t: string, sh: number, ro: number) => `Plot ${n.replace('.', '')}, ${t}: shoot ${sh} cm, root ${ro} cm`,
     zoomAria: (n: string) => `Plot ${n.replace('.', '')} enlarged`,
     up: '↑ shoot',
     down: '↓ root',
-    nums: 'shoot / root, measured',
     shoot: 'shoot',
     root: 'root',
     ovAlt: 'Seven dug-up rye plants on white sacks, plots I–VII from left to right, measuring tape in the middle',
-    ovDesc:
-      'The original photo: one image, one scale, measuring tape in the middle.\n\nGold line: soil level (root crown); dashed: shoot; white: root. The figures are measured lengths; the photo is taken at an angle, so the length of the lines only shows a direction.',
+    ovDesc: 'Solid yellow line: soil level (root crown)\nDashed yellow line: shoot\nWhite line: root',
   },
 }
 
 const { shoot, root } = lakitelekSoil2026.rye
-const maxShoot = Math.max(...shoot)
 /* May (2nd measurement) depth of the loose layer, from the main chart's data */
 const loose = lakitelekSeasons.seasons.find((x) => x.year === 2026)?.parcels.map((p) => p.values[1]) ?? []
 const cmIn = (locale: Locale) => (v: number | undefined) => (v === undefined ? '–' : locale === 'en' ? String(v) : String(v).replace('.', ','))
+
+/** the unit never wraps under its number */
+const NBSP = '\u00a0'
+/** a depth keeps its unit: "30 cm" never breaks in two */
+const glue = (text: string) => text.replace(/ cm/g, `${NBSP}cm`)
 
 const fits = (p: Parcel, f: Filter) => f === 'all' || (f === 'spade' ? p.role !== 'other' : p.role === 'other')
 const spadeish = (p: Parcel) => p.role !== 'other'
@@ -116,14 +109,13 @@ function Photo({ spinner = 'sm', ...props }: ImageProps & { spinner?: 'sm' | 'md
 }
 
 /**
- * Lakitelek › További paraméterek, 2026: the seven rye bundles of May side by side on one scale, the soil line at
+ * Lakitelek › Hajtás és gyökérszövet sűrűség (rozs), 2026: the seven rye bundles of May side by side on one scale, the soil line at
  * the root crown, the measured shoot/root under each, and a card for the chosen parcel.
  * A filter dims the parcels that don't fit; the choice jumps to the first one that does.
  */
 export default function LakitelekRyeBoard() {
   const locale = useLocale()
   const t = TEXT[locale]
-  const ROLE = ROLES[locale]
   const cm = cmIn(locale)
   const rye = useResearchData(RYE)
   const [filter, setFilter] = useState<Filter>('all')
@@ -157,7 +149,6 @@ export default function LakitelekRyeBoard() {
     <div className={s.board}>
       <div className={s.top}>
         <div className={s.titles}>
-          <h3 className={s.title}>{t.title}</h3>
           <p className={s.lead}>{t.lead}</p>
         </div>
         <button ref={trigger} type="button" className={s.thumb} onClick={() => setOverview(true)}>
@@ -213,10 +204,10 @@ export default function LakitelekRyeBoard() {
             <div className={s.zoomHead}>
               <div className={s.cardHead}>
                 <span className={`${s.cardKicker} ${spadeish(p) ? s.gold : ''}`}>
-                  {t.plot(p.num)} · {ROLE[p.role]}
+                  {t.plot(p.num)}
                 </span>
                 <span className={s.cardTitle}>{p.treatment}</span>
-                <span className={s.cardDetail}>{p.detail}</span>
+                <span className={s.cardDetail}>{glue(p.detail)}</span>
               </div>
               <div className={s.zoomNav}>
                 <button type="button" className={s.navBtn} onClick={() => step(-1)} disabled={n < 2} aria-label={t.prev}>
@@ -239,7 +230,7 @@ export default function LakitelekRyeBoard() {
                   <span className={s.zLabel}>{t.above}</span>
                   <span className={`${s.zNum} ${s.gold}`}>
                     {shoot[sel]}
-                    <span className={s.zUnit}> cm</span>
+                    <span className={s.zUnit}>{NBSP}cm</span>
                   </span>
                   <span className={s.zSub}>{t.shootM}</span>
                 </div>
@@ -252,10 +243,10 @@ export default function LakitelekRyeBoard() {
                   <span className={s.zLabel}>{t.below}</span>
                   <span className={s.zNum}>
                     {root[sel]}
-                    <span className={s.zUnit}> cm</span>
+                    <span className={s.zUnit}>{NBSP}cm</span>
                   </span>
                   <span className={s.zSub}>{t.rootM}</span>
-                  <span className={s.zSub}>{t.loose} {cm(loose[sel])} cm</span>
+                  <span className={s.zSub}>{t.loose} {cm(loose[sel])}{NBSP}cm</span>
                 </div>
               </div>
             </div>
@@ -280,11 +271,6 @@ export default function LakitelekRyeBoard() {
                     </span>
                     <span className={`${s.name} ${spadeish(q) ? s.gold : ''}`}>
                       {q.num}
-                      <span className={s.short}>{q.short}</span>
-                    </span>
-                    <span className={`${s.bar} ${spadeish(q) ? s.barGold : ''}`} style={{ width: `${Math.round((shoot[i] / maxShoot) * 100)}%` }} />
-                    <span className={s.nums}>
-                      {shoot[i]} / {root[i]} cm
                     </span>
                   </button>
                   {ok && (
@@ -312,7 +298,6 @@ export default function LakitelekRyeBoard() {
               <span className={s.axisUp}>{t.up}</span>
               <span className={s.axisSoil}>{t.soil}</span>
               <span className={s.axisDown}>{t.down}</span>
-              <span className={s.axisNums}>{t.nums}</span>
             </div>
           </div>
         )}
@@ -364,17 +349,16 @@ export default function LakitelekRyeBoard() {
 function Details({ i }: { i: number }) {
   const locale = useLocale()
   const t = TEXT[locale]
-  const ROLE = ROLES[locale]
   const cm = cmIn(locale)
   const p = useResearchData(RYE).parcels[i]
   return (
     <>
       <div className={s.cardHead}>
         <span className={`${s.cardKicker} ${spadeish(p) ? s.gold : ''}`}>
-          {t.plot(p.num)} · {ROLE[p.role]}
+          {t.plot(p.num)}
         </span>
         <span className={s.cardTitle}>{p.treatment}</span>
-        <span className={s.cardDetail}>{p.detail}</span>
+        <span className={s.cardDetail}>{glue(p.detail)}</span>
       </div>
       {/* one row of divided numbers (client 2026-11-27, mockup A: https://claude.ai/artifact/4jxFumWwfcHkYt5CGqZyya) */}
       <dl className={s.values}>
@@ -463,7 +447,7 @@ function OverviewFigure({ onLoad }: { onLoad: () => void }) {
             return (
               <g key={q.num}>
                 <line x1={cx} y1={cy} x2={tx} y2={ty} className={s.ovHalo} strokeWidth={6} />
-                <line x1={cx} y1={cy} x2={tx} y2={ty} className={`${s.ovShoot} ${gold ? s.ovGold : ''}`} />
+                <line x1={cx} y1={cy} x2={tx} y2={ty} className={s.ovShoot} />
                 <line x1={cx} y1={cy} x2={rx} y2={ry} className={s.ovHalo} strokeWidth={6} />
                 <line x1={cx} y1={cy} x2={rx} y2={ry} className={s.ovRoot} />
                 <circle cx={cx} cy={cy} r={7} className={s.ovDot} />

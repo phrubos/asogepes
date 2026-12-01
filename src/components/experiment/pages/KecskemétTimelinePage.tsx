@@ -1,9 +1,9 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { MapPin } from 'lucide-react'
 import Timeline from '../Timeline'
 import { locations } from '@/lib/data'
+import { BadgeIcon } from '../CropIcon'
 import SeasonOnly from '../season/SeasonOnly'
 import styles from './KecskemétTimelinePage.module.css'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
@@ -23,11 +23,11 @@ export default function KecskemétTimelinePage() {
         transition={{ duration: 0.5 }}
       >
         <div className={styles.headerBadge}>
-          <MapPin size={12} />
+          <BadgeIcon crop="tomato" />
           <span>Kecskemét-Borbás</span>
         </div>
         <div className={styles.seasonRow}>
-          <SeasonOnly years={[2025]} />
+          <SeasonOnly crop="tomato" years={[2025]} />
         </div>
         <h3 className={styles.headerTitle}>{en ? 'Change in soil structure' : 'A talajszerkezet változása'}</h3>
       </motion.div>

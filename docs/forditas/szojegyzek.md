@@ -60,7 +60,7 @@ Az angol változat (`/en/...`) minden szövege ehhez igazodik. Új kifejezést e
 | hengeres mintavétel (100 cm³) | core sampling (100 cm³ steel ring) | |
 | víztelítettség (V/V%) | volumetric water content (% v/v) ⚑ | a „saturation” mást jelent |
 | oldott sótartalom | dissolved salt content (soil solution salinity) | g/L |
-| humusz (izzítási veszteségből) | organic matter (loss on ignition) | % m/m |
+| humusz (Tyurin-módszerrel) | organic matter (Tyurin method) | % m/m |
 | talajszerkezet | soil structure | |
 | morzsalékos / rögös | crumbly / cloddy | |
 | pórusok, makropórusok | pores, macropores | |

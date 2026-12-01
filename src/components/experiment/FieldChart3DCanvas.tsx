@@ -311,6 +311,86 @@ function makePenetrometer() {
     return { group: g, draw: gauge.draw }
 }
 
+/**
+ * A low, spreading processing tomato bush: arching stalks with compound leaves (pointed, folded leaflets),
+ * darker inside, and oblong fruits hanging low around the outside, most of them ripe. One geometry with
+ * vertex colours, drawn instanced.
+ */
+function makeTomatoPlant() {
+    const pos: number[] = [], nor: number[] = [], col: number[] = []
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a)
+    const tri = (pts: THREE.Vector3[], normals: THREE.Vector3[], c: THREE.Color) => {
+        pts.forEach((p, i) => { pos.push(p.x, p.y, p.z); nor.push(normals[i].x, normals[i].y, normals[i].z); col.push(c.r, c.g, c.b) })
+    }
+    const UP = new THREE.Vector3(0, 1, 0)
+    // foliage light: the normals point out of the bush, so it reads as one soft volume
+    const soft = (p: THREE.Vector3) => new THREE.Vector3(p.x, p.y * 0.6 + 0.12, p.z).normalize()
+    const leaflet = (at: THREE.Vector3, dir: THREE.Vector3, len: number, c: THREE.Color) => {
+        const side = new THREE.Vector3().crossVectors(dir, UP).normalize()
+        const pt = (t: number, w: number, y: number) => at.clone().addScaledVector(dir, t * len).addScaledVector(side, w * len).addScaledVector(UP, y * len)
+        const mid = [pt(0, 0, 0), pt(0.45, 0, 0.04), pt(1, 0, -0.12)]
+        for (const s of [-1, 1]) {
+            const rim = [pt(0.2, s * 0.26, 0.1), pt(0.5, s * 0.33, 0.1), pt(0.68, s * 0.17, 0.03)]
+            const half = c.clone().multiplyScalar(s < 0 ? 1.1 : 0.88)
+            for (const t of [[mid[0], rim[0], mid[1]], [rim[0], rim[1], mid[1]], [mid[1], rim[1], rim[2]], [mid[1], rim[2], mid[2]]]) {
+                const pts = s < 0 ? [t[0], t[2], t[1]] : t
+                tri(pts, pts.map(soft), half)
+            }
+        }
+    }
+    const LEAVES = 24
+    for (let i = 0; i < LEAVES; i++) {
+        // the first ones stand up in the middle, the later ones spread out low
+        const out = (i + 0.5) / LEAVES
+        const a = i * 2.4 + rnd(-0.3, 0.3)
+        const h = new THREE.Vector3(Math.cos(a), 0, Math.sin(a))
+        const reach = 0.1 + out * 0.3
+        const top = 0.48 - out * 0.26 + rnd(-0.03, 0.03)
+        const at = (t: number) => h.clone().multiplyScalar(reach * t).setY(top * (1 - (1 - t) * (1 - t)) - 0.12 * t * t * out)
+        const shade = new THREE.Color().setHSL(rnd(0.25, 0.295), rnd(0.36, 0.46), rnd(0.27, 0.36) + (1 - out) * 0.05, THREE.SRGBColorSpace)
+        // stalk: one narrow ribbon
+        const w = new THREE.Vector3(-h.z, 0, h.x).multiplyScalar(0.009)
+        for (let j = 0; j < 3; j++) {
+            const p = at(j / 3), r = at((j + 1) / 3)
+            const A = p.clone().add(w), B = p.clone().sub(w), C = r.clone().add(w), D = r.clone().sub(w)
+            const green = new THREE.Color(0x6f8a45)
+            tri([A, C, B], [UP, UP, UP], green)
+            tri([B, C, D], [UP, UP, UP], green)
+        }
+        const len = rnd(0.14, 0.185)
+        const droop = -0.25 - out * 0.35
+        for (const [t, turn, k] of [[0.5, 1, 0.8], [0.5, -1, 0.8], [0.8, 0.8, 0.95], [0.8, -0.8, 0.95], [1, 0, 1.15]]) {
+            const d = h.clone().applyAxisAngle(UP, turn + rnd(-0.15, 0.15)).setY(droop + rnd(-0.15, 0.2)).normalize()
+            leaflet(at(t), d, len * k, shade.clone().multiplyScalar(0.72 + t * 0.28))
+        }
+    }
+    // fruits: in pairs on the outside, oblong, upright, resting near the ground
+    const RIPE = [0xb8301e, 0xa82818, 0xc23d22, 0xb8301e, 0xb8662a, 0x7f9140]
+    const ball = new THREE.SphereGeometry(1, 8, 6).toNonIndexed()
+    const bp = ball.attributes.position
+    const CLUSTERS = 5
+    for (let i = 0; i < CLUSTERS; i++) {
+        const a = (i / CLUSTERS) * Math.PI * 2 + rnd(-0.35, 0.35)
+        for (let j = 0; j < 2; j++) {
+            const r = rnd(0.036, 0.047), ang = a + (j - 0.5) * 0.28, d = rnd(0.3, 0.4)
+            const c = new THREE.Vector3(Math.cos(ang) * d, rnd(0.08, 0.24), Math.sin(ang) * d)
+            const color = new THREE.Color(RIPE[Math.floor(Math.random() * RIPE.length)])
+            for (let k = 0; k < bp.count; k++) {
+                const n = new THREE.Vector3(bp.getX(k), bp.getY(k), bp.getZ(k))
+                pos.push(c.x + n.x * r, c.y + n.y * r * 1.35, c.z + n.z * r)
+                nor.push(n.x, n.y, n.z)
+                col.push(color.r, color.g, color.b)
+            }
+        }
+    }
+    ball.dispose()
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+    return g
+}
+
 export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen = false, monthLabels = DEFAULT_MONTHS, showMachines = true, year }: FieldChart3DCanvasProps) {
     const locale = useLocale()
     const fmtCm = fmtCmIn(locale)
@@ -453,21 +533,48 @@ export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen 
         surfLine.position.set(0, 0, Z_FRONT)
         scene.add(surfLine)
 
-        // crop on the surface
-        const blade = new THREE.ConeGeometry(0.035, 0.55, 3)
-        blade.translate(0, 0.27, 0)
-        const nB = 1700
-        const plants = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ color: 0x6e9a45, roughness: 0.8 }), nB)
+        // the season's crop over the whole surface (2025 tomato, 2026 rye; client 2026-12-01,
+        // mockup 2A: https://claude.ai/artifact/HtnHtDMJ5R2mVKVqnWY2NT)
         const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p3 = new THREE.Vector3()
-        for (let i = 0; i < nB; i++) {
-            p3.set(xL + 0.2 + Math.random() * (W - 0.4), 0, Z_BACK + 0.15 + Math.random() * (depth - 0.3))
-            e.set((Math.random() - 0.5) * 0.5, Math.random() * 6, (Math.random() - 0.5) * 0.5)
-            q.setFromEuler(e)
-            sc.set(1, 0.6 + Math.random() * 0.8, 1)
-            m4.compose(p3, q, sc)
-            plants.setMatrixAt(i, m4)
+        if (year === 2025) {
+            // rows along the plots, beside the rings, so the measuring points stay readable
+            const spots: [number, number][] = []
+            for (let i = 0; i < nP; i++) for (const dx of [-1.72, -0.98, 0.98, 1.72]) for (let z = Z_BACK + 0.42; z <= Z_FRONT - 0.4; z += 0.6)
+                spots.push([startX + i * SPACING + dx + (Math.random() - 0.5) * 0.12, z + (Math.random() - 0.5) * 0.16])
+            const VARIANTS = 4
+            const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide })
+            for (let v = 0; v < VARIANTS; v++) {
+                const own = spots.filter((_, i) => i % VARIANTS === v)
+                const mesh = new THREE.InstancedMesh(makeTomatoPlant(), mat, own.length)
+                own.forEach(([x, z], i) => {
+                    const k = 0.85 + Math.random() * 0.3
+                    q.setFromEuler(e.set(0, Math.random() * Math.PI * 2, 0))
+                    mesh.setMatrixAt(i, m4.compose(p3.set(x, 0, z), q, sc.set(k, k * (0.9 + Math.random() * 0.2), k)))
+                })
+                scene.add(mesh)
+            }
+        } else {
+            const N_RYE = 900
+            const stem = new THREE.ConeGeometry(0.02, 0.6, 4)
+            stem.translate(0, 0.3, 0)
+            const ear = new THREE.SphereGeometry(0.05, 6, 6)
+            ear.scale(1, 3.2, 1)
+            ear.translate(0, 0.7, 0)
+            const stems = new THREE.InstancedMesh(stem, new THREE.MeshStandardMaterial({ color: 0x8f9a4e, roughness: 0.85 }), N_RYE)
+            const ears = new THREE.InstancedMesh(ear, new THREE.MeshStandardMaterial({ color: 0xcaa65a, roughness: 0.85 }), N_RYE)
+            for (let i = 0; i < N_RYE; i++) {
+                q.setFromEuler(e.set((Math.random() - 0.5) * 0.35, 0, (Math.random() - 0.5) * 0.35))
+                // a free lane along the rings: seen from this low, plants in front of a ring would cover it too
+                let x: number
+                do x = xL + 0.3 + Math.random() * (W - 0.6)
+                while (Array.from({ length: nP }, (_, j) => startX + j * SPACING).some((cx) => Math.abs(x - cx) < 0.8))
+                p3.set(x, 0, Z_BACK + 0.25 + Math.random() * (depth - 0.5))
+                m4.compose(p3, q, sc.setScalar(0.75 + Math.random() * 0.4))
+                stems.setMatrixAt(i, m4)
+                ears.setMatrixAt(i, m4)
+            }
+            scene.add(stems, ears)
         }
-        scene.add(plants)
 
         // depth scale with the colour zones, boundary lines at 10 and 25 cm
         const rx = xL - 0.7

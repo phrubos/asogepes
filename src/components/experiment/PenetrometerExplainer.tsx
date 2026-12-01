@@ -150,12 +150,12 @@ export default function PenetrometerExplainer() {
           {en ? (
             <>
               The depth measured down to that point is the <strong>thickness of the layer with optimal (loose) structure</strong>: this value in cm
-              appears in the site charts. The larger it is, the deeper the optimally loose layer.
+              appears in the site charts. The larger the value, the deeper the optimally loose layer.
             </>
           ) : (
             <>
               Az addig mért mélység az <strong>optimális szerkezetű (laza) réteg vastagsága</strong>: ez a cm-érték szerepel a
-              helyszínek grafikonjain. Minél nagyobb, annál mélyebb az optimálisan laza réteg.
+              helyszínek grafikonjain. Minél nagyobb az érték, annál mélyebb az optimálisan laza réteg.
             </>
           )}
         </p>

@@ -64,6 +64,13 @@ export interface ThermalOverlayData {
         /** gold = spading-related plot number, muted = conventional tillage (BeforeAfterSlider) */
         tone?: 'gold' | 'muted'
     }[]
+    /** Dashed line lying on the ground: runs from `near` (px of the photo) towards the vanishing point, the dashes shrink with the distance */
+    groundLine?: {
+        width: number
+        height: number
+        near: [number, number]
+        vanish: [number, number]
+    }
     verticalLines?: {
         x: number
         label?: string
@@ -78,6 +85,15 @@ export interface ThermalOverlayData {
 export function scaleEnd(scale: NonNullable<ThermalOverlayData['scale']>, end: 'min' | 'max'): string {
     const label = end === 'min' ? scale.minLabel : scale.maxLabel
     return label ?? `${scale[end] ?? ''}${scale.unit ?? ''}`
+}
+
+/** Dashes of equal length and width on the ground, projected: at distance z everything is 1/z as large */
+function groundDashes({ width, near: [x, y], vanish: [vx, vy] }: NonNullable<ThermalOverlayData['groundLine']>): string {
+    const half = width * 0.005
+    const at = (z: number, side: number) => `${(vx + (x + side * half - vx) / z).toFixed(1)} ${(vy + (y - vy) / z).toFixed(1)}`
+    let d = ''
+    for (let z = 1; z < 12; z += 0.28) d += `M${at(z, -1)}L${at(z + 0.17, -1)}L${at(z + 0.17, 1)}L${at(z, 1)}Z`
+    return d
 }
 
 interface ThermalOverlaysProps {
@@ -137,6 +153,18 @@ export default function ThermalOverlays({ overlays }: ThermalOverlaysProps) {
                     {line.label && <span className={styles.overlayVerticalLineLabel}>{line.label}</span>}
                 </div>
             ))}
+
+            {/* "slice" crops the drawing exactly as object-fit: cover crops the photo under it */}
+            {overlays.groundLine && (
+                <svg
+                    className={styles.groundLine}
+                    viewBox={`0 0 ${overlays.groundLine.width} ${overlays.groundLine.height}`}
+                    preserveAspectRatio="xMidYMid slice"
+                    aria-hidden="true"
+                >
+                    <path d={groundDashes(overlays.groundLine)} />
+                </svg>
+            )}
 
             {/* Scale */}
             {overlays.scale && (

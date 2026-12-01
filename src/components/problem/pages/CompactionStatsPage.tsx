@@ -27,7 +27,6 @@ const TEXT = bilingual(
         water: 'Vízgazdálkodás',
         waterPoor: 'Gyenge vízáteresztés',
         waterOk: 'Kiegyensúlyozott',
-        badge: 'Talajállapot és kockázatok',
         captionA: 'Rendszeres öntözés, folyamatos tömörödés,',
         captionB: 'amit a penetrométer jól mutat.',
         irrigationTitle: 'Gyakori öntözés hatása',
@@ -52,7 +51,6 @@ const TEXT = bilingual(
         water: 'Water regime',
         waterPoor: 'Poor infiltration',
         waterOk: 'Balanced',
-        badge: 'Soil condition and risks',
         captionA: 'Regular irrigation, continuous compaction,',
         captionB: 'as the penetrometer clearly shows.',
         irrigationTitle: 'Effect of frequent irrigation',
@@ -466,7 +464,7 @@ export default function CompactionStatsPage() {
             viewport={{ once: true }}
             className={styles.compactionPageWrapper}
         >
-            <div className={styles.statsPageGrid}>
+            <div className={styles.statsPageGrid} data-scroll-end="compaction">
                 {/* Main Stat Card - Now Interactive */}
                 <motion.div
                     className={styles.soilColumn}
@@ -479,9 +477,6 @@ export default function CompactionStatsPage() {
                         height: '100%'
                     }}
                 >
-                    {/* phones and tablets: the section title sits over the picture it introduces */}
-                    <span className={`${styles.pillBadge} ${styles.soilHeading}`}>{t.badge}</span>
-
                     {/* Container to fill the column while keeping aspect ratio */}
                     <div ref={soilRef} style={{
                         width: '100%',
@@ -534,10 +529,6 @@ export default function CompactionStatsPage() {
                 {/* Right Column Wrapper - Flex Column for Challenges + Info */}
                 <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, justifyContent: 'space-between' }}>
                     <div className={styles.challengesList} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                        <div className={styles.challengesHeading} style={{ textAlign: 'left', marginBottom: 'var(--space-xs)' }}>
-                            <span className={styles.pillBadge}>{t.badge}</span>
-                        </div>
-
                         {/* Challenge 1 */}
                         <motion.div
                             variants={itemVariants}

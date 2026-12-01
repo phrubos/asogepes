@@ -1,9 +1,9 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { MapPin } from 'lucide-react'
 import TemperatureSeriesChart from '../TemperatureSeriesChart'
 import { szentkiralyTomato } from '@/lib/seasons'
+import { BadgeIcon } from '../CropIcon'
 import SeasonOnly from '../season/SeasonOnly'
 // same frame as the onion field's temperature block
 import styles from './SzentkirályTempPage.module.css'
@@ -24,11 +24,11 @@ export default function SzentkiralyTomatoTempPage() {
         transition={{ duration: 0.5 }}
       >
         <div className={styles.headerBadge}>
-          <MapPin size={12} />
-          <span>{en ? 'Szentkirály, tomato' : 'Szentkirály, paradicsom'}</span>
+          <BadgeIcon crop="tomato" />
+          <span>{en ? 'Szentkirály, processing tomato' : 'Szentkirály, ipari paradicsom'}</span>
         </div>
         <div className={styles.seasonRow}>
-          <SeasonOnly years={site.seasons.map((s) => s.year)} />
+          <SeasonOnly crop="tomato" years={site.seasons.map((s) => s.year)} />
         </div>
         <h3 className={styles.headerTitle}>{en ? 'Soil temperature' : 'Talajhőmérséklet'}</h3>
       </motion.div>

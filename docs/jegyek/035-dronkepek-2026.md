@@ -96,3 +96,12 @@ a parcellák függőlegesek, I. / ásógépezett sáv balra, mint 2025-ben. Jel�
 (I. | II–III. | IV–V. | VI–VII.), fölötte a szám, alatta „Ásógépezett / Kombinátorozott felület”; halvány függőleges parcellahatárok
 (`verticalLines[].subtle`). Az állításkeretek („Hűvösebb” stb.) kimaradtak, az állítás a leírásban van. Kivágás: Lakitelek ápr. és
 júl. draft x 1250–1546, jún. 500–796 (94 × 72 m); paradicsom draft x 700–1035 (102 × 78 m). Fájlok: `*_r_*.jpg`.
+
+**Lakitelek, három időpont (12-01, felhasználó):** az áprilisi ortofotó ↔ SIPI2 pár helyett `LakitelekFieldStrips` (B1 változat, görgetés nélkül):
+egy egész táblás kép, helyben váltott dátum (ápr. / jún. / júl.), Fotó / NDVI, parcellaválasztó, alatta azonos tengelyen az NDVI-görbe; a részletek lenyithatók.
+A 11-30-i kétcsúszkás blokk kikerült; az ott mért számok (12 / 4 / 19 %, r 0,11 / 0,44, RGB zöld index) hibásak voltak.
+Mérés: `scripts/drone/indices.py` és `ndvi_strips.py` (Pix4Dfields NDVI-réteg, dátumonként saját skála; az abszolút érték két dátum közt nem hasonlítható).
+Foltok ápr.–jún. r 0,88 (95 %: 0,80–0,91, parcellaátlag levonva, 10 m-es blokk); parcella a mintázat 30 / 21 %-a; szomszédos parcellák r 0,71–0,91.
+35 GPS-pont, parcellán belül: ápr. NDVI és a máj. 19-i nedvesség r 0,64 (10 cm), 0,60 (20 cm); a lazult réteg −0,23 / −0,29 (nem kimutatható).
+Július: tarló, NDVI nem értelmezhető. Fejlődési stádium és kalibráció nincs feljegyezve, a szöveg nem állít róluk semmit.
+Fájlok: `rozs_*_sav.jpg`, `rozs_*_sav_ndvi.jpg`, `src/lib/lakitelek-ndvi.ts`.

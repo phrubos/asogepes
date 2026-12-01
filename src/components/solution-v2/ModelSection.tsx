@@ -41,13 +41,7 @@ const SPEC_ICON: Record<SpecKey, LucideIcon> = {
 const kec = modelDetails['40sx'].fieldApplication.locations[0]
 const kecChart = kec.chartData ?? [{ month: '', spade: 0, control: 0 }]
 const kecLast = kecChart[kecChart.length - 1]
-const lakI = modelDetails['40sx'].fieldApplication.locations[1]
 const seasonOf = <T extends { year: number }>(xs: T[], year: number) => xs.find((x) => x.year === year)
-
-/** 'Június' -> 'June' (chart months in data.ts are Hungarian names) */
-const MONTH_EN: Record<string, string> = {
-  Március: 'March', Április: 'April', Május: 'May', Június: 'June', Július: 'July', Augusztus: 'August',
-}
 
 // The figures behind the key results, all from the research data (seasons.ts / data.ts)
 const szk25 = seasonOf(szentkiralySeasons.seasons, 2025)?.seasonEnd
@@ -57,18 +51,20 @@ const shoots = tomato26?.facts.find((f) => f.label === 'Hajtáshossz')
 const bulb = seasonOf(szentkiralyGrowth.seasons, 2026)?.catchUp
 const lk2025 = seasonOf(lakitelekSeasons.seasons, 2025)
 const lk2026 = seasonOf(lakitelekSeasons.seasons, 2026)
+// plot I, 2025: the measured values (30.5 → 32.0 cm on the thesis chart), not the old model summary
+const lakI = lk2025?.parcels.find((p) => p.num === 'I.')?.values ?? []
 /** The 2025 parcel without a spading machine (szántás + kombinátor, V.): what the spaded plots compare to */
 const lkPlain = lk2025?.parcels.find((p) => p.num === 'V.')
 const lkLast = (lk2025?.chartLabels.length ?? 1) - 1
 const lkDeep26 = lk2026?.parcels.find((p) => p.num === 'I.')
 const lkMay26 = lk2026?.parcels.map((p) => p.values[1]) ?? []
 
-type Result = { year: number; place: string; section: string; fact: string }
+/** `group` overrides the season column's chip (40SX: one Lakitelek I. column for 2025–2026) */
+type Result = { year: number; place: string; section: string; fact: string; group?: string }
 
 /**
  * Every model's copy in one language (ticket 032). In the trials every plain spading treatment in both
- * seasons was the 38SX, the 45 cm deep spading the 40SX, subsoiling + spading the 38WX (Lakitelek II., VI.;
- * Szentkirály 2025 subsoiling before the 38SX spaded).
+ * seasons was the 38SX, the 45 cm deep spading the 40SX, subsoiling + spading the 38WX (Lakitelek II., VI.).
  */
 function modelText(locale: Locale) {
   const en = locale === 'en'
@@ -77,7 +73,8 @@ function modelText(locale: Locale) {
     const p = lk2025?.parcels.find((x) => x.num === num)
     return p ? `${p.values[0]} → ${p.values[lkLast]}` : ''
   }
-  const sxRanges = ['III.', 'VII.'].map(range).join(en ? ' and ' : ' és ')
+  // researcher review 2026-11-30: only plot VII. (ploughing + spading) is quoted, the III. range is dropped
+  const sxRanges = range('VII.')
   const wxRanges = ['II.', 'VI.'].map(range).join(en ? ' and ' : ' és ')
   const sx38: Result[] = []
   if (szk25) {
@@ -107,8 +104,8 @@ function modelText(locale: Locale) {
       place: en ? 'Szentkirály, onion' : 'Szentkirály, vöröshagyma',
       section: 'szentkiraly-timeline',
       fact: en
-        ? `At the end of June optimally loose to ${cm(szk26.spade)} cm, on the control to ${cm(szk26.control)} cm`
-        : `Június végén ${cm(szk26.spade)} cm-ig optimálisan laza, a kontrollon ${cm(szk26.control)} cm-ig`,
+        ? `Three months after emergence, at the end of June, optimally loose to ${cm(szk26.spade)} cm, on the control to ${cm(szk26.control)} cm`
+        : `A kelés után 3 hónappal, június végén ${cm(szk26.spade)} cm-ig optimálisan laza, a kontrollon ${cm(szk26.control)} cm-ig`,
     })
   }
   if (bulb) {
@@ -117,20 +114,23 @@ function modelText(locale: Locale) {
       place: en ? 'Szentkirály, bulb size' : 'Szentkirály, hagymafej',
       section: 'szentkiraly-fejlodes',
       fact: en
-        ? `${bulb.mm} mm bulbs at the end of June; the control reached that size a month later`
-        : `Június végén ${bulb.mm} mm-es hagymafej; a kontroll egy hónappal később érte el`,
+        ? `At the end of June the bulbs were ${bulb.mm} mm; the control plot reached this size a month later`
+        : `Június végén a hagymafej ${bulb.mm} mm-es, a kontroll táblán ezt a méretet 1 hónappal később érte el`,
     })
   }
   if (tomato26) {
-    const shootsEn = shoots ? `; July shoots ${shoots.spade} cm (control ${shoots.control} cm)` : ''
-    const shootsHu = shoots ? `; júliusi hajtás ${shoots.spade} cm (kontroll: ${shoots.control} cm)` : ''
+    // the June measurement is 40 days after planting; whole centimetres as the researcher quotes them
+    const a = Math.round(tomato26.values.A[1])
+    const k = Math.round(tomato26.values.K[1])
+    const shootsEn = shoots ? ` In July the shoots were ${shoots.spade} cm, on the control ${shoots.control} cm.` : ''
+    const shootsHu = shoots ? ` Júliusban a hajtáshossz ${shoots.spade} cm, a kontroll területen ${shoots.control} cm.` : ''
     sx38.push({
       year: 2026,
       place: en ? 'Szentkirály, processing tomato' : 'Szentkirály, ipari paradicsom',
       section: 'szentkiraly-paradicsom',
       fact: en
-        ? `June: optimally loose to ${cm(tomato26.values.A[1])} cm (control ${cm(tomato26.values.K[1])} cm)${shootsEn}`
-        : `Júniusban ${cm(tomato26.values.A[1])} cm-ig optimálisan laza (kontroll: ${cm(tomato26.values.K[1])} cm)${shootsHu}`,
+        ? `40 days after planting the soil is still optimally loose to ${a} cm, on the control only to ${k} cm.${shootsEn}`
+        : `Ültetés után 40 nappal még ${a} cm-ig optimálisan laza a talaj, a kontroll területen csak ${k} cm-ig.${shootsHu}`,
     })
   }
 
@@ -140,27 +140,29 @@ function modelText(locale: Locale) {
       place: en ? `${kec.name}, processing tomato` : `${kec.name}, ipari paradicsom`,
       section: 'kecskemet-timeline',
       fact: en
-        ? `In ${MONTH_EN[kecLast.month] ?? kecLast.month}: ${kecLast.spade} cm optimally loose layer, ${kecLast.control} cm on the control`
-        : `${kecLast.month}ban ${kecLast.spade} cm optimálisan laza réteg, a kontrollon ${kecLast.control} cm`,
+        ? `40 days after planting: ${kecLast.spade} cm optimally loose layer, ${kecLast.control} cm on the control`
+        : `Az ültetés után 40 nappal ${kecLast.spade} cm optimálisan laza réteg, a kontrollon ${kecLast.control} cm`,
     },
     {
       year: 2025,
-      place: en ? lakI.nameEn ?? lakI.name : lakI.name,
+      group: '2025–2026',
+      place: en ? 'Lakitelek, plot I · 2025, processing tomato' : 'Lakitelek, I. parcella · 2025, ipari paradicsom',
       section: 'lakitelek-chart',
       fact: en
-        ? `Deep spading (45 cm) alone: optimally loose layer ${lakI.initial} → ${lakI.final} cm (May → August)`
-        : `Mélyásás (45 cm) önállóan: az optimálisan laza réteg ${lakI.initial} → ${lakI.final} cm (május → augusztus)`,
+        ? `Deep spading alone: optimally loose layer ${lakI[0]} → ${lakI[lakI.length - 1]} cm (May → August)`
+        : `Mélyásógépezés önállóan: az optimálisan laza réteg ${lakI[0]} → ${lakI[lakI.length - 1]} cm (május → augusztus)`,
     },
   ]
   if (lkDeep26 && lkMay26.length) {
     const range = `${Math.floor(Math.min(...lkMay26))}–${Math.ceil(Math.max(...lkMay26))}`
     sx40.push({
       year: 2026,
-      place: en ? 'Lakitelek, plot I (rye)' : 'Lakitelek, I. parcella (rozs)',
+      group: '2025–2026',
+      place: en ? 'Lakitelek, plot I · 2026, rye' : 'Lakitelek, I. parcella · 2026, rozs',
       section: 'lakitelek-chart',
       fact: en
-        ? `The loosest plot in April (${cm(lkDeep26.values[0])} cm); by May every plot had settled to ${range} cm`
-        : `Áprilisban ez volt a leglazább parcella (${cm(lkDeep26.values[0])} cm); májusra minden parcella ${range} cm-re tömörödött`,
+        ? `In April this was the most favourable plot (loose to ${cm(lkDeep26.values[0])} cm); by May every plot had settled to ${range} cm`
+        : `Áprilisban ez volt a legoptimálisabb parcella (${cm(lkDeep26.values[0])} cm-ig laza); májusra minden parcella ${range} cm-re tömörödött`,
     })
   }
 
@@ -206,18 +208,19 @@ function modelText(locale: Locale) {
   const aside: Record<ModelId, string> = en
     ? {
         '38sx': 'Every plain spading treatment (without subsoiling) in both seasons was done with this machine.',
-        '38wx': 'Wherever subsoiling went with spading, this machine did it: at Lakitelek on plots II and VI, at Szentkirály the 55 cm subsoiling in 2025.',
+        '38wx': 'Wherever subsoiling went with spading, this machine did it: at Lakitelek on plots II and VI.',
         '40sx': 'The 45 cm deep spading was done with this machine: in 2025 at Kecskemét-Borbás and on plot I at Lakitelek, where the measurements continued in 2026.',
       }
     : {
         '38sx': 'Mindkét évben minden lazítás nélküli ásógépes kezelés ezzel a géppel készült.',
-        '38wx': 'Ahol a lazítás az ásással járt együtt, ez a gép dolgozott: Lakiteleken a II. és VI. parcellán, Szentkirályon 2025-ben az 55 cm-es lazításnál.',
+        '38wx': 'Ahol a lazítás az ásással járt együtt, ez a gép dolgozott: Lakiteleken a II. és VI. parcellán.',
         '40sx': 'A 45 cm-es mélyásás ezzel a géppel készült: 2025-ben Kecskemét-Borbáson és Lakiteleken, az I. parcellán, ahol 2026-ban is folytatódtak a mérések.',
       }
   return { results, aside }
 }
 
 const MODEL_TEXT = { hu: modelText('hu'), en: modelText('en') }
+const groupOf = (r: Result) => r.group ?? String(r.year)
 
 const TEXT = bilingual(
   {
@@ -356,11 +359,11 @@ export default function ModelSection({ modelId }: ModelSectionProps) {
           </div>
           {results.length > 0 && (
             <div className={styles.resultYears}>
-              {[...new Set(results.map((r) => r.year))].map((year) => (
-                <div key={year} className={styles.resultYear}>
-                  <span className={styles.yearChip}>{year}</span>
+              {[...new Set(results.map(groupOf))].map((group) => (
+                <div key={group} className={styles.resultYear}>
+                  <span className={styles.yearChip}>{group}</span>
                   <ul className={styles.resultList}>
-                    {results.filter((r) => r.year === year).map((r) => (
+                    {results.filter((r) => groupOf(r) === group).map((r) => (
                       <li key={r.place} className={styles.resultText}>
                         <Link href={pagePath('research', locale, r.section)} className={styles.resultPlace}>
                           {r.place}

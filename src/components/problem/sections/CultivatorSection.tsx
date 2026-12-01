@@ -3,20 +3,22 @@
 import CultivatorProblemsPage from '../pages/CultivatorProblemsPage'
 import CultivatorComparisonPage from '../pages/CultivatorComparisonPage'
 import styles from '../ProblemNew.module.css'
+import SectionTitle from '../SectionTitle'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
 
 const TITLE = bilingual('A szántóföldi kultivátor korlátai', 'The limits of the field cultivator')
+const BADGE = bilingual('Problémák', 'Problems')
 
 export default function CultivatorSection() {
-    const title = TITLE[useLocale()]
+    const locale = useLocale()
+    const title = TITLE[locale]
     return (
         <div className={styles.scrollSection}>
             <div className={styles.contentWrapper}>
-                {/* section heading for screen readers and the outline (the visible titles are the hero cards) */}
-                <h2 className="sr-only">{title}</h2>
                 {/* Problems subsection */}
                 <div id="cultivator-problems" className={styles.combinedSection}>
+                    <SectionTitle badge={BADGE[locale]} title={title} block="cultivator-problems" />
                     <CultivatorProblemsPage />
                 </div>
 

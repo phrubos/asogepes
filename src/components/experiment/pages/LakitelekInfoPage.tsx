@@ -5,7 +5,6 @@ import { lakitelekSeasons } from '@/lib/seasons'
 import { lakitelekMapField } from '@/lib/field-maps'
 import { useSeason } from '../season/SeasonContext'
 import SeasonSwitch from '../season/SeasonSwitch'
-import { inYear } from '../season/SeasonOnly'
 import FieldMapCard from '../fieldmap/FieldMapCard'
 import SiteInfoLayout, { siteFacts } from '../fieldmap/SiteInfoLayout'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
@@ -22,20 +21,20 @@ export default function LakitelekInfoPage() {
   const seasons = lk.seasons
   const season = seasons.find((s) => s.year === year) ?? seasons[seasons.length - 1]
   const info = season.info
-  const prev = seasons.filter((s) => s.year < season.year).pop()
 
   const lead = [
     en ? 'Seven tillage combinations side by side, under the same conditions.' : 'Hét művelési kombináció egymás mellett, azonos körülmények között.',
-    info.base && (en ? `${info.base}; in ${season.year} the field is under ${info.crop.toLowerCase()}.` : `${info.base}; ${inYear(season.year)} ${info.crop.toLowerCase()} van a táblán.`),
+    info.base && `${info.base}.`,
   ].filter(Boolean).join(' ')
 
   return (
     <SiteInfoLayout
+      crop={year === 2025 ? 'tomato' : 'rye'}
       badge={en ? 'Site 03' : '03. helyszín'}
       season={<SeasonSwitch small />}
       title={data.name}
       lead={lead}
-      facts={siteFacts(info, prev && { year: prev.year, crop: prev.info.crop }, locale)}
+      facts={siteFacts(info, undefined, locale)}
       factsKey={season.year}
       map={<FieldMapCard site="lakitelek" title={en ? 'Lakitelek · trial field' : 'Lakitelek · kísérleti tábla'} fields={FIELDS} showKey />}
     />

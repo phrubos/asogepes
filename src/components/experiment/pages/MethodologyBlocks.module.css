@@ -62,11 +62,22 @@
   color: var(--color-gold-light);
 }
 
+.metaLink {
+  color: var(--color-gold-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.metaLink:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* one column per season */
 .fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-sm) var(--space-md);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md) var(--space-xl);
   font-size: var(--text-md);
   color: rgba(245, 240, 232, 0.8);
 }
@@ -80,10 +91,16 @@
   color: var(--color-gold);
 }
 
+.fieldYear {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
 .fieldList {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs) 20px;
+  flex-direction: column;
+  gap: var(--space-sm);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -96,11 +113,28 @@
 
 /* ── Soil-life method ── */
 
-.split {
+/* 2 x 2: text | photo, sampling rounds | example. Equal columns, equal row heights, shared edges */
+.lifeGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+.lifeGrid .exampleCaption {
+  margin-top: auto;
+}
+
+.lifeGrid .text {
+  justify-content: space-between;
+}
+
+.takeaway {
+  margin: 0;
+  padding: var(--space-sm) 0 var(--space-sm) var(--space-md);
+  border-left: 2px solid var(--color-gold);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--color-white);
 }
 
 .text {
@@ -119,25 +153,29 @@
 .rounds {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  margin-top: var(--space-sm);
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 28px;
+  border: 1px solid rgba(212, 168, 75, 0.3);
+  border-radius: 20px;
+  background: rgba(20, 17, 14, 0.6);
 }
 
 .roundList {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  justify-content: center;
   gap: 0;
-  margin: 0;
+  margin: 0 0 0 5px;
   padding: 0;
   list-style: none;
-  border-left: 1px solid rgba(212, 168, 75, 0.3);
 }
 
 .roundList li {
   position: relative;
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: 12px;
+  border-left: 1px solid rgba(212, 168, 75, 0.3);
   padding: var(--space-sm) 0 var(--space-sm) var(--space-md);
   font-size: var(--text-base);
   color: rgba(245, 240, 232, 0.85);
@@ -153,6 +191,20 @@
   margin-top: -4.5px;
   border-radius: var(--radius-round);
   background: var(--color-gold);
+}
+
+/* another season: the line breaks off (dashed) between the two years */
+.roundList .roundNewYear {
+  margin-top: 40px;
+}
+
+.roundNewYear::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -40px;
+  height: 40px;
+  border-left: 1px dashed var(--color-gold);
 }
 
 .roundWhen {
@@ -252,13 +304,152 @@
   color: rgba(255, 255, 255, 0.6);
 }
 
-.note {
-  margin: var(--space-sm) 0 0;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+.kitPhoto,
+.combiPhoto {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  transition: border-color var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+
+/* the penetrometer photo's hover, opened by tap, click or keyboard */
+@media (hover: hover) {
+  .kitPhoto:hover,
+  .combiPhoto:hover {
+    transform: translateY(-8px);
+    border-color: rgba(212, 168, 75, 0.3);
+    /* small shadow: the block clips its paint 16-24px from the photo, a larger one shows as a dark box */
+    box-shadow: var(--shadow-1);
+  }
+}
+
+.zoomButton {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.zoomButton:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: -3px;
+}
+
+.zoomButton img {
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+/* keeps the whisk of the kit in the narrow frames */
+.kitPhoto:first-child img {
+  object-position: 25% 50%;
+}
+
+.kit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  min-height: 240px;
+}
+
+.kitPhoto {
+  margin: 0;
+}
+
+.kitCaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-xl) 12px 12px;
+  background: linear-gradient(to top, rgba(20, 17, 14, 0.9), transparent);
   font-size: var(--text-sm);
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(245, 240, 232, 0.88);
+  pointer-events: none;
+}
+
+.kitCaption a {
+  pointer-events: auto;
+}
+
+/* ── Combi 5000: temperature, water content, dissolved salt ── */
+
+.combi {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.combiPhoto {
+  aspect-ratio: 7 / 6;
+  margin: 0;
+}
+
+.pin {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-round);
+  background: var(--color-gold);
+  color: var(--color-earth-900);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 28px;
+  text-align: center;
+}
+
+.combiPhoto .pin {
+  pointer-events: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  outline: 3px solid var(--color-earth-900);
+}
+
+.pinList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pinList li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: rgba(245, 240, 232, 0.88);
+}
+
+.units {
+  margin: 0;
+}
+
+.units div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-top: 1px solid rgba(212, 168, 75, 0.3);
+  font-size: var(--text-base);
+  color: rgba(245, 240, 232, 0.88);
+}
+
+.units dd {
+  margin: 0;
+}
+
+.makerLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  font-size: var(--text-base);
 }
 
 /* Laptops: tighter cards so the grid fits one screen */
@@ -297,16 +488,26 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .split {
-    grid-template-columns: 1fr;
+  .kit {
+    min-height: 0;
+    gap: 12px;
+  }
+
+  .kitPhoto {
+    aspect-ratio: 1;
+  }
+
+  .lifeGrid,
+  .combi {
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg);
   }
 
-  .roundList li {
+  .fields {
     grid-template-columns: 1fr;
-    gap: 2px;
   }
 
+  .rounds,
   .example {
     padding: 20px;
   }

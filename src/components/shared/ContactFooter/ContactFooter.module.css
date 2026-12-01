@@ -40,6 +40,14 @@
   color: rgba(255, 255, 255, 0.5);
 }
 
+.labelLine { display: block; }
+
+/* The role ('Kutatás', 'Gép, bemutató') reads as the heading, the name under it stays quiet */
+.labelLine:first-child:not(:last-child) {
+  margin-bottom: var(--space-xs);
+  color: rgba(255, 255, 255, 0.85);
+}
+
 /* Partner cards: logo and title on top, a hairline, then the contacts */
 .partner {
   display: grid;

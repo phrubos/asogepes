@@ -87,10 +87,7 @@ export const useScrollNav = () => {
 // Custom scroll offsets per section (lower = appears higher on screen)
 const sectionOffsets: Record<string, number> = {
   // Probléma page
-  'compaction': -40,            // Öntözés és Tömörödés - OK
-  'cultivator-comparison': -20, // Kultivátorozott vs. ásógépezett - OK
-  'ploughing-effects': 150,      // Szántás hatásai - lejjebb
-  'ploughing-structure': -20,   // Szántott vs. ásógépezett - OK
+  // (blocks are centred by centredOffset)
   // Technológia page
   'operation': -80,             // Működési elv - OK
   'model-38sx': 100,            // Modellek - feljebb (2 scroll)
@@ -100,7 +97,36 @@ const sectionOffsets: Record<string, number> = {
   'application-guide': -10,
   // Kutatás page
   'methodology': -60,           // Módszertan - feljebb (1 scroll)
-  'osszegzes': -40,             // Fő eredmények (kutatás): past the 100px section padding, the badge just under the top menu
+}
+
+/**
+ * A block that marks its heading (data-scroll-head="id") and its content (data-scroll-end="id") is placed as a
+ * whole: centred in the space under the menu, or with the heading just below the menu when it is taller.
+ * Returns the offset for the target element, or null for an unmarked block. Layout offsets, not rects:
+ * a running entrance transform must not shift the result.
+ */
+const MENU_BOTTOM = 72
+const MIN_BLOCK_TOP = 88
+function centredOffset(targetId: string): number | null {
+  const target = document.getElementById(targetId)
+  const head = document.querySelector<HTMLElement>(`[data-scroll-head="${targetId}"]`)
+  const end = document.querySelector<HTMLElement>(`[data-scroll-end="${targetId}"]`)
+  if (!target || !head || !end) return null
+  const pageTop = (el: HTMLElement) => {
+    let y = 0
+    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop
+    return y
+  }
+  // a section that content-visibility skips has no fresh layout: render it for the measurement
+  const html = document.documentElement
+  const wasPlacing = 'placing' in html.dataset
+  html.dataset.placing = ''
+  const headTop = pageTop(head)
+  const height = pageTop(end) + Math.max(end.offsetHeight, end.scrollHeight) - headTop
+  const lead = headTop - pageTop(target)
+  if (!wasPlacing) delete html.dataset.placing
+  const top = Math.max(MIN_BLOCK_TOP, MENU_BOTTOM + (window.innerHeight - MENU_BOTTOM - height) / 2)
+  return Math.round(top - lead)
 }
 
 // Sections below the first one skip rendering until they near the viewport (content-visibility in the CSS),
@@ -269,7 +295,7 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
   const getScrollOffset = useCallback((targetId: string) => {
     // phones and tablets: every target lands just below the 56px section bar
     if (window.matchMedia('(max-width: 1024px)').matches) return 64
-    return sectionOffsets[targetId] ?? 80  // default 80 for unlisted sections
+    return centredOffset(targetId) ?? sectionOffsets[targetId] ?? 80  // default 80 for unlisted sections
   }, [])
 
   // A jump the reader asked for: the spot they leave stays in the current history entry, the target

@@ -67,3 +67,15 @@
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
+
+/* Crop drawing beside the year on phones and tablets only, where the location badge that carries it is hidden */
+.crop {
+  flex: none;
+  margin: -2px 6px -2px 0;
+}
+
+@media (min-width: 1025px) {
+  .crop {
+    display: none;
+  }
+}

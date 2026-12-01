@@ -16,14 +16,12 @@ import { bilingual, localize } from '@/lib/i18n/config'
 
 const TEXT = bilingual(
     {
-        badge: 'Szántás hatásai',
         alt: 'American mouldboard eke',
         quoteA: 'A hagyományos szántás rövid távon megoldásnak tűnik, de valójában egy',
         quoteHighlight: 'ördögi kört',
         quoteB: 'tart fenn. A rendszeres forgatás ma már közismerten inkább károsnak tekintett. Fent optimálisan forgat, viszont a művelt réteg alatt túl erősen tömörít.',
     },
     {
-        badge: 'Effects of ploughing',
         alt: 'American mouldboard plough',
         quoteA: 'Conventional ploughing looks like a solution in the short term, but in fact it keeps a',
         quoteHighlight: 'vicious circle',
@@ -216,11 +214,9 @@ export default function PloughingEffectsPage() {
         >
             {/* Header moved to right column */}
 
-            <div className={styles.grid}>
+            <div className={styles.grid} data-scroll-end="ploughing-effects">
                 {/* Left Column: Image */}
                 <motion.div className={styles.imageColumn} variants={itemVariants}>
-                    {/* stacked layout: the section title sits over the picture it introduces */}
-                    <span className={`${styles.pillBadge} ${styles.imageHeading}`}>{t.badge}</span>
                     <div
                         className={styles.imageWrapper}
                         onClick={() => setIsLightboxOpen(true)}
@@ -259,10 +255,6 @@ export default function PloughingEffectsPage() {
 
                 {/* Right Column: Title + Interactive Cards */}
                 <motion.div className={styles.cardsColumn} variants={containerVariants}>
-                    <motion.div className={`${styles.header} ${styles.cardsHeading}`} variants={itemVariants} style={{ textAlign: 'left', marginBottom: '1rem' }}>
-                        <span className={styles.pillBadge}>{t.badge}</span>
-                    </motion.div>
-
                     {ploughingProblems.map((row) => localize(row, locale)).map((problem, index) => (
                         <CollapsiblePloughingCard
                             key={index}

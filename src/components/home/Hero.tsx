@@ -21,7 +21,7 @@ const TEXT = bilingual(
   {
     lead: 'A talaj nem',
     accent: 'végtelen erőforrás',
-    subtitle: `${RESEARCH_YEARS.length === 2 ? 'Két' : RESEARCH_YEARS.length} tenyészév szántóföldi mérései az ásógép talajszerkezetre gyakorolt hatásáról, öntözött kertészeti kultúrákban`,
+    subtitle: `${RESEARCH_YEARS.length === 2 ? 'Két' : RESEARCH_YEARS.length} tenyészév szántóföldi vizsgálatai, az IMANTS ásógépek talajszerkezetre gyakorolt hatásáról, öntözött kertészeti kultúrákban`,
     stats: [
       { number: String(RESEARCH_SITES.length), label: 'Helyszín', sublabel: 'Szentkirály · Kecskemét · Lakitelek' },
       { number: String(RESEARCH_YEARS.length), label: 'Tenyészév', sublabel: RESEARCH_YEARS.join(' és ') },
@@ -36,7 +36,7 @@ const TEXT = bilingual(
   {
     lead: 'Soil is not an',
     accent: 'infinite resource',
-    subtitle: `${RESEARCH_YEARS.length === 2 ? 'Two' : RESEARCH_YEARS.length} growing seasons of field measurements on how the spading machine affects soil structure in irrigated horticultural crops`,
+    subtitle: `${RESEARCH_YEARS.length === 2 ? 'Two' : RESEARCH_YEARS.length} growing seasons of field trials on how IMANTS spading machines affect soil structure in irrigated horticultural crops`,
     stats: [
       { number: String(RESEARCH_SITES.length), label: 'Sites', sublabel: 'Szentkirály · Kecskemét · Lakitelek' },
       { number: String(RESEARCH_YEARS.length), label: 'Growing seasons', sublabel: RESEARCH_YEARS.join(' and ') },

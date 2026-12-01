@@ -14,6 +14,9 @@ const LAKITELEK_PLOT_LEGEND = {
   ],
 }
 
+/** bales per plot I–VII, counted on the orthophoto of the whole field, 25 July 2026 */
+export const LAKITELEK_BALES = [6, 6, 4, 8, 6, 7, 6]
+
 export const locations = {
   szentkiraly: {
     name: 'Szentkirály',
@@ -22,20 +25,19 @@ export const locations = {
     ka: '28',
     irrigation: '350 mm (150 nap), dobbal',
     period: 'Március – Június',
-    measurements: '4 alkalom',
+    measurements: '4 alkalom, 6 mérési pont',
     measurementLabel: 'Penetrométeres mérések száma',
     spade: {
       treatments: [
         'Őszi nehézkultivátor',
-        'Tavaszi nehézkultivátor',
-        'Mélylazítás 38WX-szel (55 cm)',
-        'Ásógép: 38SX (30 cm)',
+        'Mélylazító (február)',
+        'Ásógép: 38SX',
       ],
     },
     control: {
       treatments: [
         'Őszi nehézkultivátor',
-        'Tavaszi nehézkultivátor',
+        'Mélylazító (február)',
         'Kombinátor',
       ],
     },
@@ -102,7 +104,7 @@ export const locations = {
         alt: 'Szentkirály Hagyma',
         title: 'A hagymaállomány júniusban',
         credit: 'Szentkirály, 2025. június',
-        description: 'Az ábrán a jól fejlett hagyma állományt látjuk. A gépnyomtól balra az ásógépezett, jobbra a kontroll, kultivátorozott és kombinátorozott felület. Jól látszik, hogy az ásógépezés gyomszabályozó hatása sokkal erőteljesebb, a preemergens gyomírtószer hatóanyagának aktiválódásakor a magról kelő gyomok éppen optimális fejlettségi állapotban voltak.',
+        description: 'Az ábrán a jól fejlett hagyma állományt látjuk. A gépnyomtól balra az ásógépezett, jobbra a kontroll, kombinátorozott felület. Jól látszik, hogy az ásógépezés gyomszabályozó hatása sokkal erőteljesebb, a preemergens gyomírtószer hatóanyagának aktiválódásakor a magról kelő gyomok éppen optimális fejlettségi állapotban voltak.',
         type: 'image' as const
       }
     ] as PhotoItem[],
@@ -123,7 +125,7 @@ export const locations = {
         rightSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-03-01_termal.jpg',
         leftLabel: 'Ortofotó',
         rightLabel: 'Hőtérkép',
-        leftDescription: 'A felvétel vetés előtt készült.\n\nAhol az ásógép dolgozott, a felszín egyenletes, szabályosan csipkézett. A bekeretezett kontroll sáv felülete rögös, egyenetlen.\n\nÁtlósan jól látszik a [[mélyásógép]] nyoma: a nyomvonalán sötétebb, nedvesebb a talaj.\n\nA pontok a talajmintavétel helyei ([[K]] – kontroll, [[Á]] – ásógépezett); a mérési eredmények ezeknek a pontoknak az átlagai.',
+        leftDescription: 'A felvétel vetés előtt készült.\n\nAhol az ásógép dolgozott, a felszín kedvezően egyenletes, szabályosan csipkézett. A bekeretezett kontroll sáv felülete rögös, egyenetlen.\n\nÁtlósan jól látszik a [[mélyásógép]] nyoma: a nyomvonalán sötétebb, nedvesebb a talaj.\n\nA pontok a talajmintavétel helyei ([[K]] – kontroll, [[Á]] – ásógépezett); a mérési eredmények ezeknek a pontoknak az átlagai.',
         rightDescription: 'A felvétel vetés előtt készült.\n\nA hőtérképen a [[kontroll sáv]] egyenetlen felszíne élesen elválik az ásógépezett felülettől, amelynek hőképe egyenletes.\n\nKevésbé, de a [[mélyásógép]] átlós nyoma is kivehető.\n\nA pontok a talajmintavétel helyei ([[K]] – kontroll, [[Á]] – ásógépezett).',
         overlays: {
           scale: {
@@ -153,7 +155,7 @@ export const locations = {
         // field end, 43 × 36 m; control strip borders carried over from the 03-01 image; thermal re-aligned locally (scripts/drone/cut.py)
         src: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-05-15_orto.jpg',
         alt: 'Szentkirály, ortofotó és hőtérkép a tábla végén, 2026. május 15.',
-        title: 'A két hónapos hagyma a tábla végén',
+        title: 'Ortofotó és hőtérkép a kelés után 2 hónappal',
         credit: 'Szentkirály, 2026. május 15.',
         description: 'A hagyma két hónapos. Bekeretezve a kontroll sáv, fölötte és alatta ásógépezett felület; a határvonalakat a márciusi felvételről vettük át. A kép jobb szélén a tábla vége látszik.\n\nA [[kontroll]] sávban a sorok között kicsit több a kelő gyom.',
         type: 'comparison' as const,
@@ -174,7 +176,7 @@ export const locations = {
           ],
           textLabels: [
             { x: 42, y: 16, text: 'Ásógépezett' },
-            { x: 42, y: 83, text: 'Ásógépezett' }
+            { x: 42, y: 74, text: 'Ásógépezett' }
           ]
         },
         watermark: {
@@ -187,14 +189,14 @@ export const locations = {
         alt: 'Szentkirály, ortofotó és hőtérkép, gyomosság, 2026. június 24.',
         title: 'Gyomosság júniusban',
         credit: 'Szentkirály, 2026. június 24.',
-        description: 'A bekeretezett [[kontroll]] sávban a sorok között nagy, terebélyes gyomcsomók nőttek, a szomszédos [[ásógépezett]] sávok szinte gyommentesek. A határvonalakat a márciusi felvételről vettük át.',
+        description: 'A bekeretezett [[kontroll]] sávban a sorok között nagy, terebélyes gyomnövények nőttek, a szomszédos [[ásógépezett]] sávok szinte gyommentesek. A határvonalakat a márciusi felvételről vettük át.',
         type: 'comparison' as const,
         leftSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-06-24_orto.jpg',
         rightSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-06-24_termal.jpg',
         leftLabel: 'Ortofotó',
         rightLabel: 'Hőtérkép',
-        leftDescription: 'A bekeretezett [[kontroll]] sávban a sorok között nagy, terebélyes gyomcsomók nőttek, a szomszédos [[ásógépezett]] sávok szinte gyommentesek.\n\nA határvonalakat a márciusi felvételről vettük át.',
-        rightDescription: 'A hőtérképen a kontroll sáv gyomcsomói sötét, hűvösebb foltként rajzolódnak ki; az ásógépezett sávokban ilyen foltok alig vannak.',
+        leftDescription: 'A bekeretezett [[kontroll]] sávban a sorok között nagy, terebélyes gyomnövények nőttek, a szomszédos [[ásógépezett]] sávok szinte gyommentesek.\n\nA határvonalakat a márciusi felvételről vettük át.',
+        rightDescription: 'A hőtérképen a kontroll sáv gyomnövényei sötét, hűvösebb foltként rajzolódnak ki; az ásógépezett sávokban ilyen foltok alig vannak.',
         overlays: {
           scale: {
             minLabel: 'hidegebb',
@@ -202,10 +204,10 @@ export const locations = {
             gradient: 'linear-gradient(to top, #000000, #008080, #ffff00, #ff0000)'
           },
           points: [
-            { x: 84, y: 34.7, label: 'K', value: '', alwaysVisible: true }
+            { x: 84, y: 35.8, label: 'K', value: '', alwaysVisible: true }
           ],
           rects: [
-            { x: 0.4, y: 18.8, width: 99.2, height: 35.1, label: 'Kontroll', dashed: true }
+            { x: 0.4, y: 19.9, width: 99.2, height: 35.1, label: 'Kontroll', dashed: true } // +0.35 m: same place relative to the wheel tracks as on 05-15
           ],
           textLabels: [
             { x: 30, y: 9, text: 'Ásógépezett' },
@@ -338,7 +340,7 @@ export const locations = {
         leftLabel: 'Ortofotó',
         rightLabel: 'Hőtérkép',
         leftDescription: 'Bal oldalon az [[ásógépezett]], jobb oldalon a [[kombinátorozott]] parcella.\n\nA csúszkát balra húzva a hőtérképen látszik, hogy az [[ásógépezett]] parcella lombja hűvösebb.',
-        rightDescription: 'A növény a párologtatással hűti a levelét: a jobban párologtató, vízzel jobban ellátott lomb hűvösebb. Az [[ásógépezett]] parcella lombja hűvösebb (sötétebb), a kombinátorozotté melegebb, több rajta a sárgás folt.',
+        rightDescription: 'A növény a párologtatással hűti a levelét: a jobban párologtató, vízzel jobban ellátott lomb hűvösebb. Az [[ásógépezett]] parcella lombja sötétebb színű (hűvösebb), a kombinátorozotté melegebb, több rajta a sárgás folt.',
         overlays: {
           scale: {
             minLabel: 'hidegebb',
@@ -370,7 +372,7 @@ export const locations = {
     ka: '28',
     irrigation: '400 mm (120 nap), lineárral',
     period: 'Május – Június',
-    measurements: '2 alkalom',
+    measurements: '2 alkalom, 5 mérési pont',
     measurementLabel: 'Penetrométeres mérések száma',
     spade: {
       treatments: [
@@ -461,9 +463,8 @@ export const locations = {
         description: 'A kép bal oldalára eső sorok a kontroll, a középső és a tőle jobbra eső sorok az ásógépezett parcellán fejlődtek. A lombtömeg és a hajtáshossz átlagosan 15%-kal nagyobb az ásógépezett területen.',
         type: 'image' as const,
         overlays: {
-          verticalLines: [
-            { x: 50, style: 'dashed' as const }
-          ],
+          // in the furrow between the last control row and the first spaded row, px of the 2000 × 902 photo
+          groundLine: { width: 2000, height: 902, near: [845, 902], vanish: [1066, 130] },
           arrows: [
             {
               x: 25,
@@ -490,7 +491,7 @@ export const locations = {
     ka: '27',
     irrigation: '450 mm (120 nap), lineárral',
     period: 'Május – Augusztus',
-    measurements: '3 alkalom',
+    measurements: '3 alkalom, 7 parcella, 35 mérési pont',
     measurementLabel: 'Penetrométeres mérések száma',
     treatmentCount: '7 különböző kombináció',
     parcels: [
@@ -633,59 +634,8 @@ export const locations = {
     ] as PhotoItem[],
     /** 2026 drone pairs (ticket 035): turned 90° (ROTATE=ccw in scripts/drone/cut.py) so the plots run vertically with I. on
      * the left, marked like the 2025 photo (gold arrows per plot group, faint plot borders, LAKITELEK_PLOT_LEGEND).
-     * April ortho vs SIPI2 and July near the east end, June mid-field; thermal re-aligned per flight. */
+     * June mid-field, July near the east end; thermal re-aligned per flight. April is in LakitelekFieldStrips. */
     photos2026: [
-      {
-        src: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-04-10_r_orto.jpg',
-        alt: 'Lakitelek, ortofotó és SIPI2 indextérkép a rozsról, 2026. április 10.',
-        title: 'A rozs áprilisban',
-        credit: 'Lakitelek, 2026. április 10.',
-        description: 'Az [[I–III.]] parcellán mélyebb, a [[IV–VII.]] parcellán sekélyebb volt a vetés. A sekélyebben vetett parcellákon a rozs zöldebb, fejlettebb.',
-        type: 'comparison' as const,
-        leftSrc: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-04-10_r_orto.jpg',
-        rightSrc: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-04-10_r_sipi2.jpg',
-        leftLabel: 'Ortofotó',
-        rightLabel: 'SIPI2 index',
-        leftDescription: 'Az [[I–III.]] parcellán mélyebb, a [[IV–VII.]] parcellán sekélyebb volt a vetés. A sekélyebben vetett parcellákon a rozs zöldebb, fejlettebb.',
-        rightDescription: 'A SIPI2 index a levél pigmentjeinek arányát mutatja: a magasabb érték a klorofillhoz képest több karotinoidot jelez. A mélyebben vetett [[I–III.]] parcellán magasabb és foltosabb, a sekélyebben vetett [[IV–VII.]] parcellán alacsonyabb és egyenletesebb.',
-        legend: LAKITELEK_PLOT_LEGEND,
-        overlays: {
-          scale: {
-            minLabel: 'alacsonyabb',
-            maxLabel: 'magasabb',
-            gradient: 'linear-gradient(to top, #c8281e, #f59628, #fae63c, #78c83c)'
-          },
-          points: [
-            { x: 12.4, y: 26.5, label: 'I.', value: '', hideRing: true, alwaysVisible: true },
-            { x: 32.3, y: 40.5, label: 'II. - III.', value: '', hideRing: true, alwaysVisible: true },
-            { x: 57.1, y: 58.5, label: 'IV. - V.', value: '', hideRing: true, alwaysVisible: true },
-            { x: 82.0, y: 72.5, label: 'VI. - VII.', value: '', hideRing: true, alwaysVisible: true },
-            { x: 12.4, y: 33.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
-            { x: 32.3, y: 47.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true },
-            { x: 57.1, y: 65.5, label: 'Kombinátorozott felület', value: '', hideRing: true, alwaysVisible: true },
-            { x: 82.0, y: 79.5, label: 'Ásógépezett felület', value: '', hideRing: true, alwaysVisible: true }
-          ],
-          lines: [
-            { y: 30, xStart: 5.0, xEnd: 19.9, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
-            { y: 44, xStart: 19.9, xEnd: 44.8, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
-            { y: 62, xStart: 44.8, xEnd: 69.5, color: '#d4a84b', alwaysVisible: true, hasArrows: true },
-            { y: 76, xStart: 69.5, xEnd: 94.6, color: '#d4a84b', alwaysVisible: true, hasArrows: true }
-          ],
-          verticalLines: [
-            { x: 5.0, subtle: true, alwaysVisible: true },
-            { x: 19.9, subtle: true, alwaysVisible: true },
-            { x: 32.0, subtle: true, alwaysVisible: true },
-            { x: 44.8, subtle: true, alwaysVisible: true },
-            { x: 57.0, subtle: true, alwaysVisible: true },
-            { x: 69.5, subtle: true, alwaysVisible: true },
-            { x: 81.2, subtle: true, alwaysVisible: true },
-            { x: 94.6, subtle: true, alwaysVisible: true }
-          ]
-        },
-        watermark: {
-          lines: ['szoftver: Pix4D']
-        }
-      },
       {
         src: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-06-05_r_orto.jpg',
         alt: 'Lakitelek, ortofotó és hőtérkép a rozsról, 2026. június 5.',
@@ -742,15 +692,18 @@ export const locations = {
         alt: 'Lakitelek, ortofotó és hőtérkép a tarlóról, 2026. július 25.',
         title: 'Tarló bálákkal júliusban',
         credit: 'Lakitelek, 2026. július 25.',
-        description: 'Aratás után: a tarlón a bálák. A hőtérképen a IV., V. és VI. parcella sokkal hidegebb a többinél.',
+        description: 'Aratás után: a tarlón a bálák. A hőtérképen a IV., V. és VI. parcella hidegebb a többinél.',
         type: 'comparison' as const,
         leftSrc: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-07-25_r_orto.jpg',
         rightSrc: '/images/kutatás_pics/Lakitelek/2026/rozs_2026-07-25_r_termal.jpg',
         leftLabel: 'Ortofotó',
         rightLabel: 'Hőtérkép',
-        leftDescription: 'Aratás után, a tarlón a bálák. A teljes táblán parcellánként 4–8 bála van; ez a parcellák termését nem tükrözi.',
-        rightDescription: 'A [[IV., V. és VI.]] parcella sokkal hidegebb a többinél, a teljes parcellahosszon.',
-        legend: LAKITELEK_PLOT_LEGEND,
+        leftDescription: 'Aratás után, a tarlón a bálák. Az ortofotó alapján megszámoltuk őket, ebből következtetünk a biomassza tömegére: a legtöbb a [[IV.]] parcellán volt, a legkevesebb a [[III.]] parcellán. Ez becslés, a bálákat nem mértük le.',
+        rightDescription: 'A [[IV., V. és VI.]] parcella hidegebb a többinél, a teljes parcellahosszon.',
+        legend: {
+          note: 'Bála, teljes tábla',
+          items: LAKITELEK_PLOT_LEGEND.items.map((it, i) => ({ ...it, text: `${it.text} ${LAKITELEK_BALES[i]}` })),
+        },
         overlays: {
           scale: {
             minLabel: 'hidegebb',
@@ -797,14 +750,14 @@ export const locations = {
 export const ploughingProblems = [
   {
     title: 'Eketalp képződés',
-    description: 'A szántás 25-30 cm mélységben tömör réteget (eketalpat) gyúr, ami akadályozza a gyökerek és a víz mélyebb behatolását.',
+    description: 'A szántás 25-30 cm mélységben tömör réteget (eketalpat) gyúr, ami akadályozza a gyökerek és a víz mélyebbre jutását.',
     icon: 'arrow-down-to-line',
-    dataBadge: '20+ bar nyomás',
+    dataBadge: '20 bar feletti ellenállás',
     source: 'Szakdolgozat 7. oldal',
     en: {
       title: 'Plough pan formation',
       description: 'Ploughing kneads a compacted layer (plough pan) at a depth of 25–30 cm, which stops roots and water from penetrating deeper.',
-      dataBadge: '20+ bar pressure',
+      dataBadge: 'Resistance above 20 bar',
     },
   },
   {
@@ -881,7 +834,7 @@ export const applicationModes = [
     when: 'Nagyon tömör, mély eketalpas talajokon',
     depth: '55 cm lazítás + 30 cm ásógép',
     result: 'Nagyobb kezdeti lazaság, de gyorsabb tömörödés (-7 cm)',
-    examples: ['Lakitelek II. parcella', 'Szentkirály 2025, ásógépes kezelés (38WX lazítás + 38SX)'],
+    examples: ['Lakitelek II. parcella', 'Szentkirály 2025, ásógépes kezelés (mélylazítás + 38SX)'],
     rating: 3,
     icon: 'layers',
   },
@@ -890,7 +843,7 @@ export const applicationModes = [
     title: 'Szántás + Ásógép',
     description: 'Őszi szántás után tavaszi ásógépes művelés',
     when: 'Hagyományos gazdálkodásba illeszkedve',
-    depth: '28 cm szántás + 25 cm ásógép',
+    depth: '28 cm szántás + 30 cm ásógép',
     result: 'Legjobb stabilitás (-1 cm változás)',
     examples: ['Lakitelek VII. parcella', 'Kecskemét-Borbás kezelés'],
     rating: 5,
@@ -915,8 +868,8 @@ export const treatmentComparison = [
  * in several widths, so ranges are given until the exact trial variant is known (ticket 032).
  * In the trials (user, 2026-11-23): every plain spading treatment in 2025 and 2026 was the 38SX, the
  * 45 cm deep spading (Kecskemét-Borbás, Lakitelek I.) the 40SX; wherever subsoiling goes with spading
- * the 38WX did the work: Lakitelek II. and VI. (50 cm), and at Szentkirály in 2025 the 55 cm subsoiling
- * before the 38SX spaded.
+ * the 38WX did the work: Lakitelek II. and VI. (50 cm). At Szentkirály in 2025 a separate subsoiler (not
+ * the 38WX) worked both plots in February (researcher, 2026-11-30).
  */
 export const modelDetails = {
   '38sx': {
@@ -978,8 +931,8 @@ export const modelDetails = {
         },
         {
           parcel: 'VII.',
-          description: 'Szántás + Ásógép (25 cm)',
-          descriptionEn: 'Ploughing + spading machine (25 cm)',
+          description: 'Szántás + Ásógép (30 cm)',
+          descriptionEn: 'Ploughing + spading machine (30 cm)',
           initial: 32,
           final: 31,
           change: -1,
@@ -1038,16 +991,15 @@ export const modelDetails = {
       ka: '28',
       irrigation: '350 mm (150 nap)',
       period: 'Március – Június',
-      measurements: '4 alkalom',
+      measurements: '4 alkalom, 6 mérési pont',
       spadeTreatments: [
         'Őszi nehézkultivátor',
-        'Tavaszi nehézkultivátor',
-        'Mélylazítás 38WX-szel (55 cm)',
-        'Ásógép: 38SX (30 cm)'
+        'Mélylazító (február)',
+        'Ásógép: 38SX'
       ],
       controlTreatments: [
         'Őszi nehézkultivátor',
-        'Tavaszi nehézkultivátor',
+        'Mélylazító (február)',
         'Kombinátor'
       ],
       chartData: [

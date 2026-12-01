@@ -6,21 +6,23 @@ import RevealBlock from '@/components/shared/RevealBlock'
 import { MethodologyPage } from '../pages'
 import MeasuredPropertiesPage from '../pages/MeasuredPropertiesPage'
 import SoilLifeMethodPage from '../pages/SoilLifeMethodPage'
+import CombiMethodPage from '../pages/CombiMethodPage'
 import BulkDensityMethodPage from '../pages/BulkDensityMethodPage'
 import { SCROLL_TARGET_EVENT } from '@/components/shared/ScrollLayout/ScrollLayout'
 import combined from '../pages/CombinedPage.module.css'
 import styles from './sections.module.css'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 
-/** Módszertan: the penetrometer, what else is measured, bulk-density sampling and the soil-life test */
+/** Módszertan: what is measured, compaction (penetrometer), bulk-density sampling and the soil-life test */
 // phoneHeight: measured height at 390px (collapsed for the collapsible blocks), the content-visibility
 // placeholder until the block renders.
 // collapsible: on phones/tablets only the block's header (title + lead) shows, with a "Részletek" button;
 // the penetrometer stays open because the cm values of every chart rest on it (mobile UX review 11-09, K2).
 const blocks: { id: string; component: JSX.Element; phoneHeight?: number; collapsible?: boolean }[] = [
-    { id: 'methodology-penetrometer', component: <MethodologyPage /> },
     { id: 'methodology-meresek', component: <MeasuredPropertiesPage />, phoneHeight: 260, collapsible: true },
+    { id: 'methodology-penetrometer', component: <MethodologyPage />, phoneHeight: 1400 },
     { id: 'methodology-terfogattomeg', component: <BulkDensityMethodPage />, phoneHeight: 230, collapsible: true },
+    { id: 'methodology-combi', component: <CombiMethodPage />, phoneHeight: 150, collapsible: true },
     { id: 'methodology-talajelet', component: <SoilLifeMethodPage />, phoneHeight: 150, collapsible: true },
 ]
 

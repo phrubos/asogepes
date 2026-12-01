@@ -1,11 +1,11 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { MapPin } from 'lucide-react'
 import TemperatureChart from '../TemperatureChart'
 import TemperatureSeriesChart from '../TemperatureSeriesChart'
 import { locations } from '@/lib/data'
 import { szentkiralySeasons, findSeason } from '@/lib/seasons'
+import { BadgeIcon } from '../CropIcon'
 import { useSeason } from '../season/SeasonContext'
 import { SeasonLabel } from '../season/SeasonOnly'
 import styles from './SzentkirályTempPage.module.css'
@@ -33,11 +33,11 @@ export default function SzentkirályTempPage() {
                 transition={{ duration: 0.5 }}
             >
                 <div className={styles.headerBadge}>
-                    <MapPin size={12} />
-                    <span>Szentkirály</span>
+                    <BadgeIcon crop="onion" />
+                    <span>{en ? 'Szentkirály, onion' : 'Szentkirály, vöröshagyma'}</span>
                 </div>
                 <div className={styles.seasonRow}>
-                    <SeasonLabel switchAt="szentkiraly-info" />
+                    <SeasonLabel crop="onion" switchAt="szentkiraly-info" />
                 </div>
                 <h3 className={styles.headerTitle}>{en ? 'Soil temperature' : 'Talajhőmérséklet'}</h3>
             </motion.div>

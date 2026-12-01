@@ -21,7 +21,6 @@ const TEXT = bilingual(
             { title: 'Egyenletlen lazítás', description: 'A lazítás képe egyenletlen, főként a kapák nyomában laza csak megfelelő mértékben.' },
             { title: 'Ültetés előtt elmunkálás szükséges', description: 'Ültetésre csak kombinátoros művelés után alkalmas.' },
         ],
-        badge: 'Kiemelhető problémák',
         alt: 'Nehézkultivátor',
     },
     {
@@ -34,7 +33,6 @@ const TEXT = bilingual(
             { title: 'Uneven loosening', description: 'Loosening is uneven: the soil is loose enough mainly in the tracks of the tines.' },
             { title: 'Needs a finishing pass before planting', description: 'The soil is ready for planting only after a pass with a combination cultivator.' },
         ],
-        badge: 'Key problems',
         alt: 'Heavy cultivator',
     },
 )
@@ -86,11 +84,9 @@ export default function CultivatorProblemsPage() {
             viewport={{ once: true }}
             className={styles.cultivatorPageWrapper}
         >
-            <div className={styles.cultivatorGrid}>
+            <div className={styles.cultivatorGrid} data-scroll-end="cultivator-problems">
                 {/* Left Side: Visual & Intro */}
                 <div className={styles.cultivatorVisualSide}>
-                    {/* stacked layout: the section title sits over the picture it introduces */}
-                    <span className={`${styles.pillBadge} ${styles.cultivatorImageHeading}`}>{t.badge}</span>
                     <motion.div variants={itemVariants} className={styles.cultivatorImageWrapper}>
                         <motion.div
                             className={styles.cultivatorImageContainer}
@@ -116,10 +112,6 @@ export default function CultivatorProblemsPage() {
 
                 {/* Right Side: Problems Grid */}
                 <div className={styles.cultivatorProblemsSide}>
-                    <motion.div variants={itemVariants} className={styles.cultivatorProblemsHeading}>
-                        <span className={styles.pillBadge}>{t.badge}</span>
-                    </motion.div>
-
                     <div className={styles.cultivatorProblemsGrid}>
                         {cultivatorProblems.map((problem, index) => (
                             <motion.div key={index} variants={itemVariants} style={{ height: '100%' }}>

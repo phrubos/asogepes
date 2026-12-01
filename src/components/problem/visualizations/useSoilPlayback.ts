@@ -8,7 +8,7 @@ export type PlayState = 'idle' | 'playing' | 'done'
 
 /**
  * Plays a soil-profile animation: once by itself when most of it first scrolls into view (`autoPlay`),
- * then again on request (button). The finished picture is what React renders, so
+ * then again on request (button, or a mouse moving onto it: `replayOnHover`). The finished picture is what React renders, so
  * stopping (by the button, by scrolling away or by turning on reduced motion) jumps back to it.
  * `setup` receives the element once and returns the frame renderer `render(t)`, t in seconds, 0..duration.
  */
@@ -62,6 +62,14 @@ export function useSoilPlayback<E extends Element>(
 
     const toggle = useCallback(() => (state === 'playing' ? stop() : play()), [state, stop, play])
 
+    // a mouse moving onto the finished picture plays it again (expert review, 2026-11-30); touch keeps the button
+    const replayOnHover = useCallback((e: { pointerType: string; clientX: number; clientY: number }) => {
+        if (e.pointerType !== 'mouse' || reduced || stateRef.current === 'playing') return
+        // entering straight onto the play button: its click decides (else the click would stop this replay)
+        if (document.elementFromPoint(e.clientX, e.clientY)?.closest('button')) return
+        play()
+    }, [reduced, play])
+
     useEffect(() => {
         if (state === 'playing' && (!inView || reduced)) stop()
     }, [state, inView, reduced, stop])
@@ -79,5 +87,5 @@ export function useSoilPlayback<E extends Element>(
 
     useEffect(() => () => cancelAnimationFrame(rafRef.current), [])
 
-    return { state, toggle, showButton: !reduced }
+    return { state, toggle, replayOnHover, showButton: !reduced }
 }

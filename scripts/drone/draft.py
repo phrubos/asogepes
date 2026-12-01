@@ -33,8 +33,8 @@ archives = sorted(glob.glob(os.path.join(ROOT, 'pix4dfields-export-*', '*.p4z'))
 
 def arc_path(frag):
     m = [p for p in archives if frag in os.path.basename(p)]
-    assert len(m) == 1, (frag, m)
-    return os.path.abspath(m[0])
+    assert m, frag
+    return os.path.abspath(sorted(m)[-1])  # several exports of one flight: the newest
 
 
 class Arc:

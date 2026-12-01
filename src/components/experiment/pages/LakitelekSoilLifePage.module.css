@@ -47,23 +47,6 @@
   stroke-width: 2;
 }
 
-.spade {
-  fill: var(--color-gold);
-  background: var(--color-gold);
-}
-
-.deep {
-  fill: var(--color-earth-900);
-  stroke: var(--color-gold);
-  background: transparent;
-  border: 2px solid var(--color-gold);
-}
-
-.other {
-  fill: #8a847c;
-  background: #8a847c;
-}
-
 /* The mean line draws itself the first time its chapter opens */
 .avgLine {
   fill: none;
@@ -115,33 +98,12 @@
   to { stroke-dashoffset: 0; }
 }
 
-.drops {
-  opacity: 0.85;
-}
-
-.drop {
-  stroke: var(--color-gold);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  animation: draw 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.dropOther {
-  stroke: #a9a39a;
-}
-
 .trace {
   fill: none;
-  stroke: var(--color-gold-light);
   stroke-width: 3;
   stroke-linejoin: round;
   stroke-dasharray: 1;
   animation: draw 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-}
-
-.traceOther {
-  stroke: #c9c2b6;
 }
 
 .tickMark {
@@ -210,6 +172,23 @@
   color: var(--color-earth-900);
 }
 
+/* soil life: the button carries its plot's colour, as a line under the numeral when off, filled when on */
+.pickColor {
+  box-shadow: inset 0 -3px 0 var(--plot);
+}
+
+.pickShown,
+.pickShown:hover {
+  border-color: var(--plot);
+  background: var(--plot);
+  color: var(--color-earth-900);
+}
+
+.pickAll {
+  font-family: var(--font-inter, sans-serif);
+  font-size: var(--text-base);
+}
+
 .pickName {
   margin-left: var(--space-sm);
   font-size: var(--text-md);
@@ -233,23 +212,11 @@
   gap: var(--space-sm);
 }
 
-.key {
-  width: 11px;
-  height: 11px;
-  border-radius: var(--radius-round);
-  box-sizing: border-box;
-}
-
 .keyLine {
   width: 18px;
   height: 3px;
   border-radius: var(--radius-pill);
   background: var(--color-cream);
-}
-
-.legend .note {
-  flex-basis: 100%;
-  color: rgba(255, 255, 255, 0.6);
 }
 
 /* Desktop: the lead runs under the title on its own row, kept to a readable line length */
@@ -264,7 +231,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .labelIn,
-  .drop,
   .trace {
     animation: none;
   }

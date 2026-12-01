@@ -258,6 +258,16 @@
     font-weight: 500;
 }
 
+/* Dashed plot border drawn on the ground in perspective */
+.groundLine {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: #ffffff;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+}
+
 /* Vertical Lines */
 .overlayVerticalLine {
     position: absolute;

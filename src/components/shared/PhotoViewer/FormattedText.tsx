@@ -4,9 +4,11 @@ import styles from './PhotoViewer.module.css'
 interface FormattedTextProps {
     text: string
     className?: string
+    /** gold only for [[marked]] parts, no automatic highlight of numbers with units */
+    markedOnly?: boolean
 }
 
-export const FormattedText: React.FC<FormattedTextProps> = ({ text, className }) => {
+export const FormattedText: React.FC<FormattedTextProps> = ({ text, className, markedOnly }) => {
     if (!text) return null
 
     const renderWithParagraphs = (content: string, pClassName?: string) => {
@@ -21,7 +23,7 @@ export const FormattedText: React.FC<FormattedTextProps> = ({ text, className })
                 <div key={groupIdx} className={styles.paragraphGroup}>
                     {lines.map((line, lineIdx) => (
                         <p key={lineIdx} className={pClassName}>
-                            <FormatInline text={line.trim()} />
+                            <FormatInline text={line.trim()} markedOnly={markedOnly} />
                         </p>
                     ))}
                 </div>
@@ -61,7 +63,7 @@ export const FormattedText: React.FC<FormattedTextProps> = ({ text, className })
                         <li key={idx} className={styles.definitionItem}>
                             <span className={styles.definitionKey}>{def.key}</span>
                             <span className={styles.definitionValue}>
-                                <FormatInline text={def.value} />
+                                <FormatInline text={def.value} markedOnly={markedOnly} />
                             </span>
                         </li>
                     ))}
@@ -79,7 +81,7 @@ export const FormattedText: React.FC<FormattedTextProps> = ({ text, className })
 }
 
 // Helper for inline formatting (numbers, percentages, and explicit [[text]])
-const FormatInline = ({ text }: { text: string }) => {
+const FormatInline = ({ text, markedOnly }: { text: string; markedOnly?: boolean }) => {
     if (!text) return null
 
     // Regex for inline highlights:
@@ -93,7 +95,7 @@ const FormatInline = ({ text }: { text: string }) => {
     const encodedText = text.replace(/[""]/g, '"')
 
     // Updated regex to include \[\[(.*?)\]\] as the first capturing group
-    const regex = /(?:(\[\[.*?\]\])|(\d+(?:[.,]\d+)?%)|\b([IVXLCDM]+\.)|\b(\d+(?:[.,]\d+)?\s+(?:méter|m|cm|mm|km|sor|kezelés|db|alkalom|°C|rows|treatments|rounds|minutes|days))\b)/g
+    const regex = markedOnly ? /(\[\[.*?\]\])/g : /(?:(\[\[.*?\]\])|(\d+(?:[.,]\d+)?%)|\b([IVXLCDM]+\.)|\b(\d+(?:[.,]\d+)?\s+(?:méter|m|cm|mm|km|sor|kezelés|db|alkalom|°C|rows|treatments|rounds|minutes|days))\b)/g
 
     const parts = encodedText.split(regex)
 
@@ -113,11 +115,11 @@ const FormatInline = ({ text }: { text: string }) => {
                 }
 
                 // Existing checks for auto-highlighting
-                if (
+                if (!markedOnly && (
                     /^\d+(?:[.,]\d+)?%$/.test(part) ||
                     /^[IVXLCDM]+\..*$/.test(part) ||
                     /^\d+.*$/.test(part)
-                ) {
+                )) {
                     return (
                         <span key={index} className={styles.highlightBadge}>
                             {part}

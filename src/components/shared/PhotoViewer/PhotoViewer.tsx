@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
 import Image from 'next/image'
@@ -17,22 +17,18 @@ import { bilingual } from '@/lib/i18n/config'
 
 const TEXT = bilingual(
     {
-        fullscreen: 'Teljes képernyős nézet',
+        fullscreen: 'Teljes kép',
         loading: 'Betöltés...',
         prev: 'Előző kép',
         next: 'Következő kép',
-        withValues: 'Teljes kép a mért értékekkel',
-        withText: 'Teljes kép és leírás',
         photo: 'Fotó',
         description: 'leírás',
     },
     {
-        fullscreen: 'Full-screen view',
+        fullscreen: 'Full image',
         loading: 'Loading...',
         prev: 'Previous image',
         next: 'Next image',
-        withValues: 'Full image with the measured values',
-        withText: 'Full image and description',
         photo: 'Photo',
         description: 'description',
     },
@@ -72,50 +68,36 @@ interface PhotoViewerProps {
 
 export default function PhotoViewer({ items }: PhotoViewerProps) {
     const t = TEXT[useLocale()]
-    const { currentIndex, next, prev } = usePhotoNavigation({ totalItems: items.length })
+    const rootRef = useRef<HTMLDivElement>(null)
+    const { currentIndex, next, prev } = usePhotoNavigation({ totalItems: items.length, rootRef })
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [sliderPos, setSliderPos] = useState(50)
-    const [isLoading, setIsLoading] = useState(true)
+    /** the slide whose images are in; loading is derived from it, so no reset can get lost between fast clicks */
+    const [loadedSlide, setLoadedSlide] = useState<string | null>(null)
 
-    // Reset loading state when index changes
-    useEffect(() => {
-        setIsLoading(true)
-    }, [currentIndex])
-
-    const handleLoadComplete = () => {
-        setIsLoading(false)
-    }
 
     if (!items || items.length === 0) return null
     const currentItem = items[currentIndex] || items[0]
-    const hasMarks = Boolean(currentItem.overlays && Object.keys(currentItem.overlays).length)
+    // an outgoing slide keeps the handler of its own render, so a late load cannot mark the next slide
+    const slideKey = `${currentIndex}-${currentItem.src}`
+    const isLoading = loadedSlide !== slideKey
+    const handleLoadComplete = () => setLoadedSlide(slideKey)
 
     const displayDescription = currentItem.type === 'comparison' && currentItem.leftDescription && currentItem.rightDescription
         ? (sliderPos >= 50 ? currentItem.leftDescription : currentItem.rightDescription)
         : currentItem.description
 
     return (
-        <div className={styles.container}>
+        <div ref={rootRef} className={styles.container}>
             {/* Main Image Viewer: a click on the photo opens the fullscreen view; keyboard users get the
-                expand button below (the wrapper holds the prev/next buttons, so it can't be a button itself) */}
+                expand button below (the photo holds the slider, a control, so the wrapper can't be a button itself) */}
+            <div className={styles.photoColumn}>
             <div
                 className={styles.imageWrapper}
                 onClick={() => setIsModalOpen(true)}
                 data-preview
                 style={{ aspectRatio: currentItem.aspectRatio }}
             >
-                <button
-                    type="button"
-                    className={styles.expandButton}
-                    onClick={(e) => {
-                        e.stopPropagation()
-                        setIsModalOpen(true)
-                    }}
-                >
-                    <Maximize2 size={16} aria-hidden="true" />
-                    {t.fullscreen}
-                </button>
-
                 {/* Loading Indicator Overlay */}
                 <AnimatePresence>
                     {isLoading && (
@@ -203,6 +185,7 @@ export default function PhotoViewer({ items }: PhotoViewerProps) {
                                         sizes="100vw"
                                         style={{ objectFit: currentItem.objectFit || 'cover' }}
                                         onLoad={handleLoadComplete}
+                                        onError={handleLoadComplete}
                                     />
                                     {currentItem.overlays && (
                                         <ThermalOverlays overlays={currentItem.overlays} />
@@ -226,43 +209,31 @@ export default function PhotoViewer({ items }: PhotoViewerProps) {
                     </motion.div>
                 </AnimatePresence>
 
-                {/* Navigation Overlay */}
-                {/* Bottom Navigation Controls */}
+            </div>
+
+            {/* Control bar under the photo, nothing over it (mockup A: https://claude.ai/artifact/TMqAy81Qnd8CcKiwfVpwfU) */}
+            <div className={styles.controlBar}>
                 {items.length > 1 && (
-                    <div className={styles.bottomControls} onClick={(e) => e.stopPropagation()}>
-                        <button
-                            className={styles.navButton}
-                            onClick={prev}
-                            aria-label={t.prev}
-                        >
-                            <ChevronLeft size={20} />
+                    <div className={styles.pager}>
+                        <button type="button" className={styles.barButton} onClick={prev} aria-label={t.prev}>
+                            <ChevronLeft size={20} aria-hidden="true" />
                         </button>
-
-                        <div className={styles.indicators}>
-                            {items.map((_, idx) => (
-                                <div
-                                    key={idx}
-                                    className={`${styles.indicator} ${idx === currentIndex ? styles.activeIndicator : ''}`}
-                                />
-                            ))}
-                        </div>
-
-                        <button
-                            className={styles.navButton}
-                            onClick={next}
-                            aria-label={t.next}
-                        >
-                            <ChevronRight size={20} />
+                        <span className={styles.count} aria-live="polite">
+                            {currentIndex + 1}<span className={styles.countTotal}> / {items.length}</span>
+                        </span>
+                        <button type="button" className={styles.barButton} onClick={next} aria-label={t.next}>
+                            <ChevronRight size={20} aria-hidden="true" />
                         </button>
                     </div>
                 )}
+                {/* the date part of "Szentkirály, 2026. május 15." */}
+                {currentItem.credit && <span className={styles.barDate}>{currentItem.credit.replace(/^[^,]*, /, '')}</span>}
+                <button type="button" className={styles.expandButton} onClick={() => setIsModalOpen(true)}>
+                    <Maximize2 size={16} aria-hidden="true" />
+                    {t.fullscreen}
+                </button>
             </div>
-
-            {/* Phones: the preview is a clean photo with its title; marks and text are in the fullscreen view */}
-            <button type="button" className={styles.zoomHint} onClick={() => setIsModalOpen(true)}>
-                <Maximize2 size={16} aria-hidden="true" />
-                {hasMarks ? t.withValues : t.withText}
-            </button>
+            </div>
 
             {/* Description Area */}
             {/* Desktop: a fixed-height scroll box, so it takes keyboard focus to be scrolled */}

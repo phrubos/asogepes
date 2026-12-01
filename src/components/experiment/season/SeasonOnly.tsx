@@ -3,6 +3,7 @@
 import { useSeason } from './SeasonContext'
 import { ArrowUp } from 'lucide-react'
 import { useScrollNav } from '@/components/shared/ScrollLayout'
+import CropIcon, { type Crop } from '../CropIcon'
 import styles from './SeasonOnly.module.css'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
@@ -37,13 +38,14 @@ export function yearAdj(y: number): string {
  * selected season has no data here, instead of showing an empty chart.
  * `missingNote` replaces the default text, e.g. for photos: (year) => `a ${yearAdj(year)} fotók még nincsenek fent`
  */
-export default function SeasonOnly({ years, missingNote }: { years: number[]; missingNote?: (year: number) => string }) {
+export default function SeasonOnly({ years, missingNote, crop }: { crop?: Crop; years: number[]; missingNote?: (year: number) => string }) {
   const { year } = useSeason()
   const t = TEXT[useLocale()]
   const missing = !years.includes(year)
   const shown = years
   return (
     <p className={styles.only}>
+      {crop && <CropIcon crop={crop} size={20} className={styles.crop} />}
       <span className={styles.label}>{t.year}</span>
       <span className={styles.year}>{shown.join(', ')}</span>
       {missing && <span className={styles.note}> · {missingNote ? missingNote(year) : t.notHere(year)}</span>}
@@ -55,13 +57,14 @@ export default function SeasonOnly({ years, missingNote }: { years: number[]; mi
  * The selected season of a multi-season block, as plain text, plus a link up to the site's one
  * ÉV switch (in Helyszín adatok, `switchAt`) instead of a second, third switch per site.
  */
-export function SeasonLabel({ switchAt }: { switchAt: string }) {
+export function SeasonLabel({ switchAt, crop }: { switchAt: string; crop?: Crop }) {
   const { year, years, siteYears = years } = useSeason()
   const t = TEXT[useLocale()]
   const { scrollToSection } = useScrollNav()
   // "másik év" leads up to the chapter's ÉV switch
   return (
     <p className={styles.only}>
+      {crop && <CropIcon crop={crop} size={20} className={styles.crop} />}
       <span className={styles.label}>{t.year}</span>
       <span className={styles.year}>{year}</span>
       {siteYears.length > 1 && (

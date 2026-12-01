@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { motion } from 'framer-motion'
 import { MapPin } from 'lucide-react'
 import { lakitelekSoilLife as SITE } from '@/lib/seasons'
@@ -30,8 +30,6 @@ const avgHi = Math.max(...avgs.slice(0, n - 1))
 const fell = P.filter((p) => p.values[n - 1] < p.values[n - 2]).length
 const deepIndex = P.findIndex((p) => p.role === 'deep')
 const deep = deepIndex >= 0 ? P[deepIndex] : null
-const deepLow = deep ? site.samples.filter((_, j) => P.filter((p) => p.values[j] < deep.values[j]).length <= 1).length : 0
-const deepLowest = deep ? P.every((p) => p.values[n - 1] >= deep.values[n - 1]) : false
 /** April → July, % per parcel */
 const dropPct = P.map((p) => Math.round((1 - p.values[n - 1] / p.values[n - 2]) * 100))
 /** ploughed parcels (IV–VII): the most disturbed */
@@ -39,8 +37,10 @@ const ploughed = P.map((p, i) => (/szántás/i.test(p.name) ? i : -1)).filter((i
 const calm = P.map((_, i) => i).filter((i) => !ploughed.includes(i))
 const pctRange = (ix: number[]) => `${Math.min(...ix.map((i) => dropPct[i]))}–${Math.max(...ix.map((i) => dropPct[i]))}`
 const biggestDrop = ploughed.reduce((b, i) => (dropPct[i] > dropPct[b] ? i : b), ploughed[0] ?? 0)
+/** one colour per plot, kept apart on the dark ground (the mean is cream) */
+const COLORS = ['#e8c14e', '#e0793a', '#8fc05a', '#d9534f', '#d08fc8', '#4fb39b', '#b08a5e']
 const nums = (ix: number[]) => `${P[ix[0]].num.replace('.', '')}–${P[ix[ix.length - 1]].num}`
-/** July: the parcels still above 300 µgC/g, and the highest of them */
+/** July: the parcels still above 300 µg C/g, and the highest of them */
 const keep = P.map((p, i) => (p.values[n - 1] > 300 ? i : -1)).filter((i) => i >= 0)
 const julyTop = P.reduce((b, p, i) => (p.values[n - 1] > P[b].values[n - 1] ? i : b), 0)
 const keepNames = (en: boolean) => keep.map((i) => (en ? P[i].num.replace('.', '') : P[i].num)).join(en ? ' and ' : ' és a ')
@@ -53,7 +53,7 @@ const en2 = (v: number) => v.toFixed(2)
 
 const CHAPTERS_HU = [
   {
-    title: 'A 4. mérésre nagyot esett',
+    title: 'A második év végére a szén értéke nagyot csökkent',
     body:
       `Az első három mérés átlaga ${r0(Math.min(...avgs.slice(0, n - 1)))}–${r0(avgHi)} ${site.unit} volt, a 4. mérésen (${lowerDate(n - 1)}) ${r0(avgs[n - 1])}: ` +
       `${fell === P.length ? `mind a ${P.length}` : fell} parcellán kevesebb, mint áprilisban. Ez az aszályos évnek köszönhető.`,
@@ -61,22 +61,19 @@ const CHAPTERS_HU = [
   {
     title: 'A legbolygatottabb parcellákon csökkent a legjobban',
     body:
-      `Áprilistól júliusig a szántott ${nums(ploughed)} parcellán ${pctRange(ploughed)} %-kal csökkent az élő szén, a többin ${pctRange(calm)} %-kal. ` +
-      `A IV. és az V. is bolygatott: ott is volt szántás, csak az V.-en nem volt lazítás.`,
+      `Áprilistól júliusig a szántott ${nums(ploughed)} parcellán ${pctRange(ploughed)} %-kal csökkent az élő szén, a többin ${pctRange(calm)} %-kal.`,
   },
   {
     title: deep ? `A mélyásógépes ${deep.num} a legoxidatívabb` : 'A mélyásógép',
     body:
-      'Itt jutottak a mikroorganizmusok a legtöbb levegőhöz, oxigénhez.' +
-      (deep && deepLow === n ? ` Az ${deep.num} parcella mind a ${n} mérésnél az alsó kettő között volt` : '') +
-      (deep && deepLowest ? `, a 4. mérésen itt volt a legkevesebb (${r0(deep.values[n - 1])} ${site.unit}).` : '.'),
+      'Itt jutottak a mikroorganizmusok a legtöbb levegőhöz, oxigénhez. Az I. parcella értékei 2026-ban kiugróan alacsonyak voltak.',
   },
   {
     title: `A ${keepNames(false)} 300 fölött maradt`,
     body:
-      `A 4. mérésen csak itt maradt 300 ${site.unit} fölött az élő szén, a legkevésbé bolygatott ${P[julyTop].num} parcellán a legtöbb (${r0(P[julyTop].values[n - 1])}). ` +
-      'Itt nem volt a legmarkánsabb pórusnövelő lépések egyike sem (szántás, mélyásógép, kombinátorozás). Kevesebb a pórustérfogat, konszolidáltabb a közeg: ' +
-      'az élő biomassza kicsit konzerválódhatott, aktívabb mikrobiális élet maradhatott. A csökkenés iránya ugyanaz, csak kisebb.',
+      `A második évben csak a ${keepNames(false)} parcella értékei maradtak 300 ${site.unit} fölött. Ezek a legkevésbé bolygatott talajú parcellák. ` +
+      'Itt nem alkalmaztunk markáns pórusnövelő művelési lépéseket (szántás, mélyásógép, kombinátorozás). Így kevesebb a pórustérfogat, konszolidáltabb a közeg: ' +
+      'az élő biomassza némileg konzerválódhat. A változás trendje ezen a 2 parcellán is a csökkenés, csak kisebb mértékben.',
   },
   {
     title: 'Gomba és baktérium',
@@ -85,11 +82,11 @@ const CHAPTERS_HU = [
       `A szám azt mutatja, mennyi gombaszén jut egy egység baktériumszénre. 2025 májusától 2026 áprilisáig a ${P.length} parcella átlaga ` +
       `${hu2(Math.min(...fbEarly))} és ${hu2(Math.max(...fbEarly))} között mozgott, júliusra ${hu2(fbAvgs[n - 1])}-re esett, és ` +
       `${fbFell === P.length ? `mind a ${P.length}` : fbFell} parcellán kisebb lett, mint áprilisban. ` +
-      'A gombák a bolygatást és a kiszáradást rosszabbul viselik, mint a baktériumok, ezért a magasabb arány a nyugodtabb, stabilabb talajra jellemző.',
+      'A gombák a bolygatást és a kiszáradást rosszabbul viselik, mint a baktériumok, ezért a magasabb gomba arány a stabilabb talajra jellemző.',
   },
   {
-    title: 'Kövess egy parcellát',
-    body: `Válassz parcellát a diagram alatt, és végigkövetheted a ${n} mérésen.`,
+    title: 'Kövesd a parcellákat',
+    body: `Válassz parcellákat a diagram alatt, és végigkövetheted a ${n} mérés eredményét.`,
   },
 ]
 
@@ -97,7 +94,7 @@ const CHAPTERS_HU = [
 
 const CHAPTERS_EN = [
   {
-    title: 'A big fall at the 4th measurement',
+    title: 'By the end of the second year the carbon value had fallen sharply',
     body:
       `The first three measurements averaged ${r0(Math.min(...avgs.slice(0, n - 1)))}–${r0(avgHi)} ${site.unit}, in ${lowerDate(n - 1, 'en')} ${r0(avgs[n - 1])}: ` +
       `${fell === P.length ? `all ${P.length}` : fell} plots had less than in April. This is down to the drought year.`,
@@ -105,22 +102,19 @@ const CHAPTERS_EN = [
   {
     title: 'It fell most on the most disturbed plots',
     body:
-      `From April to July, living carbon fell by ${pctRange(ploughed)}% on the ploughed plots ${nums(ploughed).replace(/\./g, '')} and by ${pctRange(calm)}% on the others. ` +
-      'Plots IV and V were disturbed too: they were also ploughed, only V was not subsoiled.',
+      `From April to July, living carbon fell by ${pctRange(ploughed)}% on the ploughed plots ${nums(ploughed).replace(/\./g, '')} and by ${pctRange(calm)}% on the others.`,
   },
   {
     title: deep ? `Deep-spaded plot ${deep.num.replace('.', '')} is the most oxidative` : 'The deep spading machine',
     body:
-      'Here the microorganisms got the most air and oxygen.' +
-      (deep && deepLow === n ? ` Plot ${deep.num.replace('.', '')} was among the lowest two at all ${n} measurements` : '') +
-      (deep && deepLowest ? `, and in ${lowerDate(n - 1, 'en')} it had the least (${r0(deep.values[n - 1])} ${site.unit}).` : '.'),
+      'Here the microorganisms got the most air and oxygen. In 2026 the values of plot I were strikingly low.',
   },
   {
     title: `Plots ${keepNames(true)} stayed above 300`,
     body:
-      `At the 4th measurement only these kept more than 300 ${site.unit}; the least disturbed plot ${P[julyTop].num.replace('.', '')} kept the most (${r0(P[julyTop].values[n - 1])}). ` +
-      'None of the strongest pore-enlarging steps (ploughing, deep spading, combination cultivation) was done here. With less pore volume the soil is more consolidated: ' +
-      'the living biomass may have been conserved a little, and more active microbial life could remain. The fall goes the same way, only less.',
+      `In the second year only plots ${keepNames(true)} stayed above 300 ${site.unit}. These are the plots with the least disturbed soil. ` +
+      'We used no strong pore-enlarging tillage step here (ploughing, deep spading, combination cultivation). So there is less pore volume and the soil is more consolidated: ' +
+      'the living biomass may be conserved to some extent. The trend on these 2 plots is a fall too, only a smaller one.',
   },
   {
     title: 'Fungi and bacteria',
@@ -128,14 +122,16 @@ const CHAPTERS_EN = [
       `The figure shows how much fungal carbon there is per unit of bacterial carbon. From May 2025 to April 2026 the mean of the ${P.length} plots ` +
       `stayed between ${en2(Math.min(...fbEarly))} and ${en2(Math.max(...fbEarly))}; by July it fell to ${en2(fbAvgs[n - 1])}, ` +
       `and ${fbFell === P.length ? `all ${P.length}` : fbFell} plots were lower than in April. ` +
-      'Fungi cope worse with disturbance and drying out than bacteria, so a higher ratio marks a calmer, more stable soil.',
+      'Fungi cope worse with disturbance and drying out than bacteria, so a higher share of fungi marks a more stable soil.',
   },
   {
-    title: 'Follow one plot',
-    body: `Choose a plot under the chart and follow it through the ${n} measurements.`,
+    title: 'Follow the plots',
+    body: `Choose plots under the chart and follow the results of the ${n} measurements.`,
   },
 ]
 
+/** the plots a step opens with (the reader can switch any of them on and off); the first and the last show the mean only */
+const PRESET: Record<number, number[]> = { 2: ploughed, 3: deep ? [deepIndex] : [], 4: keep }
 const CHAPTERS = { hu: CHAPTERS_HU, en: CHAPTERS_EN }
 
 export default function LakitelekSoilLifePage() {
@@ -146,21 +142,25 @@ export default function LakitelekSoilLifePage() {
   const ch = CHAPTERS[locale]
   const num = (p: { num: string }) => (en ? `plot ${p.num.replace('.', '')}` : `${p.num} parcella`)
   const [step, setStep] = useState(1)
-  const [sel, setSel] = useState<number | null>(null)
+  /** the plots shown */
+  const [shown, setShown] = useState<number[]>([])
   const last = ch.length
   const FB = last - 1
   const fbMode = step === FB
   /** value tooltips on the parcel dots (the chosen parcel's dots carry labels, they get none) */
   const { tip, setTip, bind } = usePointTip()
   const onStep = (s: number) => {
-    setSel(null)
+    setShown(PRESET[s] ?? [])
     setTip(null)
     setStep(s)
   }
   const pick = (i: number) => {
     setTip(null)
-    setStep(last)
-    setSel(step === last && sel === i ? null : i)
+    setShown((cur) => (cur.includes(i) ? cur.filter((k) => k !== i) : [...cur, i].sort((a, b) => a - b)))
+  }
+  const pickAll = () => {
+    setTip(null)
+    setShown(shown.length === P.length ? [] : P.map((_, i) => i))
   }
 
   // Phones get a narrower drawing so the type stays at least 12px
@@ -184,25 +184,12 @@ export default function LakitelekSoilLifePage() {
   const Yf = (v: number) => yBot - ((v - 0.2) / (1.3 - 0.2)) * PH
   const Y = Yc
   const xs = site.samples.map((s) => X(s.iso))
-  const jitter = phone ? 6 : 9
+  // a step of the dots sideways: two plots may share a value
+  const jitter = phone ? 3 : 4
   const at = (i: number, j: number) => ({ x: xs[j] + (i - 3) * jitter, y: fbMode ? Yf(P[i].fb[j]) : Yc(P[i].values[j]) })
-
-  /** traced parcels: the deep-spaded one (3), the two above 300 (4), the chosen one (last) */
-  const traced: number[] = step === last ? (sel === null ? [] : [sel]) : step === 3 && deep ? [deepIndex] : step === 4 ? keep : []
-  const lit = (i: number, j: number) => {
-    switch (step) {
-      case 1: return j === n - 1 ? 0.9 : 0.3
-      case 2: return j >= n - 2 ? (ploughed.includes(i) ? 1 : 0.3) : 0.1
-      case 3: return i === deepIndex ? 1 : 0.16
-      case 4: return keep.includes(i) ? 1 : 0.16
-      case FB: return j >= n - 2 ? 1 : 0.4
-      default: return sel === null || sel === i ? 1 : 0.18
-    }
-  }
 
   // phones: callouts stay inside the plot, above the date labels (they ran into ÁPR. / JÚL.)
   const box = { fs: FS, w: W, h: phone ? yBot + 4 : H }
-  const d0 = at(biggestDrop, n - 2)
   const d1 = at(biggestDrop, n - 1)
   const kTop = at(julyTop, n - 1)
   // callouts sit in the empty band at the bottom of the plot (below every 2026 dot, above the month labels):
@@ -212,9 +199,9 @@ export default function LakitelekSoilLifePage() {
   const subOf = (t: string) => (phone ? undefined : t)
   const callout = [
     <Callout key="1" {...box} x={xs[n - 1]} y={Y(avgs[n - 1])} side="left" dy={low - Y(avgs[n - 1])} main={`${r0(avgs[n - 2])} → ${r0(avgs[n - 1])}`} sub={subOf(en ? 'mean, April → July' : 'átlag, ápr. → júl.')} delay={800} />,
-    <Callout key="2" {...box} x={d1.x} y={d1.y} side="left" dy={low - d1.y} main={`−${dropPct[biggestDrop]} %`} sub={subOf(en ? `plot ${P[biggestDrop].num.replace('.', '')}, April → July` : `${num(P[biggestDrop])}, ápr. → júl.`)} delay={700} />,
-    deep ? <Callout key="3" {...box} x={at(deepIndex, n - 1).x} y={at(deepIndex, n - 1).y} side="left" dy={low - at(deepIndex, n - 1).y} main={`${r0(deep.values[n - 1])} ${site.unit}`} sub={subOf(en ? `plot ${deep.num.replace('.', '')}, deep spading, least in July` : `${num(deep)}, mélyásógép, júliusban a legkevesebb`)} delay={600} /> : null,
-    <Callout key="4" {...box} x={kTop.x} y={kTop.y} side="left" dy={low - kTop.y} main={`${r0(P[julyTop].values[n - 1])} ${site.unit}`} sub={subOf(en ? `plot ${P[julyTop].num.replace('.', '')}, least disturbed` : `${num(P[julyTop])}, legkevésbé bolygatott`)} delay={700} />,
+    !shown.includes(biggestDrop) ? null : <Callout key="2" {...box} x={d1.x} y={d1.y} side="left" dy={low - d1.y} main={`−${dropPct[biggestDrop]} %`} sub={subOf(en ? `plot ${P[biggestDrop].num.replace('.', '')}, April → July` : `${num(P[biggestDrop])}, ápr. → júl.`)} delay={700} />,
+    deep && shown.includes(deepIndex) ? <Callout key="3" {...box} x={at(deepIndex, n - 1).x} y={at(deepIndex, n - 1).y} side="left" dy={low - at(deepIndex, n - 1).y} main={`${r0(deep.values[n - 1])} ${site.unit}`} sub={subOf(en ? `plot ${deep.num.replace('.', '')}, deep spading, least in July` : `${num(deep)}, mélyásógép, júliusban a legkevesebb`)} delay={600} /> : null,
+    !shown.includes(julyTop) ? null : <Callout key="4" {...box} x={kTop.x} y={kTop.y} side="left" dy={low - kTop.y} main={`${r0(P[julyTop].values[n - 1])} ${site.unit}`} sub={subOf(en ? `plot ${P[julyTop].num.replace('.', '')}, least disturbed` : `${num(P[julyTop])}, legkevésbé bolygatott`)} delay={700} />,
     null,
     null,
   ][step - 1]
@@ -255,7 +242,7 @@ export default function LakitelekSoilLifePage() {
         points={avgs.map((a, j) => `${xs[j].toFixed(1)},${Y(a).toFixed(1)}`).join(' ')}
         pathLength={1}
         className={`${own.avgLine} ${own.drawn}`}
-        style={{ opacity: step === 1 ? 1 : !fbMode ? 0.3 : 0 }}
+        style={{ opacity: fbMode ? 0 : shown.length ? 0.6 : 1 }}
       />
 
       {/* Fungi : bacteria, the mean of the parcels at each date */}
@@ -264,52 +251,29 @@ export default function LakitelekSoilLifePage() {
           <polyline points={fbAvgs.map((a, j) => `${xs[j].toFixed(1)},${Yf(a).toFixed(1)}`).join(' ')} pathLength={1} className={`${own.avgLine} ${own.drawn}`} />
         </g>
       )}
-      <g className={storyStyles.focus} style={{ opacity: step === 1 ? 1 : 0 }} aria-hidden="true">
+      <g className={storyStyles.focus} style={{ opacity: fbMode ? 0 : shown.length ? 0.6 : 1 }} aria-hidden="true">
         {avgs.map((a, j) => (
           <g key={j}>
             <circle cx={xs[j]} cy={Y(a)} r={4.5} className={own.avgDot} />
-            {j < n - 1 && <text x={xs[j]} y={Y(a) - 12} fontSize={FS - 1} textAnchor="middle" className={own.label}>{r0(a)}</text>}
+            {shown.length === 0 && (step !== 1 || j < n - 1) && <text x={j < n - 1 ? xs[j] : xs[j] + 10} y={j < n - 1 ? Y(a) - 12 : Y(a) + 5} fontSize={FS - 1} textAnchor={j < n - 1 ? 'middle' : 'start'} className={own.label}>{r0(a)}</text>}
           </g>
         ))}
       </g>
 
-      {/* April → July, one line per parcel, the ploughed ones strong; drawn again each time the chapter opens */}
-      {step === 2 && (
-        <g className={own.drops} aria-hidden="true">
-          {P.map((p, i) => {
-            const a = at(i, n - 2)
-            const b = at(i, n - 1)
-            return (
-              <line
-                key={p.num}
-                x1={a.x}
-                y1={a.y}
-                x2={b.x}
-                y2={b.y}
-                pathLength={1}
-                className={`${own.drop} ${p.role === 'other' ? own.dropOther : ''}`}
-                style={{ animationDelay: `${150 + i * 90}ms`, opacity: ploughed.includes(i) ? 1 : 0.3 }}
-              />
-            )
-          })}
+      {/* The chosen plots: a line and four dots each, in the plot's colour; a newly switched-on line draws itself */}
+      {shown.map((i) => (
+        <g key={`${fbMode}-${i}`} aria-hidden="true">
+          <polyline
+            points={P[i].values.map((_, j) => `${at(i, j).x.toFixed(1)},${at(i, j).y.toFixed(1)}`).join(' ')}
+            pathLength={1}
+            className={own.trace}
+            style={{ stroke: COLORS[i] }}
+          />
+          {P[i].values.map((_, j) => (
+            <circle key={j} cx={at(i, j).x} cy={at(i, j).y} r={phone ? 5 : 6} className={own.dot} style={{ fill: COLORS[i] }} />
+          ))}
         </g>
-      )}
-
-      {P.map((p, i) =>
-        p.values.map((_, j) => {
-          const a = at(i, j)
-          return (
-            <circle
-              key={`${p.num}-${j}`}
-              cx={a.x}
-              cy={a.y}
-              r={phone ? 5.5 : 6.5}
-              className={`${own.dot} ${own[p.role]} ${storyStyles.focus}`}
-              style={{ opacity: lit(i, j) }}
-            />
-          )
-        })
-      )}
+      ))}
 
       {/* Fungi : bacteria mean: a cream marker on the line (above the parcel dots, one of them sits on it),
           the values in one row along the bottom of the plot where no dot reaches (labels above the line ran into the dots) */}
@@ -335,42 +299,29 @@ export default function LakitelekSoilLifePage() {
         </g>
       )}
 
-      {/* hit areas over the dots: the dots sit 9 px apart, so the area is the dot itself */}
-      {P.map((p, i) =>
-        step === last && traced.includes(i)
-          ? null
-          : p.values.map((v, j) => {
-              const a = at(i, j)
-              const s = site.samples[j]
-              const value = fbMode ? `${en ? en2(p.fb[j]) : hu2(p.fb[j])} : 1` : `${r0(v)} ${site.unit}`
-              return (
-                <PointHit
-                  key={`hit-${p.num}-${j}`}
-                  x={a.x}
-                  y={a.y}
-                  fs={FS}
-                  r={phone ? 5.5 : 6.5}
-                  {...bind({ x: a.x, y: a.y, main: value, sub: `${num(p)} · ${en ? `${monthName(s.date, locale)} ${s.iso.slice(0, 4)}` : `${s.iso.slice(0, 4)}. ${monthLower(s.date)}`}`, grey: p.role === 'other' })}
-                />
-              )
-            })
+      {/* hit areas over the dots; a plot shown alone carries its values as text */}
+      {shown.map((i) =>
+        P[i].values.map((v, j) => {
+          const p = P[i]
+          const a = at(i, j)
+          const s = site.samples[j]
+          const value = fbMode ? `${en ? en2(p.fb[j]) : hu2(p.fb[j])} : 1` : `${r0(v)} ${site.unit}`
+          return shown.length === 1 && !callout && !fbMode ? (
+            <text key={`v-${i}-${j}`} x={a.x} y={a.y - 14} fontSize={FS} textAnchor="middle" className={`${own.label} ${own.labelIn}`} style={{ animationDelay: `${300 + j * 120}ms` }}>
+              {r0(v)}
+            </text>
+          ) : (
+            <PointHit
+              key={`hit-${i}-${j}`}
+              x={a.x}
+              y={a.y}
+              fs={FS}
+              r={phone ? 8 : 9}
+              {...bind({ x: a.x, y: a.y, main: value, sub: `${num(p)} · ${en ? `${monthName(s.date, locale)} ${s.iso.slice(0, 4)}` : `${s.iso.slice(0, 4)}. ${monthLower(s.date)}`}` })}
+            />
+          )
+        }),
       )}
-
-      {traced.map((t) => (
-        <g key={`trace-${step}-${t}`} aria-hidden="true">
-          <polyline
-            points={P[t].values.map((_, j) => `${at(t, j).x.toFixed(1)},${at(t, j).y.toFixed(1)}`).join(' ')}
-            pathLength={1}
-            className={`${own.trace} ${P[t].role === 'other' ? own.traceOther : ''}`}
-          />
-          {step === last &&
-            P[t].values.map((v, j) => (
-              <text key={j} x={at(t, j).x} y={at(t, j).y - 14} fontSize={FS} textAnchor="middle" className={`${own.label} ${own.labelIn}`} style={{ animationDelay: `${300 + j * 120}ms` }}>
-                {r0(v)}
-              </text>
-            ))}
-        </g>
-      ))}
 
       <g key={step}>{callout}</g>
 
@@ -389,33 +340,28 @@ export default function LakitelekSoilLifePage() {
 
   const footer = (
     <>
-      <div className={own.picker} role="group" aria-label={en ? 'Highlight a plot' : 'Parcella kiemelése'}>
-        <span className={own.pickerLabel}>{en ? 'Plot' : 'Parcella'}</span>
-        {P.map((p, i) => {
-          const on = step === last && sel === i
-          return (
-            <button
-              key={p.num}
-              type="button"
-              className={`${own.pick} ${on ? own.pickOn : ''}`}
-              aria-pressed={on}
-              aria-label={`${p.num} ${site.parcels[i]?.name ?? p.name}`}
-              onClick={() => pick(i)}
-            >
-              {p.num.replace('.', '')}
-            </button>
-          )
-        })}
-        <span className={own.pickName} aria-live="polite">
-          {step === last && sel !== null ? site.parcels[sel].name : ''}
-        </span>
+      <div className={own.picker} role="group" aria-label={en ? 'Plots shown' : 'Megjelenített parcellák'}>
+        <span className={own.pickerLabel}>{en ? 'Plots' : 'Parcellák'}</span>
+        {P.map((p, i) => (
+          <button
+            key={p.num}
+            type="button"
+            className={`${own.pick} ${own.pickColor} ${shown.includes(i) ? own.pickShown : ''}`}
+            style={{ '--plot': COLORS[i] } as CSSProperties}
+            aria-pressed={shown.includes(i)}
+            aria-label={`${p.num} ${site.parcels[i]?.name ?? p.name}`}
+            title={site.parcels[i]?.name ?? p.name}
+            onClick={() => pick(i)}
+          >
+            {p.num.replace('.', '')}
+          </button>
+        ))}
+        <button type="button" className={`${own.pick} ${own.pickAll} ${shown.length === P.length ? own.pickOn : ''}`} aria-pressed={shown.length === P.length} onClick={pickAll}>
+          {en ? 'All' : 'Mind'}
+        </button>
       </div>
       <ul className={own.legend}>
-        <li><span className={`${own.key} ${own.spade}`} />{en ? 'spading machine' : 'ásógéppel'}</li>
-        <li><span className={`${own.key} ${own.deep}`} />{en ? 'deep spading machine' : 'mélyásógép'}</li>
-        <li><span className={`${own.key} ${own.other}`} />{en ? 'no spading machine' : 'ásógép nélkül'}</li>
         <li><span className={own.keyLine} />{en ? `mean of the ${P.length} plots` : `a ${P.length} parcella átlaga`}</li>
-        <li className={own.note}>{site.note}</li>
       </ul>
     </>
   )

@@ -5,7 +5,7 @@
     display: flex;
     flex-direction: column;
     position: relative;
-    padding: var(--space-xl) var(--space-2xl) 0;
+    padding: 0 var(--space-2xl);
     margin-top: 0;
     /* Lift content */
     /* overflow: hidden; - Removed to allow card overlay expansion */
@@ -54,8 +54,8 @@
     display: flex;
     justify-content: flex-start;
     align-items: flex-start;
-    /* Anchored to top to prevent jumping when right col grows */
-    padding-top: var(--space-4xl);
+    /* Anchored to top to prevent jumping when right col grows; the section heading is above, so no offset */
+    padding-top: 0;
     height: auto;
     /* Let content drive height */
     /* Removed margin-top */
@@ -295,24 +295,10 @@
     }
 }
 
-/* Stacked layout (one column): the title heads the picture instead of the cards below the quote */
-.imageHeading {
-    display: none;
-}
-
 @media (max-width: 1200px) {
     .imageColumn {
         flex-direction: column;
         gap: 12px;
-    }
-
-    .imageHeading {
-        display: inline-block;
-        margin: 0;
-    }
-
-    .cardsHeading {
-        display: none;
     }
 }
 

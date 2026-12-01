@@ -61,11 +61,6 @@ export default function BeforeAfterSlider({
         }
     }, [leftImage, rightImage, onLoad])
 
-    // Reset loaded state when images change
-    useEffect(() => {
-        loadedImagesRef.current.clear()
-    }, [leftImage, rightImage])
-
     // Notify parent of slider position changes
     useEffect(() => {
         if (onSliderChange) {
@@ -342,6 +337,7 @@ export default function BeforeAfterSlider({
                             handleImageLoad(e)
                             handleImageLoaded(rightImage)
                         }}
+                        onError={() => handleImageLoaded(rightImage)}
                     />
 
                     {/* Right Overlays */}
@@ -455,6 +451,7 @@ export default function BeforeAfterSlider({
                         priority
                         sizes={sizes}
                         onLoad={() => handleImageLoaded(leftImage)}
+                        onError={() => handleImageLoaded(leftImage)}
                     />
 
                     {/* Left Overlays */}

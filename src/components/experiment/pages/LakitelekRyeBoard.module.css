@@ -25,15 +25,6 @@
   min-width: 0;
 }
 
-.title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-h3);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--color-white);
-}
-
 .lead {
   margin: 0;
   max-width: 44rem;
@@ -398,6 +389,7 @@
 }
 
 .zNum {
+  white-space: nowrap;
   font-family: var(--font-display);
   font-size: var(--text-7xl);
   font-weight: 700;
@@ -472,6 +464,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: center;
   column-gap: var(--space-sm);
   font-family: var(--font-mono, monospace);
   font-size: var(--text-lg);
@@ -481,33 +474,6 @@
 
 .name.gold {
   color: var(--color-gold-light);
-}
-
-.short {
-  font-family: var(--font-inter, sans-serif);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: #a89c8c;
-}
-
-.bar {
-  display: block;
-  height: 8px;
-  margin-top: 2px;
-  border-radius: var(--radius-sm);
-  background: #8a8178;
-}
-
-.barGold {
-  background: var(--color-gold);
-}
-
-.nums {
-  margin-top: -4px;
-  font-family: var(--font-mono, monospace);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: #d9cfc0;
 }
 
 .axis {
@@ -543,12 +509,6 @@
 
 .axisDown {
   top: calc(70.5% + 22px);
-}
-
-.axisNums {
-  top: calc(100% + 34px);
-  white-space: normal !important;
-  line-height: 1.4;
 }
 
 /* ---------- Card for the chosen parcel ---------- */
@@ -727,14 +687,10 @@
 }
 
 .ovShoot {
-  stroke: #d9cfc0;
+  stroke: var(--color-gold-light);
   stroke-width: 2.5;
   stroke-dasharray: 10 7;
   stroke-linecap: round;
-}
-
-.ovShoot.ovGold {
-  stroke: var(--color-gold-light);
 }
 
 .ovRoot {
@@ -782,10 +738,6 @@
     flex-direction: column;
     align-items: stretch;
     gap: var(--space-md);
-  }
-
-  .title {
-    font-size: var(--text-3xl);
   }
 
   .lead {

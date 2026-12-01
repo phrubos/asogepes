@@ -5,8 +5,7 @@
 
 /* Header */
 .header {
-  text-align: center;
-  margin-bottom: var(--space-2xl);
+  margin-bottom: 0;
 }
 
 /* Comparison Grid */
@@ -86,19 +85,6 @@
   color: white;
 }
 
-.pillBadge {
-  display: inline-block;
-  padding: var(--space-sm) var(--space-md);
-  background: rgba(212, 168, 75, 0.1);
-  border: 1px solid rgba(212, 168, 75, 0.3);
-  border-radius: var(--radius-pill);
-  color: var(--color-gold);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  backdrop-filter: blur(4px);
-}
 
 /* Visual Container */
 .visualContainer {
@@ -328,15 +314,8 @@
 
   /* Header Compact */
   .header {
-    margin-bottom: var(--space-xs);
+    margin-bottom: 0;
     flex-shrink: 0;
-  }
-
-  /* Compact description */
-  .header p {
-    font-size: var(--text-xs) !important;
-    padding: var(--space-xs) 0.6rem !important;
-    margin-bottom: 0 !important;
   }
 
   /* Grid Compact - flex: 1 to fill available space */
@@ -445,12 +424,7 @@
   /* Header visible but compact */
   .header {
     display: block;
-    margin-bottom: 0.1rem;
-  }
-
-  .header p {
-    font-size: var(--text-xs) !important;
-    padding: 0.15rem var(--space-sm) !important;
+    margin-bottom: 0;
   }
 
   .soilSvg {
@@ -481,7 +455,7 @@
   }
 
   .header {
-    margin-bottom: var(--space-lg);
+    margin-bottom: 0;
   }
 }
 
@@ -496,6 +470,6 @@
 @media (max-width: 1024px) {
   .header {
     text-align: left;
-    margin-bottom: 12px;
+    margin-bottom: 0;
   }
 }

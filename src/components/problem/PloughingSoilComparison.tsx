@@ -4,14 +4,15 @@ import { useState, useMemo, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { X, Check, Droplets, Bug, Sprout } from 'lucide-react'
 import styles from './PloughingSoilComparison.module.css'
+import SectionTitle from './SectionTitle'
 import PloughedSoilSVG from './visualizations/PloughedSoilSVG'
 import { useLoopActive } from '@/hooks/useLoopActive'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual, localize } from '@/lib/i18n/config'
 
 const TEXT = bilingual(
-  { noPan: 'NINCS EKETALP ✓', heading: 'TALAJSZELVÉNY ÖSSZEHASONLÍTÁS', ploughed: 'Szántott talaj', spaded: 'Ásógépezett talaj' },
-  { noPan: 'NO PLOUGH PAN ✓', heading: 'SOIL PROFILE COMPARISON', ploughed: 'Ploughed soil', spaded: 'Spaded soil' },
+  { noPan: 'NINCS EKETALP ✓', badge: 'Összehasonlítás', heading: 'Szántott vs. ásógépezett talaj', ploughed: 'Szántott talaj', spaded: 'Ásógépezett talaj' },
+  { noPan: 'NO PLOUGH PAN ✓', badge: 'Comparison', heading: 'Ploughed vs. spaded soil', ploughed: 'Ploughed soil', spaded: 'Spaded soil' },
 )
 
 // Determinisztikus random generátor
@@ -23,18 +24,18 @@ const seededRandom = (seed: number) => {
 
 // Szántott talaj problémái
 const ploughedProblems = [
-  { icon: Sprout, text: 'Eketalp képződik', detail: '25-30 cm mélységben', en: { text: 'A plough pan forms', detail: 'at a depth of 25–30 cm' } },
-  { icon: Sprout, text: 'A gyökérzet fejlődése korlátozott', detail: 'Nem jut át a tömör rétegen', en: { text: 'Root growth is restricted', detail: 'Roots cannot get through the compacted layer' } },
-  { icon: Droplets, text: 'A víz mélyebre jutása korlátozott', detail: 'Pangóvíz vagy felszíni elfolyás', en: { text: 'Water cannot move deeper', detail: 'Waterlogging or surface run-off' } },
-  { icon: Bug, text: 'A talajélet károsodik', detail: 'Rétegek felcserélődése', en: { text: 'Soil life is harmed', detail: 'Soil layers are inverted' } },
+  { icon: Sprout, text: 'Eketalp képződik.', detail: '25-30 cm mélységben', en: { text: 'A plough pan forms.', detail: 'at a depth of 25–30 cm' } },
+  { icon: Sprout, text: 'A gyökérzet fejlődése korlátozott.', detail: 'Nem jut át a tömör rétegen', en: { text: 'Root growth is restricted.', detail: 'Roots cannot get through the compacted layer' } },
+  { icon: Droplets, text: 'A víz mélyebre jutása korlátozott.', detail: 'Pangóvíz vagy felszíni elfolyás', en: { text: 'Water cannot move deeper.', detail: 'Waterlogging or surface run-off' } },
+  { icon: Bug, text: 'A talajélet károsodik.', detail: 'Rétegek felcserélődése', en: { text: 'Soil life is harmed.', detail: 'Soil layers are inverted' } },
 ]
 
 // Ásógépezett talaj előnyei
 const spadedBenefits = [
-  { icon: Sprout, text: 'Egyenletesen laza szerkezet alakul ki', detail: '0-45 cm mélységig', en: { text: 'An evenly loose structure forms', detail: 'down to 45 cm' } },
-  { icon: Sprout, text: 'A gyökerek szabadon fejlődnek', detail: 'Nincs akadály', en: { text: 'Roots grow freely', detail: 'No barrier' } },
-  { icon: Droplets, text: 'A víz mozgása nem korlátozott', detail: 'Egyenletes eloszlás', en: { text: 'Water moves freely', detail: 'Even distribution' } },
-  { icon: Bug, text: 'A talajélet aktívabb', detail: 'Rétegek megmaradnak', en: { text: 'Soil life is more active', detail: 'Soil layers stay in place' } },
+  { icon: Sprout, text: 'Egyenletesen laza szerkezet alakul ki.', detail: '0-45 cm mélységig', en: { text: 'An evenly loose structure forms.', detail: 'down to 45 cm' } },
+  { icon: Sprout, text: 'A gyökerek szabadon fejlődnek.', detail: 'Nincs akadály', en: { text: 'Roots grow freely.', detail: 'No barrier' } },
+  { icon: Droplets, text: 'A víz mozgása nem korlátozott.', detail: 'Egyenletes eloszlás', en: { text: 'Water moves freely.', detail: 'Even distribution' } },
+  { icon: Bug, text: 'A talajélet aktívabb.', detail: 'Rétegek megmaradnak', en: { text: 'Soil life is more active.', detail: 'Soil layers stay in place' } },
 ]
 
 // Scale Overlay Komponens
@@ -304,13 +305,11 @@ export default function PloughingSoilComparison() {
       viewport={{ once: true, margin: "-50px" }}
     >
       <motion.div className={styles.header} variants={itemVariants}>
-        <span className={styles.pillBadge}>
-          {t.heading}
-        </span>
+        <SectionTitle as="h3" block="ploughing-structure" badge={t.badge} title={t.heading} />
       </motion.div>
 
       {/* Összehasonlító vizualizáció */}
-      <motion.div className={styles.comparisonGrid} variants={itemVariants} style={{ gap: '1rem', flex: 1, minHeight: 0 }}>
+      <motion.div data-scroll-end="ploughing-structure" className={styles.comparisonGrid} variants={itemVariants} style={{ gap: '1rem', flex: 1, minHeight: 0 }}>
         {/* Szántott talaj */}
         <motion.div
           className={`${styles.soilCard} ${styles.soilCardBad}`}

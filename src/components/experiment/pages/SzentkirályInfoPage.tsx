@@ -14,21 +14,21 @@ import { researchData } from '@/lib/i18n/useResearchData'
 
 const TEXT = bilingual(
   {
-    twoWay: 'Vöröshagyma alatt kontroll és ásógépes parcella egymás mellett.',
-    many: (n: number) => `Vöröshagyma alatt ${n} különböző művelési típus egymás mellett.`,
+    twoWay: 'Vöröshagymában, kontroll és ásógépes parcella.',
+    many: (n: number) => `Vöröshagymában ${n} különböző művelési típus.`,
     badge: '01. helyszín',
-    title: 'Szentkirály (hagyma)',
+    title: 'Szentkirály, vöröshagyma',
     mapTitle: 'Szentkirály · hagymatábla',
-    steps: 'MŰVELÉSI LÉPÉSEK · VÖRÖSHAGYMA',
+    steps: (year: number) => `MŰVELÉSI LÉPÉSEK · ${year}`,
     base: 'Közös alap',
   },
   {
-    twoWay: 'Under onion, a control and a spaded plot side by side.',
-    many: (n: number) => `Under onion, ${n} different tillage types side by side.`,
+    twoWay: 'In onion, a control and a spaded plot.',
+    many: (n: number) => `In onion, ${n} different tillage types.`,
     badge: 'Site 01',
-    title: 'Szentkirály (onion)',
+    title: 'Szentkirály, onion',
     mapTitle: 'Szentkirály · onion field',
-    steps: 'TILLAGE STEPS · ONION',
+    steps: (year: number) => `TILLAGE STEPS · ${year}`,
     base: 'Common base',
   },
 )
@@ -50,7 +50,7 @@ function TreatmentCard({ t }: { t: Treatment }) {
       <ul className={styles.treatmentList}>
         {t.steps.map((step, i) => (
           <li key={i}>
-            {/ásógép|mélylazítás|spading|subsoil/i.test(step) ? <strong>{step}</strong> : step}
+            {/ásógép|spading/i.test(step) ? <strong>{step}</strong> : step}
           </li>
         ))}
       </ul>
@@ -73,6 +73,7 @@ export default function SzentkirályInfoPage() {
 
   return (
     <SiteInfoLayout
+      crop="onion"
       badge={t.badge}
       season={<SeasonSwitch small />}
       title={t.title}
@@ -97,7 +98,7 @@ export default function SzentkirályInfoPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.3 }}
       >
-        <h3 className={styles.treatmentMainHeader}>{t.steps}</h3>
+        <h3 className={styles.treatmentMainHeader}>{t.steps(season.year)}</h3>
 
         {twoWay ? (
           <>

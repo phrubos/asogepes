@@ -5,6 +5,7 @@ import { Check, X } from 'lucide-react'
 import HeavyCultivatorSVG from '../visualizations/HeavyCultivatorSVG'
 import SpadingMachineSVG from '../visualizations/SpadingMachineSVG'
 import styles from '../ProblemNew.module.css'
+import SectionTitle from '../SectionTitle'
 import hl from '../visualizations/SoilHighlight.module.css'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
@@ -12,16 +13,17 @@ import { bilingual } from '@/lib/i18n/config'
 const TEXT = bilingual(
     {
         cultivatorItems: [
-            'A szármaradványok elégtelen beforgatása',
-            'A lazítás egyenletlen, főként a kapák nyomában történik',
-            'Ültetésre közvetlenül nem alkalmas',
+            'A szármaradványok elégtelen beforgatása.',
+            'A lazítás egyenletlen, főként a kapák nyomában történik.',
+            'Ültetésre közvetlenül nem alkalmas.',
         ],
         spadeItems: [
-            'A szármaradványok a felszín alá kerülnek',
-            'Egyenletesen laza szelvény alakul ki',
-            'A vetés és ültetés rögtön kezdődhet',
+            'A szármaradványok a felszín alá kerülnek.',
+            'Egyenletesen laza szelvény alakul ki.',
+            'A vetés és ültetés rögtön kezdődhet.',
         ],
-        badge: 'Talajszelvény összehasonlítás',
+        badge: 'Összehasonlítás',
+        title: 'Kultivátorozott vs. ásógépezett talaj',
         cultivator: 'Nehézkultivátorozott talaj',
         spade: 'Ásógépezett talaj',
         cultivatorNote: 'A sárga vonalon belül, a kapák nyomában laza a talaj; körülötte tömör marad.',
@@ -29,16 +31,17 @@ const TEXT = bilingual(
     },
     {
         cultivatorItems: [
-            'Crop residues are poorly incorporated',
-            'Loosening is uneven, mainly in the tracks of the tines',
-            'Not ready for planting straight away',
+            'Crop residues are poorly incorporated.',
+            'Loosening is uneven, mainly in the tracks of the tines.',
+            'Not ready for planting straight away.',
         ],
         spadeItems: [
-            'Crop residues end up below the surface',
-            'An evenly loose profile forms',
-            'Sowing and planting can start right away',
+            'Crop residues end up below the surface.',
+            'An evenly loose profile forms.',
+            'Sowing and planting can start right away.',
         ],
-        badge: 'Soil profile comparison',
+        badge: 'Comparison',
+        title: 'Cultivator-tilled vs. spaded soil',
         cultivator: 'Soil after a heavy cultivator',
         spade: 'Soil after a spading machine',
         cultivatorNote: 'Inside the yellow line, in the tracks of the tines, the soil is loose; around it, it stays compacted.',
@@ -72,10 +75,10 @@ export default function CultivatorComparisonPage() {
             className={`${styles.contentWrapper} ${styles.comparisonPageWrapper}`}
         >
             <motion.div variants={itemVariants} className={styles.comparisonHeading}>
-                <span className={styles.pillBadge}>{t.badge}</span>
+                <SectionTitle as="h3" block="cultivator-comparison" badge={t.badge} title={t.title} />
             </motion.div>
 
-            <div className={styles.soilProfilesContainer} style={{ alignItems: 'start', marginBottom: '0' }}>
+            <div data-scroll-end="cultivator-comparison" className={styles.soilProfilesContainer} style={{ alignItems: 'start', marginBottom: '0' }}>
                 <motion.div
                     className={styles.soilProfile}
                     whileHover={{ y: -4, boxShadow: '0 12px 24px -8px rgba(0,0,0,0.15)' }}

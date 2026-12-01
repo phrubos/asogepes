@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import { MapPin, Layers, Leaf, Droplets, Calendar, Gauge, type LucideIcon } from 'lucide-react'
+import { Layers, Leaf, Droplets, Calendar, Gauge, type LucideIcon } from 'lucide-react'
+import { BadgeIcon, type Crop } from '../CropIcon'
 import { inYear } from '../season/SeasonOnly'
 import styles from './SiteInfoLayout.module.css'
 import type { Locale } from '@/lib/i18n/config'
@@ -57,11 +58,13 @@ export function siteFacts(info: SiteInfo, prev?: { year: number; crop: string },
       sub: waterSub,
     },
     { icon: Calendar, label: en ? 'Period' : 'Időszak', value: info.period },
-    { icon: Gauge, label: en ? 'Measurements' : 'Mérések', value: measured, sub: [en ? 'with a penetrometer' : 'penetrométerrel', ...rest].join(', ') },
+    { icon: Gauge, label: en ? 'Measurements' : 'Mérések', value: measured, sub: rest.join(', ') || undefined },
   ]
 }
 
 interface Props {
+  /** Drawing in the badge; none = map pin */
+  crop?: Crop
   badge: string
   /** Season switch or the single-season tag */
   season: ReactNode
@@ -74,13 +77,13 @@ interface Props {
   children?: ReactNode
 }
 
-export default function SiteInfoLayout({ badge, season, title, lead, facts, factsKey, map, children }: Props) {
+export default function SiteInfoLayout({ crop, badge, season, title, lead, facts, factsKey, map, children }: Props) {
   return (
     <div className={`${styles.infoPage} ${children ? styles.withBelow : ''}`}>
       <div className={styles.header}>
         <div className={styles.badges}>
           <span className={styles.headerBadge}>
-            <MapPin size={12} />
+            <BadgeIcon crop={crop} />
             <span>{badge}</span>
           </span>
           {season}

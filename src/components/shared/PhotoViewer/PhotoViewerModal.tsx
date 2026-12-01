@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
+import { useState, useEffect, useRef, useCallback, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
@@ -15,8 +15,8 @@ import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
 
 const TEXT = bilingual(
-    { loading: 'Betöltés...', close: 'Bezárás', image: 'KÉP', details: 'Fotó részletei' },
-    { loading: 'Loading...', close: 'Close', image: 'IMAGE', details: 'Photo details' },
+    { loading: 'Betöltés...', close: 'Bezárás', details: 'Fotó részletei', prev: 'Előző kép', next: 'Következő kép', zoomOut: 'Kicsinyítés', zoomIn: 'Nagyítás', reset: 'Eredeti méret' },
+    { loading: 'Loading...', close: 'Close', details: 'Photo details', prev: 'Previous image', next: 'Next image', zoomOut: 'Zoom out', zoomIn: 'Zoom in', reset: 'Original size' },
 )
 
 interface PhotoViewerModalProps {
@@ -44,6 +44,8 @@ interface PhotoViewerModalProps {
         }
         initialSliderPosition?: number
         legend?: PhotoLegendData
+        /** only the [[marked]] parts of the description are gold */
+        markedOnly?: boolean
         /** drawn content in place of the photo (e.g. a photo with an SVG layer); calls onLoad when its image is in */
         content?: (onLoad: () => void) => ReactNode
     }
@@ -66,16 +68,14 @@ export function PhotoViewerModal({
     const [mounted, setMounted] = useState(false)
     const [zoom, setZoom] = useState(1)
     const [sliderPos, setSliderPos] = useState(50)
-    const [isLoading, setIsLoading] = useState(true)
+    /** the slide whose images are in; loading is derived from it, so no reset can get lost between fast clicks */
+    const [loadedSlide, setLoadedSlide] = useState<string | null>(null)
+    /** width / height of the single photo: its box fills the area in this ratio, so small files are not shown small */
+    const [ratio, setRatio] = useState(4 / 3)
 
-    // Reset loading state when index changes
-    useEffect(() => {
-        setIsLoading(true)
-    }, [currentIndex])
-
-    const handleLoadComplete = () => {
-        setIsLoading(false)
-    }
+    const slideKey = `${currentIndex}-${currentImage.src}`
+    const isLoading = loadedSlide !== slideKey
+    const handleLoadComplete = () => setLoadedSlide(slideKey)
 
     useEffect(() => {
         console.log('PhotoViewerModal mounted')
@@ -225,7 +225,7 @@ export function PhotoViewerModal({
                             {/* Zoom Wrapper handles clipping */}
                             <div className={styles.zoomWrapper}>
                                 <motion.div
-                                    key={currentImage.src}
+                                    key={slideKey}
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
@@ -239,6 +239,7 @@ export function PhotoViewerModal({
                                         position: 'relative',
                                         width: '100%',
                                         height: '100%',
+                                        containerType: 'size',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center'
@@ -304,7 +305,7 @@ export function PhotoViewerModal({
                                             />
                                         </div>
                                     ) : (
-                                        <div style={{ position: 'relative', width: 'auto', height: 'auto' }}>
+                                        <div className={styles.modalPhoto} style={{ '--ratio': ratio } as CSSProperties}>
                                             <Image
                                                 src={currentImage.src}
                                                 alt={currentImage.alt}
@@ -313,8 +314,13 @@ export function PhotoViewerModal({
                                                 className={styles.modalImage}
                                                 priority
                                                 draggable={false}
-                                                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-                                                onLoad={handleLoadComplete}
+                                                sizes="100vw"
+                                                onLoad={(e) => {
+                                                    const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+                                                    if (w && h) setRatio(w / h)
+                                                    handleLoadComplete()
+                                                }}
+                                                onError={handleLoadComplete}
                                             />
                                             {currentImage.overlays && (
                                                 <ThermalOverlays overlays={currentImage.overlays} />
@@ -337,40 +343,34 @@ export function PhotoViewerModal({
                                 </motion.div>
                             </div>
 
-                            {/* Modal Navigation (Bottom Center) */}
-                            {totalItems > 1 && (
-                                <div className={styles.modalBottomControls}>
-                                    <button className={styles.navButton} onClick={(e) => { e.stopPropagation(); onPrev(); }}>
-                                        <ChevronLeft size={24} />
-                                    </button>
-
-                                    <div className={styles.indicators}>
-                                        {Array.from({ length: totalItems }).map((_, idx) => (
-                                            <div
-                                                key={idx}
-                                                className={`${styles.indicator} ${idx === currentIndex ? styles.activeIndicator : ''}`}
-                                            />
-                                        ))}
+                            {/* The same control bar as under the preview: pager left, zoom right (desktop) */}
+                            <div className={styles.controlBar} data-single={totalItems > 1 ? undefined : ''} onWheel={(e) => e.stopPropagation()}>
+                                {totalItems > 1 && (
+                                    <div className={styles.pager}>
+                                        <button type="button" className={styles.barButton} onClick={onPrev} aria-label={t.prev}>
+                                            <ChevronLeft size={20} aria-hidden="true" />
+                                        </button>
+                                        <span className={styles.count} aria-live="polite">
+                                            {currentIndex + 1}<span className={styles.countTotal}> / {totalItems}</span>
+                                        </span>
+                                        <button type="button" className={styles.barButton} onClick={onNext} aria-label={t.next}>
+                                            <ChevronRight size={20} aria-hidden="true" />
+                                        </button>
                                     </div>
-
-                                    <button className={styles.navButton} onClick={(e) => { e.stopPropagation(); onNext(); }}>
-                                        <ChevronRight size={24} />
+                                )}
+                                {currentImage.credit && <span className={styles.barDate}>{currentImage.credit.replace(/^[^,]*, /, '')}</span>}
+                                <div className={styles.zoomControls}>
+                                    <button type="button" className={styles.barButton} onClick={handleZoomOut} aria-label={t.zoomOut} disabled={zoom <= 0.5}>
+                                        <ZoomOut size={18} aria-hidden="true" />
+                                    </button>
+                                    <span className={styles.zoomLevel}>{Math.round(zoom * 100)}%</span>
+                                    <button type="button" className={styles.barButton} onClick={handleZoomIn} aria-label={t.zoomIn} disabled={zoom >= 4}>
+                                        <ZoomIn size={18} aria-hidden="true" />
+                                    </button>
+                                    <button type="button" className={styles.barButton} onClick={handleReset} aria-label={t.reset}>
+                                        <RotateCcw size={18} aria-hidden="true" />
                                     </button>
                                 </div>
-                            )}
-
-                            {/* Zoom Controls Overlay on Image Area */}
-                            <div className={styles.zoomControls} onClick={(e) => e.stopPropagation()}>
-                                <button className={styles.zoomBtn} onClick={handleZoomOut} disabled={zoom <= 0.5}>
-                                    <ZoomOut size={18} />
-                                </button>
-                                <span className={styles.zoomLevel}>{Math.round(zoom * 100)}%</span>
-                                <button className={styles.zoomBtn} onClick={handleZoomIn} disabled={zoom >= 4}>
-                                    <ZoomIn size={18} />
-                                </button>
-                                <button className={styles.zoomBtn} onClick={handleReset}>
-                                    <RotateCcw size={18} />
-                                </button>
                             </div>
                         </div>
 
@@ -381,15 +381,11 @@ export function PhotoViewerModal({
                             </button>
 
                             <div className={styles.modalHeader}>
-                                {totalItems > 1 && (
-                                    <div className={styles.modalMeta}>
-                                        {t.image} {currentIndex + 1} / {totalItems}
-                                    </div>
-                                )}
                                 <h2 className={styles.modalTitle}>{currentImage.title || t.details}</h2>
                             </div>
                             <div className={styles.modalDescription}>
                                 <FormattedText
+                                    markedOnly={currentImage.markedOnly}
                                     text={currentImage.type === 'comparison' && currentImage.leftDescription && currentImage.rightDescription
                                         ? (sliderPos >= 50 ? currentImage.leftDescription : currentImage.rightDescription)
                                         : currentImage.description}

@@ -61,17 +61,11 @@
   letter-spacing: -0.01em;
 }
 
-.badge {
-  display: inline-block;
-  padding: var(--space-xs) 12px;
-  background: rgba(212, 168, 75, 0.1);
-  border: 1px solid rgba(212, 168, 75, 0.25);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
+.subtitle {
+  margin: 0;
+  font-size: var(--text-lg);
   font-weight: 600;
   color: var(--color-gold);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
 }
 
 .description {
@@ -222,11 +216,11 @@
 /* Main Image Wrapper */
 .imageWrapper {
   width: 100%;
-  max-width: 450px;
+  max-width: 420px;
   position: relative;
   border-radius: var(--radius-2xl);
   overflow: hidden;
-  box-shadow: var(--shadow-3);
+  box-shadow: var(--shadow-2);
   border: 1px solid rgba(255, 255, 255, 0.1);
   aspect-ratio: 3 / 4;
   transition: border-color var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
@@ -234,7 +228,7 @@
 
 .imageWrapper:hover {
   transform: translateY(-8px);
-  box-shadow: var(--shadow-3);
+  box-shadow: var(--shadow-2);
   border-color: rgba(212, 168, 75, 0.3);
 }
 
@@ -345,11 +339,6 @@
     margin-bottom: 2px;
   }
 
-  .badge {
-    padding: 2px var(--space-sm);
-    font-size: var(--text-xs);
-  }
-
   .description {
     font-size: var(--text-base);
     line-height: 1.4;
@@ -388,7 +377,7 @@
 
   /* Compact Image */
   .imageWrapper {
-    max-width: 320px;
+    max-width: 300px;
     /* Constrain image width */
     aspect-ratio: 3 / 4;
     margin: 0 auto;
@@ -498,12 +487,7 @@
   }
 }
 
-/* Phones and tablets: the section bar already says "Módszertan" */
 @media (max-width: 1024px) {
-  .badge {
-    display: none;
-  }
-
   /* 16px from the title to its text, as on the other /kutatas pages */
   .textColumn {
     gap: var(--space-md);
@@ -527,5 +511,18 @@
   .explainer {
     margin-top: var(--space-lg);
     padding: 0;
+  }
+}
+
+/* Room above the photo: it rises 8px on hover and the page clips its paint */
+@media (min-width: 1025px) {
+  .content {
+    padding-top: var(--space-lg);
+  }
+}
+
+@media (max-height: 900px) and (min-width: 1025px) {
+  .content {
+    padding-top: var(--space-md);
   }
 }

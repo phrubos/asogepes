@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import Image from 'next/image'
 import { motion, useInView } from 'framer-motion'
-import { MapPin, Maximize2 } from 'lucide-react'
+import { Maximize2 } from 'lucide-react'
 import { szentkiralyGrowth, type GrowthMeasure, type MeasureDate, type Range } from '@/lib/seasons'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import type { Locale } from '@/lib/i18n/config'
 import { researchData } from '@/lib/i18n/useResearchData'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { PhotoViewerModal } from '@/components/shared/PhotoViewer/PhotoViewerModal'
+import { BadgeIcon } from '../CropIcon'
 import SeasonOnly from '../season/SeasonOnly'
 import Story from '../story/Story'
 import { cap, named, namedIn, short } from '../story/dates'
@@ -48,11 +49,7 @@ function copy(locale: Locale) {
           },
           {
             title: cap(nm(second.date)),
-            body: `A month later both onions had grown: the control bulb is ${second.control.bulb} mm, the spaded one ${second.spade.bulb} mm.`,
-          },
-          {
-            title: 'A month ahead',
-            body: `The control reached the ${catchUp.mm} mm bulb only ${nIn(catchUp.controlDate)}; the spaded onion already had it ${nIn(catchUp.spadeDate)}.`,
+            body: `A month later both onions had grown: the control bulb size is ${second.control.bulb} mm, the spaded one ${second.spade.bulb} mm. The control reached the ${catchUp.mm} mm bulb size only ${nIn(catchUp.controlDate)}; the spaded onion had it already ${nIn(catchUp.spadeDate)}.`,
           },
           { title: 'Overview', body: 'The four measured bulbs on one scale. At both dates the spaded onion is a step ahead.' },
         ]
@@ -63,11 +60,7 @@ function copy(locale: Locale) {
           },
           {
             title: cap(nm(second.date)),
-            body: `Egy hónappal később mindkét hagyma nőtt: a kontroll feje ${second.control.bulb} mm, az ásógépesé ${second.spade.bulb} mm.`,
-          },
-          {
-            title: 'Egy hónap előny',
-            body: `A kontroll csak ${nIn(catchUp.controlDate)} érte el azt a ${catchUp.mm} mm-es fejet, amelyet az ásógépes hagyma már ${nIn(catchUp.spadeDate)} hozott.`,
+            body: `Egy hónappal később mindkét hagyma nőtt: a kontroll fejmérete ${second.control.bulb} mm, az ásógépesé ${second.spade.bulb} mm. A kontroll csak ${nIn(catchUp.controlDate)} érte el az ${catchUp.mm} mm-es fejméretet, amelyet az ásógépes hagyma már ${nIn(catchUp.spadeDate)} teljesített.`,
           },
           { title: 'Összkép', body: 'A négy mért fej egy mércén. Az ásógépes hagyma mindkét időpontban egy lépéssel előrébb jár.' },
         ],
@@ -75,26 +68,22 @@ function copy(locale: Locale) {
       ? [
           `${sh(first.date)}: control bulb ${first.control.bulb} mm, spaded ${first.spade.bulb} mm (field photo)`,
           `${sh(second.date)}: control bulb ${second.control.bulb} mm, spaded ${second.spade.bulb} mm (field photo)`,
-          `The control bulb in ${nm(catchUp.controlDate)} and the spaded bulb in ${nm(catchUp.spadeDate)} side by side: both ${catchUp.mm} mm`,
           `Four circles to scale: control ${first.control.bulb} and ${second.control.bulb} mm, spading machine ${first.spade.bulb} and ${second.spade.bulb} mm`,
         ]
       : [
           `${sh(first.date)}: kontroll fej ${first.control.bulb} mm, ásógépes ${first.spade.bulb} mm (terepi fotó)`,
           `${sh(second.date)}: kontroll fej ${second.control.bulb} mm, ásógépes ${second.spade.bulb} mm (terepi fotó)`,
-          `A kontroll ${nm(catchUp.controlDate)}i és az ásógépes ${nm(catchUp.spadeDate)}i feje egymás mellett: mindkettő ${catchUp.mm} mm`,
           `Négy kör léptékhelyesen: kontroll ${first.control.bulb} és ${second.control.bulb} mm, ásógép ${first.spade.bulb} és ${second.spade.bulb} mm`,
         ],
     captions: en
       ? [
           'A real field photo, rotated: bulbs at the bottom, leaves pointing up. The measuring tape separates the two plots.',
           '',
-          'The two photos are at the same scale (the measuring tape is the same size in both), so the bulbs can be compared directly.',
           'The diameter of each circle is proportional to the measured bulb diameter.',
         ]
       : [
           'Valódi terepi fotó, elforgatva: a fejek alul, a levelek fölfelé. A két parcellát a mérőszalag választja el.',
           '',
-          'A két fotó azonos léptékű (a mérőszalag mindkettőn ugyanakkora), így a fejek közvetlenül összevethetők.',
           'A körök átmérője arányos a mért fejátmérővel.',
         ],
     /** both field photos, day by day: "Fotók: Szentkirály, 2026. június 26. és július 22." */
@@ -109,14 +98,13 @@ function copy(locale: Locale) {
       title: en ? `Onion, ${nm(d.date)}` : `Vöröshagyma, ${nm(d.date)}`,
       credit: `Szentkirály, ${dates[i === 0 ? 0 : dates.length - 1].photoDate}`,
       description: en
-        ? `Left, the control (bulb Ø ${d.control.bulb} mm, ${leaves(d.control)}); right, the spaded plot (bulb Ø ${d.spade.bulb} mm, ${leaves(d.spade)}). The photo is rotated by 90°: bulbs at the bottom.`
-        : `Balra a kontroll (fej Ø ${d.control.bulb} mm, ${leaves(d.control)}), jobbra az ásógépes parcella (fej Ø ${d.spade.bulb} mm, ${leaves(d.spade)}). A fotó 90°-kal elforgatva: a fejek alul.`,
+        ? `Left, the control (bulb size: [[Ø ${d.control.bulb} mm]], ${leaves(d.control)}); right, the spaded plot (bulb size: [[Ø ${d.spade.bulb} mm]], ${leaves(d.spade)}).`
+        : `Balra a kontroll (fejméret: [[Ø ${d.control.bulb} mm]], ${leaves(d.control)}), jobbra az ásógépes parcella (fejméret: [[Ø ${d.spade.bulb} mm]], ${leaves(d.spade)}).`,
+      // only the bulb sizes are gold, not the leaf data
+      markedOnly: true,
     })),
     control: en ? 'CONTROL' : 'KONTROLL',
     spade: en ? 'SPADING M.' : 'ÁSÓGÉP',
-    earlier: en ? 'a month earlier' : 'egy hónappal korábban',
-    later: en ? 'a month later' : 'egy hónappal később',
-    sameBulb: en ? '= the same bulb, a month earlier' : '= ugyanaz a fej, egy hónappal korábban',
     ahead: en ? '≈ 1 month ahead' : '≈ 1 hónap előny',
     slider: en ? `Time slider: between ${nm(first.date)} and ${nm(second.date)}` : `Idő-csúszka: ${nm(first.date)} és ${nm(second.date)} között`,
     drag: en
@@ -214,9 +202,11 @@ function Summary({ w, h, circles, arc, head, children, monthOf }: {
   )
 }
 
-/** Szentkirály onion, 2026: the two field photos (June, July) and the measured bulbs, told in four steps */
+/** Szentkirály onion, 2026: the two field photos (June, July) and the measured bulbs, told in three steps */
 export default function SzentkiralyGrowthPage() {
-  const c = COPY[useLocale()]
+  const locale = useLocale()
+  const en = locale === 'en'
+  const c = COPY[locale]
   const { leaves, M1, M2 } = c
   const reduced = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
@@ -321,13 +311,13 @@ export default function SzentkiralyGrowthPage() {
     </div>
   )
 
-  const julClip = step === 2 ? `inset(0 0 0 ${100 - w}%)` : step === 3 ? 'inset(0 0 0 0)' : 'inset(0 0 0 100%)'
+  const julClip = step === 2 ? `inset(0 0 0 ${100 - w}%)` : 'inset(0 0 0 100%)'
   const on = (cond: boolean) => (cond ? own.on : '')
   const photoIndex = step === 2 && july ? 1 : 0
 
   // Phone: one box per plot; which photo and values each box shows
-  const pK = step === 1 || (step === 2 && !july) ? { d: first, sub: leaves(first.control), m: first.control } : { d: second, sub: step === 3 ? c.later : leaves(second.control), m: second.control }
-  const pA = step === 3 ? { d: first, sub: c.earlier, m: first.spade } : step === 2 && july ? { d: second, sub: leaves(second.spade), m: second.spade } : { d: first, sub: leaves(first.spade), m: first.spade }
+  const pK = step === 1 || (step === 2 && !july) ? { d: first, sub: leaves(first.control), m: first.control } : { d: second, sub: leaves(second.control), m: second.control }
+  const pA = step === 2 && july ? { d: second, sub: leaves(second.spade), m: second.spade } : { d: first, sub: leaves(first.spade), m: first.spade }
 
   const desktop = (
     <div className={`${own.stage} ${own.desktop} ${on(revealed)}`} data-step={step}>
@@ -360,33 +350,8 @@ export default function SzentkiralyGrowthPage() {
 
       {scrub}
 
-      {/* Step 3: the July control next to the June spade plot, zoomed on the bulb row */}
-      <div className={`${own.split} ${on(step === 3)}`}>
-        <div className={`${own.half} ${own.halfL}`}>
-          <div className={own.halfImg} style={{ left: 0, transformOrigin: `${px(220)} ${py(259)}` }}>
-            <Photo src={second.photo} sizes="(max-width: 1024px) 100vw, 1000px" />
-          </div>
-          <span className={own.band} style={{ left: '7.6%', top: '60.66%', width: '89.6%', height: '20.22%' }} />
-          <span className={own.halfTag} style={{ left: 14 }}>
-            <span>{c.control} · {M2}</span>
-            <b>Ø {second.control.bulb} mm</b>
-          </span>
-        </div>
-        <div className={`${own.half} ${own.halfR}`}>
-          <div className={own.halfImg} style={{ left: 'calc(-100% - 2px)', transformOrigin: `${px(534)} ${py(278)}` }}>
-            <Photo src={first.photo} sizes="(max-width: 1024px) 100vw, 1000px" />
-          </div>
-          <span className={own.band} style={{ left: '3.54%', top: '65.85%', width: '63.29%', height: '20.22%' }} />
-          <span className={`${own.halfTag} ${own.halfTagSpade}`} style={{ right: 14 }}>
-            <span>{c.spade} · {M1}</span>
-            <b>Ø {first.spade.bulb} mm</b>
-          </span>
-        </div>
-        <span className={own.badge} style={{ top: 22 }}>= {c.earlier}</span>
-      </div>
-
-      {/* Step 4: what is left of the old drawing, four bulbs to scale */}
-      <div className={`${own.sum} ${on(step === 4)}`}>
+      {/* Step 3: what is left of the old drawing, four bulbs to scale */}
+      <div className={`${own.sum} ${on(step === 3)}`}>
         <Summary w={DW} h={DH} circles={D_CIRCLES} arc="M 504 172 C 470 70, 330 70, 296 172" head="M 288 162 L 296 174 L 306 164" monthOf={c.named}>
           <span className={`${own.sumHead} ${own.valControl}`} style={{ left: px(32), top: py(24) }}>{c.control}</span>
           <span className={`${own.sumHead} ${own.valSpade}`} style={{ left: px(440), top: py(24) }}>{c.spade}</span>
@@ -400,22 +365,20 @@ export default function SzentkiralyGrowthPage() {
   const box = (kind: 'k' | 'a') => {
     const k = kind === 'k'
     const v = k ? pK : pA
-    const zoom = step === 3 && (k ? 'jul' : 'jun')
     return (
       <div className={`${own.box} ${k ? '' : own.boxSpade}`}>
         <div
-          className={`${own.boxImg} ${on(k ? step <= 2 : step <= 3)} ${zoom === 'jun' ? own.zoomed : ''}`}
+          className={`${own.boxImg} ${on(step <= 2)}`}
           style={{ left: k ? 0 : '-100%', top: '-46%', transformOrigin: k ? '25% 74.92%' : '67.43% 75.85%' }}
         >
           <Photo src={first.photo} sizes="200vw" />
         </div>
         <div
-          className={`${own.boxImg} ${own.wipe} ${on(k ? step === 2 || step === 3 : step === 2)} ${zoom === 'jul' ? own.zoomed : ''} ${instant ? own.instant : ''}`}
+          className={`${own.boxImg} ${own.wipe} ${on(step === 2)} ${instant ? own.instant : ''}`}
           style={{ left: k ? 0 : '-100%', top: '-40%', transformOrigin: '27.86% 70.59%', clipPath: julClip }}
         >
           <Photo src={second.photo} sizes="200vw" />
         </div>
-        <span className={`${own.band} ${own.fade} ${on(step === 3)}`} style={{ left: '4.6%', right: '4.6%', top: k ? '58%' : '60%', height: '32%' }} />
         <span className={`${own.boxTag} ${k ? '' : own.boxTagSpade}`}>
           <span>{k ? c.control : c.spade} · {c.short(v.d.date).toUpperCase()}</span>
           <b>Ø {v.m.bulb} mm</b>
@@ -428,13 +391,12 @@ export default function SzentkiralyGrowthPage() {
   const phone = (
     <div className={`${own.phone} ${on(revealed)}`} data-step={step}>
       <span className={own.a11y} role="img" aria-label={c.labels[step - 1]} />
-      <div className={`${own.boxes} ${own.reveal} ${on(step <= 3)} ${step === 3 ? own.cmp : ''}`}>
+      <div className={`${own.boxes} ${own.reveal} ${on(step <= 2)}`}>
         {box('k')}
         {box('a')}
-        <span className={`${own.badge} ${own.badgePhone} ${on(step === 3)}`}>{c.sameBulb}</span>
         {scrub}
       </div>
-      <div className={`${own.sum} ${own.sumPhone} ${on(step === 4)}`}>
+      <div className={`${own.sum} ${own.sumPhone} ${on(step === 3)}`}>
         <Summary w={PW} h={PH} circles={P_CIRCLES} arc="M 112 266 C 130 200, 160 150, 204 132" head="M 192 126 L 205 131 L 197 142" monthOf={c.named}>
           <span className={`${own.sumHead} ${own.valControl}`} style={{ left: 14, top: 12 }}>{c.control}</span>
           <span className={`${own.sumHead} ${own.valSpade}`} style={{ left: 14, top: `${(232 / PH) * 100}%` }}>{c.spade}</span>
@@ -459,7 +421,7 @@ export default function SzentkiralyGrowthPage() {
           <PhotoCredit plural>{c.credit}</PhotoCredit>
         </p>
       )}
-      {step <= 3 && (
+      {step <= 2 && (
         <button
           type="button"
           className={own.full}
@@ -484,11 +446,11 @@ export default function SzentkiralyGrowthPage() {
         transition={{ duration: 0.5 }}
       >
         <div className={styles.headerBadge}>
-          <MapPin size={12} />
-          <span>Szentkirály</span>
+          <BadgeIcon crop="onion" />
+          <span>{en ? 'Szentkirály, onion' : 'Szentkirály, vöröshagyma'}</span>
         </div>
         <div className={styles.seasonRow}>
-          <SeasonOnly years={site.seasons.map((s) => s.year)} />
+          <SeasonOnly crop="onion" years={site.seasons.map((s) => s.year)} />
         </div>
         <h3 className={styles.headerTitle}>{c.title}</h3>
       </motion.div>

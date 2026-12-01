@@ -411,7 +411,13 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
       showFields(true, instant)
     }
 
-    const storeKey = `fieldmap-played:${site}`
+    /** how long the finished map (the fields) stays before it starts over */
+    const HOLD_MS = 4000
+    let visible = true
+    const loop = () => {
+      if (reduce) return
+      later(() => { if (visible) play(); else arm() }, HOLD_MS)
+    }
     function play() {
       stop()
       buildLayers()
@@ -442,7 +448,7 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
               if (t > 0.6) { showFields(true); if (tagRef.current) tagRef.current.textContent = STAGES[2].tag }
             }, () => {
               finish(false)
-              try { sessionStorage.setItem(storeKey, '1') } catch { /* private mode: replays next time */ }
+              loop()
             })
           }, 900)
         })
@@ -450,9 +456,6 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
     }
 
     buildLayers()
-    let played = false
-    try { played = sessionStorage.getItem(storeKey) === '1' } catch { /* storage blocked */ }
-
     let io: IntersectionObserver | null = null
     // wait in the wide view (no pin, so the block is never empty) and play once the map is in view
     function arm() {
@@ -466,11 +469,15 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
       }, { threshold: 0.35 })
       io.observe(map)
     }
-    if (reduce || played) finish()
+    if (reduce) finish()
     else arm()
 
+    // off screen the loop does not start over; it waits in the wide view for the map to come back
+    const vis = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting })
+    vis.observe(map)
+
     // Any jump to this site (side navigation, contents sheet, the Bevezető map, a ?section= link) plays
-    // the map again on arrival; scrolling there by hand plays it the first time in a session.
+    // the map again on arrival; after that it loops while in view.
     const onJump = (e: Event) => {
       const target = document.getElementById(String((e as CustomEvent).detail))
       if (target?.contains(map) && !reduce) arm()
@@ -493,7 +500,7 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
     ro.observe(map)
 
     return () => {
-      stop(); io?.disconnect(); ro.disconnect()
+      stop(); io?.disconnect(); vis.disconnect(); ro.disconnect()
       replayBtn?.removeEventListener('click', onReplay)
       window.removeEventListener(SCROLL_TARGET_EVENT, onJump)
     }

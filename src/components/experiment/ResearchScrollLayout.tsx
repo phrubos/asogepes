@@ -8,7 +8,6 @@ import SzentkiralyCombinedPage from './pages/SzentkiralyCombinedPage'
 import SzentkiralyTomatoCombinedPage from './pages/SzentkiralyTomatoCombinedPage'
 import KecskemetCombinedPage from './pages/KecskemetCombinedPage'
 import LakitelekCombinedPage from './pages/LakitelekCombinedPage'
-import SummarySection from './sections/SummarySection'
 import PageEnd from '@/components/shared/PageEnd/PageEnd'
 import { szentkiralySeasons, LAKITELEK_YEARS } from '@/lib/seasons'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
@@ -17,21 +16,22 @@ import { bilingual, pagePath } from '@/lib/i18n/config'
 const TEXT = bilingual(
     {
         intro: 'Bevezető',
-        summary: 'Fő eredmények',
         methodology: 'Módszertan',
-        penetrometer: 'Penetrométer',
+        penetrometer: 'Tömörödöttség',
         measured: 'Mért paraméterek',
         bulk: 'Térfogattömeg mérése',
+        combi: 'Hőmérséklet, víztelítettség, oldott só',
         lifeMethod: 'Talajélet mérése',
         site: 'Helyszín adatok',
         structure: 'A talajszerkezet változása',
         temp: 'Talajhőmérséklet',
         growth: 'Fejlődés (2026)',
         shootRoot: 'Hajtáshossz és gyökérszövet-sűrűség',
+        ryeShootRoot: 'Hajtás és gyökérszövet sűrűség (rozs)',
         further: 'További paraméterek (2026)',
         szkOnion: 'Szentkirály\n(hagyma)',
         szkTomato: 'Szentkirály\n(paradicsom)',
-        photos: 'Egyéb fotók',
+        photos: 'Fotók és drónfelvételek',
         seven: '7 művelési kombináció eredménye',
         life: 'Talajélet (2025–2026)',
         nextKicker: 'Tovább: Technológia',
@@ -40,21 +40,22 @@ const TEXT = bilingual(
     },
     {
         intro: 'Introduction',
-        summary: 'Key results',
         methodology: 'Methodology',
-        penetrometer: 'Penetrometer',
+        penetrometer: 'Compaction',
         measured: 'Measured parameters',
         bulk: 'Measuring bulk density',
+        combi: 'Temperature, water content, dissolved salt',
         lifeMethod: 'Measuring soil life',
         site: 'Site details',
         structure: 'Change in soil structure',
         temp: 'Soil temperature',
         growth: 'Plant growth (2026)',
         shootRoot: 'Shoot length and root density',
+        ryeShootRoot: 'Shoot and root density (rye)',
         further: 'Further parameters (2026)',
         szkOnion: 'Szentkirály\n(onion)',
         szkTomato: 'Szentkirály\n(tomato)',
-        photos: 'More photos',
+        photos: 'Photos and drone images',
         seven: 'Results of 7 tillage combinations',
         life: 'Soil life (2025–2026)',
         nextKicker: 'Next: Technology',
@@ -81,21 +82,15 @@ function ResearchSections() {
             label: t.intro,
             component: <ResearchHeroSection />,
         },
-        // Main results right after the hero (mobile UX review 11-09, K1): on a phone the summary used to
-        // start on screen 24. The id stays 'osszegzes' so old ?section= links still land here.
-        {
-            id: 'osszegzes',
-            label: t.summary,
-            component: <SummarySection />,
-        },
         {
             id: 'methodology',
             label: t.methodology,
             component: <MethodologySection />,
             subsections: [
-                { id: 'methodology-penetrometer', label: t.penetrometer },
                 { id: 'methodology-meresek', label: t.measured },
+                { id: 'methodology-penetrometer', label: t.penetrometer },
                 { id: 'methodology-terfogattomeg', label: t.bulk },
+                { id: 'methodology-combi', label: t.combi },
                 { id: 'methodology-talajelet', label: t.lifeMethod },
             ],
         },
@@ -143,6 +138,7 @@ function ResearchSections() {
             subsections: [
                 { id: 'lakitelek-info', label: t.site },
                 split('lakitelek-chart', t.seven, LAKITELEK_YEARS),
+                { id: 'lakitelek-hajtas-gyoker', label: t.ryeShootRoot },
                 { id: 'lakitelek-talajelet', label: t.life },
                 { id: 'lakitelek-meresek', label: t.further },
                 split('lakitelek-photos', t.photos, LAKITELEK_YEARS),

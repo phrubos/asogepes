@@ -54,11 +54,11 @@ export const CONTACTS: PartnerContact[] = [
     title: 'Kutatás · NJE KVK Talaj- és Növényvizsgáló Laboratórium',
     role: 'Kutatás, talaj- és növényvizsgálat',
     titleEn: 'Research · NJE KVK Soil and Plant Testing Laboratory',
-    phone: { label: '+36 76 517 661', href: 'tel:+3676517661' },
+    phone: { label: '+36 20 355 4832', href: 'tel:+36203554832' },
     email: { label: 'kvk-vizsgalolabor@nje.hu', href: 'mailto:kvk-vizsgalolabor@nje.hu' },
     address: {
-      label: '6000 Kecskemét, Mészöly Gyula tér 1–3. (korábban Erdei Ferenc tér 1–3.)',
-      labelEn: 'Mészöly Gyula tér 1–3, 6000 Kecskemét, Hungary (formerly Erdei Ferenc tér 1–3)',
+      label: '6000 Kecskemét, Mészöly Gyula tér 1–3.',
+      labelEn: 'Mészöly Gyula tér 1–3, 6000 Kecskemét, Hungary',
       mapsHref: 'https://www.google.com/maps/search/?api=1&query=M%C3%A9sz%C3%B6ly+Gyula+t%C3%A9r+1+6000+Kecskem%C3%A9t',
     },
     web: {

@@ -4,8 +4,9 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MapPin, Maximize2, X, TrendingUp, Layers, Play } from 'lucide-react'
+import { Maximize2, X, TrendingUp, Layers, Play } from 'lucide-react'
 import { lakitelekSeasons, formatCm } from '@/lib/seasons'
+import { BadgeIcon } from '../CropIcon'
 import { useSeason } from '../season/SeasonContext'
 import { SeasonLabel } from '../season/SeasonOnly'
 import { monthName } from '@/lib/months'
@@ -193,10 +194,10 @@ export default function LakitelekChartPage() {
           <div className={styles.headerLeft}>
             <div className={styles.badgeRow}>
               <div className={styles.headerBadge}>
-                <MapPin size={10} />
+                <BadgeIcon crop={year === 2025 ? 'tomato' : 'rye'} pin={10} />
                 <span>Lakitelek</span>
               </div>
-              <SeasonLabel switchAt="lakitelek-info" />
+              <SeasonLabel crop={year === 2025 ? 'tomato' : 'rye'} switchAt="lakitelek-info" />
             </div>
             <div className={styles.titleGroup}>
               <h3 className={styles.headerTitle}>{season.title} · {season.info.crop.toLowerCase()}</h3>
