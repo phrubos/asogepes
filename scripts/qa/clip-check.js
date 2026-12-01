@@ -1,6 +1,7 @@
 // Fails (exit 1) when text is cut off: by the viewport horizontally, or partially by an
 // ancestor with overflow hidden/clip. Scrollable ancestors (auto/scroll) are exempt, and so is
 // content an ancestor hides completely (closed accordions, carousel slides).
+// Runs with reduced motion: otherwise it catches the field map's labels in the middle of its zoom.
 // usage: node scripts/qa/clip-check.js [baseUrl] [--sizes=360x844,390x844] [--pages=/,/kutatas] [--show=8]
 const path = require('path')
 const { chromium } = require(path.resolve('node_modules/@playwright/test'))
@@ -58,10 +59,10 @@ function findClipped() {
   let total = 0
   for (const [w, h] of sizes) {
     const mobile = w < 768
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile })
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce' })
     const page = await ctx.newPage()
     for (const p of pages) {
-      await page.goto(base + p, { waitUntil: 'networkidle' })
+      await page.goto(base + p, { waitUntil: 'load' })
       await page.waitForTimeout(1500)
       // walk the page so in-view animations reach their final state
       // the page grows while content-visibility sections render: re-read its height on every step

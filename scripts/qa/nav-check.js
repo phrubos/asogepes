@@ -33,7 +33,9 @@ const overlayVisible = page => page.evaluate(() => [...document.querySelectorAll
     results.push([`menu → ${label}: no overlay`, !(await overlayVisible(page))])
   }
   for (const [p, id] of [['/kutatas', 'lakitelek'], ['/technologia', 'model-40sx']]) {
-    await page.goto(`${base}${p}?section=${id}`, { waitUntil: 'networkidle' })
+    await page.goto(`${base}${p}?section=${id}`, { waitUntil: 'domcontentloaded' })
+    // wait for the section, not for every photo (the first request after a build resizes them); it must also stay there
+    await page.waitForFunction(id => Math.abs(document.getElementById(id)?.getBoundingClientRect().top ?? 1e9) < 300, id, { timeout: 10000 }).catch(() => {})
     await page.waitForTimeout(2500)
     const top = await page.evaluate(id => document.getElementById(id)?.getBoundingClientRect().top, id)
     results.push([`${p}?section=${id} scrolls to it (top=${Math.round(top)})`, top !== undefined && Math.abs(top) < 300])

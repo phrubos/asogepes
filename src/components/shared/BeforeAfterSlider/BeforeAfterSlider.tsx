@@ -25,6 +25,8 @@ interface BeforeAfterSliderProps {
     initialSliderPosition?: number
     interactionEnabled?: boolean
     zoom?: number
+    /** false: both photos load only when the block comes near the viewport */
+    priority?: boolean
 }
 
 export default function BeforeAfterSlider({
@@ -43,7 +45,8 @@ export default function BeforeAfterSlider({
     sizes = '100vw',
     initialSliderPosition = 50,
     interactionEnabled = true,
-    zoom = 1
+    zoom = 1,
+    priority = true
 }: BeforeAfterSliderProps) {
     const [sliderPosition, setSliderPosition] = useState(initialSliderPosition) // Percentage of container
     const [isDragging, setIsDragging] = useState(false)
@@ -332,7 +335,7 @@ export default function BeforeAfterSlider({
                         alt={altRight}
                         fill
                         className={styles.rightImage}
-                        priority
+                        priority={priority}
                         sizes={sizes}
                         onLoad={(e) => {
                             handleImageLoad(e)
@@ -449,7 +452,7 @@ export default function BeforeAfterSlider({
                         alt={altLeft}
                         fill
                         className={styles.leftImage}
-                        priority
+                        priority={priority}
                         sizes={sizes}
                         onLoad={() => handleImageLoaded(leftImage)}
                         onError={() => handleImageLoaded(leftImage)}

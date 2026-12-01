@@ -70,6 +70,9 @@ export default function PhotoViewer({ items }: PhotoViewerProps) {
     const t = TEXT[useLocale()]
     const rootRef = useRef<HTMLDivElement>(null)
     const { currentIndex, next, prev } = usePhotoNavigation({ totalItems: items.length, rootRef })
+    // the slide of the page load waits until the viewer is near the viewport; slides the reader steps to load at once
+    const [stepped, setStepped] = useState(false)
+    if (currentIndex !== 0 && !stepped) setStepped(true)
     const [isModalOpen, setIsModalOpen] = useState(false)
     const [sliderPos, setSliderPos] = useState(50)
     /** the slide whose images are in; loading is derived from it, so no reset can get lost between fast clicks */
@@ -148,7 +151,7 @@ export default function PhotoViewer({ items }: PhotoViewerProps) {
                                 alt="Ambient background"
                                 fill
                                 className={styles.ambientImage}
-                                priority
+                                priority={stepped}
                             />
                             <div className={styles.ambientOverlay} />
                         </div>
@@ -170,6 +173,7 @@ export default function PhotoViewer({ items }: PhotoViewerProps) {
                                         onSliderChange={setSliderPos}
                                         onLoad={handleLoadComplete}
                                         objectFit="cover"
+                                        priority={stepped}
                                         sizes="100vw"
                                         initialSliderPosition={currentItem.initialSliderPosition}
                                     />
@@ -181,7 +185,7 @@ export default function PhotoViewer({ items }: PhotoViewerProps) {
                                         alt={currentItem.alt}
                                         fill
                                         className={styles.image}
-                                        priority
+                                        priority={stepped}
                                         sizes="100vw"
                                         style={{ objectFit: currentItem.objectFit || 'cover' }}
                                         onLoad={handleLoadComplete}
