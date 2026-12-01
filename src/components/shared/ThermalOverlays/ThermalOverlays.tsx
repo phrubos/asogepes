@@ -53,6 +53,10 @@ export interface ThermalOverlayData {
         label?: string
         dashed?: boolean
     }[]
+    /** thin gold rings around things to notice (BeforeAfterSlider), off until the switch on the photo is pressed; r is % of the image width */
+    circles?: { x: number; y: number; r: number }[]
+    /** text of that switch */
+    circlesLabel?: string
     textLabels?: {
         x: number
         y: number

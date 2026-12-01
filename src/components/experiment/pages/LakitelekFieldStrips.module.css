@@ -5,20 +5,30 @@
   gap: 12px;
 }
 
-.title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  line-height: 1.25;
-  color: var(--color-gold);
+/* the shared block header's own bottom margin: the .block gap is the only space under it on phones */
+.block > .header {
+  margin-bottom: 0;
+}
+
+@media (min-width: 1025px) {
+  .block > .header {
+    margin-bottom: 8px;
+  }
 }
 
 .body {
-  margin: 0;
+  flex-basis: 100%;
+  margin: var(--space-xs) 0 0;
   max-width: none;
   font-size: var(--text-base);
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.75);
+}
+
+@media (max-width: 1024px) {
+  .body {
+    margin-top: var(--space-sm);
+  }
 }
 
 .controls {

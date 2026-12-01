@@ -8,6 +8,10 @@ import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { NDVI_APRIL, NDVI_FROM_M, NDVI_JUNE, NDVI_LENGTH_M, NDVI_STEP_M } from '@/lib/lakitelek-ndvi'
 import PhotoCredit from '@/components/ui/PhotoCredit/PhotoCredit'
 import type { PhotoLegendData } from '@/components/shared/PhotoViewer/PhotoLegend'
+import { BadgeIcon } from '../CropIcon'
+import SeasonOnly from '../season/SeasonOnly'
+// Same header as the other /kutatas blocks: badge + year, white title
+import page from './LakitelekPhotosPage.module.css'
 import styles from './LakitelekFieldStrips.module.css'
 
 const DIR = '/images/kutatás_pics/Lakitelek/2026'
@@ -135,8 +139,15 @@ export default function LakitelekFieldStrips({ legend }: { legend?: PhotoLegendD
 
   return (
     <div className={styles.block}>
-      <h4 className={styles.title}>{t.title}</h4>
-      <p className={styles.body}>{t.lead}</p>
+      <div className={`${page.header} ${styles.header}`}>
+        <div className={page.headerBadge}>
+          <BadgeIcon crop="rye" />
+          <span>Lakitelek</span>
+        </div>
+        <SeasonOnly crop="rye" years={[2026]} />
+        <h3 className={page.headerTitle}>{t.title}</h3>
+        <p className={styles.body}>{t.lead}</p>
+      </div>
 
       <div className={styles.controls}>
         <div className={styles.switch} role="group" aria-label={t.date}>

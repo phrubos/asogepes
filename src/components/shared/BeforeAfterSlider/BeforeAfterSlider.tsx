@@ -68,6 +68,7 @@ export default function BeforeAfterSlider({
         }
     }, [sliderPosition, onSliderChange])
     const containerRef = useRef<HTMLDivElement>(null)
+    const [showCircles, setShowCircles] = useState(false)
     const [imageRatio, setImageRatio] = useState<number | null>(null)
     const [containerRect, setContainerRect] = useState<{ width: number; height: number } | null>(null)
     const shouldPreventClick = useRef(false)
@@ -537,9 +538,34 @@ export default function BeforeAfterSlider({
                 )}
             </div>
 
+            {overlays?.circles && (
+                <button
+                    type="button"
+                    className={styles.circleSwitch}
+                    aria-pressed={showCircles}
+                    // a press here is neither a slider drag nor a pan of the full-screen photo
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                        e.stopPropagation()
+                        setShowCircles((v) => !v)
+                    }}
+                >
+                    <span className={styles.circleSwitchRing} aria-hidden="true" />
+                    {overlays.circlesLabel}
+                </button>
+            )}
+
             {/* Static (HUD) Layer - Contains alwaysVisible elements scaled with the image */}
             <div style={wrapperStyle}>
                 <div className={styles.staticOverlayContainer}>
+                    {overlays?.circles?.map((c, idx) => (
+                        <span
+                            key={`circle-${idx}`}
+                            className={`${styles.overlayCircle} ${showCircles ? styles.overlayCircleOn : ''}`}
+                            style={{ left: `${c.x}%`, top: `${c.y}%`, width: `${2 * c.r}%`, transitionDelay: showCircles ? `${Math.round(c.x * 4)}ms` : undefined }}
+                        />
+                    ))}
                     {/* Parcell Labels and lines from overlays */}
                     {overlays?.points?.map((point, idx) => (
                         point.alwaysVisible && (

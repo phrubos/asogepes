@@ -1,6 +1,6 @@
 # Tábla
 
-Utoljára frissítve: 2026-11-30. Folyamat és státuszok: [README](README.md).
+Utoljára frissítve: 2026-12-01. Folyamat és státuszok: [README](README.md).
 
 | # | Feladat | Státusz | Fájlok | Párhuzamosan? | Forrás / megjegyzés |
 |---|---|---|---|---|---|
@@ -63,3 +63,5 @@ Utoljára frissítve: 2026-11-30. Folyamat és státuszok: [README](README.md).
 | Audit P1: oldalvégek, összegzés, szántás-idézet, a11y | 2026-11-03 | audit 11-03 §12 |
 | SEO-cím „2025 óta”, OG-képek | 2026-11-03 | `app/layout.tsx`, commit 5cc8623 |
 | Mobil redesign (≤1024 px) | 2026-11-01 | `docs/superpowers/progress/2026-11-01-mobile-redesign.md` |
+| — | Szentkirály 2026 (hagyma): valóban a 40SX dolgozott-e? | vár (kutatókra) | `src/lib/data.ts` | igen | felhasználó 2026-12-01: hagyjuk nyitva |
+| — | Módszertan, Szentkirály 2025: „5 ásógépes mérési pont” → 6? | vár (kutatókra) | `src/lib/methodology.ts` | igen | felhasználó 2026-12-01: hagyjuk nyitva |

@@ -43,7 +43,7 @@ mélyásógép nyoma).
 - [x] Hagyma 05.15. (tábla vége, 43 × 36 m) és 06.24. (gyomcsomók a kontrollban, 40 × 33 m) beépítve.
 - [ ] 05.15. hőkép: a jegyzet szerint „a kontrol hidegebb”, a kivágásban ez nem egyértelmű (színskála-becslés: kontroll ≈ az ásógépezett sávok között) — a szöveg ezért nem állítja; a felhasználó nézze meg.
 - [ ] Paradicsom (04.10., 05.22., 07.25. GNDVI/SIPI2) és Lakitelek (04.10., 06.05., 07.25. bálák) kivágásai — a felhasználó jelöli ki.
-- [ ] Melyik drón készítette a 2026-os képeket (a vízjelben 2025-ben „DJI MAVIC 3 Thermal” állt; most csak „szoftver: Pix4D”)?
+- [x] Melyik drón készítette a 2026-os képeket? DJI Mavic 3 (megrendelő, 2026-12-01); a vízjel 2025-ben és 2026-ban egységes.
 
 ## Kész, ha
 

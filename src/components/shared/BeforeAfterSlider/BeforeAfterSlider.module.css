@@ -333,6 +333,68 @@
     z-index: 14;
 }
 
+.overlayCircle {
+    position: absolute;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) scale(1.5);
+    border: 2px solid var(--color-gold-light);
+    border-radius: var(--radius-round);
+    pointer-events: none;
+    z-index: 14;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity var(--dur-base) var(--ease-out),
+        transform var(--dur-base) var(--ease-out),
+        visibility var(--dur-base);
+}
+
+/* drawn in from left to right (inline delay), all leave together */
+.overlayCircleOn {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%);
+    transition-duration: var(--dur-slow);
+}
+
+.circleSwitch {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-pill);
+    background: rgba(26, 22, 18, 0.8);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-white);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.circleSwitch[aria-pressed='true'] {
+    background: var(--color-gold);
+    color: var(--color-earth-900);
+}
+
+.circleSwitch:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: 2px;
+}
+
+.circleSwitchRing {
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-radius: var(--radius-round);
+}
+
 .overlayRectDashed {
     border-style: dashed;
 }
@@ -494,9 +556,25 @@
    in the fullscreen view only */
 @media (max-width: 1024px) {
   :global([data-preview]) .watermark,
+  :global([data-preview]) .circleSwitch,
   :global([data-preview]) .overlayContainer,
   :global([data-preview]) .staticOverlayContainer,
   :global([data-preview]) .thermalScale {
     display: none;
+  }
+}
+
+/* phone full screen: in the free band under the photo, not half on its edge */
+@media (max-width: 1024px) {
+  .circleSwitch {
+    bottom: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlayCircle {
+    transform: translate(-50%, -50%);
+    transition: none;
+    transition-delay: 0s !important;
   }
 }

@@ -148,7 +148,7 @@ export const locations = {
           ]
         },
         watermark: {
-          lines: ['szoftver: Pix4D']
+          lines: ['szoftver: Pix4D', 'fotó: DJI MAVIC 3 Thermal']
         }
       },
       {
@@ -157,13 +157,13 @@ export const locations = {
         alt: 'Szentkirály, ortofotó és hőtérkép a tábla végén, 2026. május 15.',
         title: 'Ortofotó és hőtérkép a kelés után 2 hónappal',
         credit: 'Szentkirály, 2026. május 15.',
-        description: 'A hagyma két hónapos. Bekeretezve a kontroll sáv, fölötte és alatta ásógépezett felület; a határvonalakat a márciusi felvételről vettük át. A kép jobb szélén a tábla vége látszik.\n\nA [[kontroll]] sávban a sorok között kicsit több a kelő gyom.',
+        description: 'A hagyma két hónapos. Bekeretezve a kontroll sáv, fölötte és alatta ásógépezett felület; a határvonalakat a márciusi felvételről vettük át. A kép jobb szélén a tábla vége látszik.',
         type: 'comparison' as const,
         leftSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-05-15_orto.jpg',
         rightSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-05-15_termal.jpg',
         leftLabel: 'Ortofotó',
         rightLabel: 'Hőtérkép',
-        leftDescription: 'A hagyma két hónapos. Bekeretezve a kontroll sáv, fölötte és alatta ásógépezett felület; a határvonalakat a márciusi felvételről vettük át. A kép jobb szélén a tábla vége látszik.\n\nA [[kontroll]] sávban a sorok között kicsit több a kelő gyom, mint az ásógépezett felületen.',
+        leftDescription: 'A hagyma két hónapos. Bekeretezve a kontroll sáv, fölötte és alatta ásógépezett felület; a határvonalakat a márciusi felvételről vettük át. A kép jobb szélén a tábla vége látszik.',
         rightDescription: 'A hőtérkép ugyanerről a részletről készült; a csúszkával soronként összevethető a légifotóval.',
         overlays: {
           scale: {
@@ -175,12 +175,12 @@ export const locations = {
             { x: 0.4, y: 33.5, width: 84, height: 32.4, label: 'Kontroll', dashed: true }
           ],
           textLabels: [
-            { x: 42, y: 16, text: 'Ásógépezett' },
-            { x: 42, y: 74, text: 'Ásógépezett' }
+            { x: 46, y: 16, text: 'Ásógépezett' },
+            { x: 46, y: 74, text: 'Ásógépezett' }
           ]
         },
         watermark: {
-          lines: ['szoftver: Pix4D']
+          lines: ['szoftver: Pix4D', 'fotó: DJI MAVIC 3 Thermal']
         }
       },
       {
@@ -189,13 +189,13 @@ export const locations = {
         alt: 'Szentkirály, ortofotó és hőtérkép, gyomosság, 2026. június 24.',
         title: 'Gyomosság júniusban',
         credit: 'Szentkirály, 2026. június 24.',
-        description: 'A bekeretezett [[kontroll]] sávban a sorok között nagy, terebélyes gyomnövények nőttek, a szomszédos [[ásógépezett]] sávok szinte gyommentesek. A határvonalakat a márciusi felvételről vettük át.',
+        description: 'A bekeretezett [[kontroll]] sávban, főleg az alsó részén, a sorok között nagy, terebélyes gyomnövények nőttek, az [[ásógépezett]] felületen jóval kevesebb. A képen a „Gyomfoltok” kapcsoló arany körrel jelöli a nagyobb gyomfoltokat, a kontroll sávban és az ásógépezett felületen ugyanúgy. A határvonalakat a márciusi felvételről vettük át.',
         type: 'comparison' as const,
         leftSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-06-24_orto.jpg',
         rightSrc: '/images/kutatás_pics/Szentkirály/2026/hagyma_2026-06-24_termal.jpg',
         leftLabel: 'Ortofotó',
         rightLabel: 'Hőtérkép',
-        leftDescription: 'A bekeretezett [[kontroll]] sávban a sorok között nagy, terebélyes gyomnövények nőttek, a szomszédos [[ásógépezett]] sávok szinte gyommentesek.\n\nA határvonalakat a márciusi felvételről vettük át.',
+        leftDescription: 'A bekeretezett [[kontroll]] sávban, főleg az alsó részén, a sorok között nagy, terebélyes gyomnövények nőttek, az [[ásógépezett]] felületen jóval kevesebb.\n\nA képen a „Gyomfoltok” kapcsoló arany körrel jelöli a nagyobb gyomfoltokat, a kontroll sávban és az ásógépezett felületen ugyanúgy. A határvonalakat a márciusi felvételről vettük át.',
         rightDescription: 'A hőtérképen a kontroll sáv gyomnövényei sötét, hűvösebb foltként rajzolódnak ki; az ásógépezett sávokban ilyen foltok alig vannak.',
         overlays: {
           scale: {
@@ -206,16 +206,31 @@ export const locations = {
           points: [
             { x: 84, y: 35.8, label: 'K', value: '', alwaysVisible: true }
           ],
+          // green patches >= 0.04 m2 found by one threshold over the whole image (excess green > 0.16), neighbours within 0.6 m merged
+          circlesLabel: 'Gyomfoltok',
+          circles: [
+            { x: 42.9, y: 0.3, r: 1.1 }, { x: 79.3, y: 2.3, r: 1.3 }, { x: 97.4, y: 7.9, r: 1.1 }, { x: 87.1, y: 17.6, r: 1.1 }, { x: 89.7, y: 24.4, r: 1.1 },
+            { x: 47.0, y: 33.3, r: 1.1 }, { x: 75.2, y: 40.1, r: 1.1 }, { x: 86.1, y: 40.6, r: 1.1 }, { x: 72.9, y: 42.1, r: 1.1 }, { x: 98.9, y: 42.7, r: 1.1 },
+            { x: 64.1, y: 42.9, r: 1.1 }, { x: 74.5, y: 44.6, r: 1.1 }, { x: 93.5, y: 44.7, r: 1.6 }, { x: 26.6, y: 46.8, r: 1.1 }, { x: 18.4, y: 47.1, r: 1.2 },
+            { x: 15.5, y: 47.2, r: 1.1 }, { x: 67.8, y: 47.2, r: 1.1 }, { x: 21.2, y: 47.4, r: 1.1 }, { x: 1.8, y: 47.5, r: 1.3 }, { x: 71.2, y: 48.3, r: 2.5 },
+            { x: 64.9, y: 48.5, r: 1.5 }, { x: 38.9, y: 48.9, r: 2.5 }, { x: 77.5, y: 48.9, r: 1.5 }, { x: 59.7, y: 49.3, r: 2.7 }, { x: 48.6, y: 49.6, r: 2.0 },
+            { x: 93.9, y: 49.7, r: 1.6 }, { x: 5.3, y: 50.3, r: 4.7 }, { x: 31.0, y: 50.4, r: 1.1 }, { x: 71.3, y: 50.6, r: 1.1 }, { x: 12.1, y: 52.0, r: 1.1 },
+            { x: 17.1, y: 52.2, r: 1.1 }, { x: 33.2, y: 53.1, r: 1.2 }, { x: 83.6, y: 53.4, r: 1.2 }, { x: 53.1, y: 54.0, r: 3.1 }, { x: 47.5, y: 54.1, r: 1.8 },
+            { x: 21.3, y: 54.1, r: 1.4 }, { x: 25.2, y: 54.2, r: 1.1 }, { x: 78.0, y: 54.6, r: 1.1 }, { x: 11.1, y: 54.7, r: 1.1 }, { x: 91.0, y: 54.8, r: 4.2 },
+            { x: 15.4, y: 55.0, r: 1.1 }, { x: 81.6, y: 55.3, r: 1.4 }, { x: 50.1, y: 55.3, r: 1.2 }, { x: 22.5, y: 70.1, r: 1.1 }, { x: 9.9, y: 70.4, r: 1.1 },
+            { x: 76.9, y: 73.2, r: 1.1 }, { x: 65.8, y: 78.6, r: 1.1 }, { x: 84.8, y: 89.7, r: 1.1 }, { x: 72.2, y: 93.7, r: 1.1 }, { x: 95.5, y: 96.3, r: 1.1 },
+            { x: 81.9, y: 98.1, r: 1.2 }, { x: 93.2, y: 98.5, r: 1.1 },
+          ],
           rects: [
             { x: 0.4, y: 19.9, width: 99.2, height: 35.1, label: 'Kontroll', dashed: true } // +0.35 m: same place relative to the wheel tracks as on 05-15
           ],
           textLabels: [
-            { x: 30, y: 9, text: 'Ásógépezett' },
-            { x: 30, y: 77, text: 'Ásógépezett' }
+            { x: 46, y: 9, text: 'Ásógépezett' },
+            { x: 46, y: 77, text: 'Ásógépezett' }
           ]
         },
         watermark: {
-          lines: ['szoftver: Pix4D']
+          lines: ['szoftver: Pix4D', 'fotó: DJI MAVIC 3 Thermal']
         }
       }
     ] as PhotoItem[],
@@ -255,7 +270,7 @@ export const locations = {
           ]
         },
         watermark: {
-          lines: ['szoftver: Pix4D']
+          lines: ['szoftver: Pix4D', 'fotó: DJI MAVIC 3 Thermal']
         }
       },
       {
@@ -290,7 +305,7 @@ export const locations = {
           ]
         },
         watermark: {
-          lines: ['szoftver: Pix4D']
+          lines: ['szoftver: Pix4D', 'fotó: DJI MAVIC 3 Thermal']
         }
       },
       {
@@ -325,7 +340,7 @@ export const locations = {
           ]
         },
         watermark: {
-          lines: ['szoftver: Pix4D']
+          lines: ['szoftver: Pix4D', 'fotó: DJI MAVIC 3 Thermal']
         }
       },
       {
@@ -360,7 +375,7 @@ export const locations = {
           ]
         },
         watermark: {
-          lines: ['szoftver: Pix4D']
+          lines: ['szoftver: Pix4D', 'fotó: DJI MAVIC 3 Thermal']
         }
       }
     ] as PhotoItem[]
@@ -684,7 +699,7 @@ export const locations = {
           ]
         },
         watermark: {
-          lines: ['szoftver: Pix4D']
+          lines: ['szoftver: Pix4D', 'fotó: DJI MAVIC 3 Thermal']
         }
       },
       {
@@ -738,7 +753,7 @@ export const locations = {
           ]
         },
         watermark: {
-          lines: ['szoftver: Pix4D']
+          lines: ['szoftver: Pix4D', 'fotó: DJI MAVIC 3 Thermal']
         }
       }
     ] as PhotoItem[]
