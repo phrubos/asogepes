@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import Image from 'next/image'
 import { motion, useInView } from 'framer-motion'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
@@ -29,11 +29,13 @@ export default function SoilLifeMethodPage() {
   const photos = [
     {
       src: '/images/kutatás_pics/modszertan/microbiometer.webp',
+      ratio: 1146 / 831,
       alt: en ? 'The MicroBIOMETER kit: whisk, tubes and test cards in its case' : 'A MicroBIOMETER készlet: keverő, kémcsövek és tesztkártyák a kofferben',
       caption: en ? 'The kit' : 'A készlet',
     },
     {
       src: '/images/kutatás_pics/modszertan/microbiometer-keveres.webp',
+      ratio: 1,
       alt: en ? 'The whisk of the MicroBIOMETER at work, standing in the tube with the soil sample' : 'A MicroBIOMETER keverője működés közben, a talajmintát tartalmazó kémcsőben',
       caption: en ? 'Mixing the sample' : 'A minta keverése',
     },
@@ -45,7 +47,7 @@ export default function SoilLifeMethodPage() {
           <Microscope size={12} />
           <span>{en ? 'Methodology' : 'Módszertan'}</span>
         </div>
-        <h3 className={styles.headerTitle}>{en ? 'Measuring soil life' : 'A talajélet mérése'}</h3>
+        <h3 className={styles.headerTitle}>{en ? 'Measuring soil biological activity' : 'A talajélet aktivitásának mérése'}</h3>
       </motion.div>
 
       <div className={own.lifeGrid}>
@@ -56,22 +58,25 @@ export default function SoilLifeMethodPage() {
               : 'A MicroBIOMETER gyorsteszt a talajban élő mikroorganizmusok széntartalmát méri („élő szén”), mikrogramm szén/gramm talaj (µg\u00a0C/g) egységben, és megmutatja, mennyi ebből a gomba és a baktérium eredetű szén. Parcellánként, táblánként 3 párhuzamos mintát mértünk, és ezek átlagát közöljük.'}
           </p>
           <p className={own.takeaway}>{en ? 'More living carbon = livelier soil life.' : 'Több élő szén = élénkebb talajélet.'}</p>
+          <a className={`${own.metaLink} ${own.makerLink}`} href="https://microbiometer.com" target="_blank" rel="noopener noreferrer">
+            www.microbiometer.com
+          </a>
         </div>
 
         <div className={own.kit}>
           {photos.map((p, i) => (
-            <figure key={p.src} className={own.kitPhoto}>
+            // each frame has its photo's own shape, both the same height: nothing of the case is cut off
+            <figure key={p.src} className={own.kitPhoto} style={{ '--ratio': p.ratio } as CSSProperties}>
               <button
                 type="button"
                 className={own.zoomButton}
                 aria-label={`${en ? 'Enlarge' : 'Nagyítás'}: ${p.alt}`}
                 onClick={() => setZoomed(i)}
               >
-                <Image src={p.src} alt={p.alt} fill sizes="(max-width: 1024px) 50vw, 270px" />
+                <Image src={p.src} alt={p.alt} fill sizes="(max-width: 1024px) 60vw, 320px" />
               </button>
               <figcaption className={own.kitCaption}>
-                {p.caption},{' '}
-                <a className={own.metaLink} href="https://microbiometer.com" target="_blank" rel="noopener noreferrer">microbiometer.com</a>
+                {p.caption}
               </figcaption>
             </figure>
           ))}

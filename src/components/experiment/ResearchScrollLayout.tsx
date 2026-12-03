@@ -9,6 +9,7 @@ import SzentkiralyTomatoCombinedPage from './pages/SzentkiralyTomatoCombinedPage
 import KecskemetCombinedPage from './pages/KecskemetCombinedPage'
 import LakitelekCombinedPage from './pages/LakitelekCombinedPage'
 import PageEnd from '@/components/shared/PageEnd/PageEnd'
+import ResearchCitation from './ResearchCitation'
 import { szentkiralySeasons, LAKITELEK_YEARS } from '@/lib/seasons'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual, pagePath } from '@/lib/i18n/config'
@@ -152,6 +153,8 @@ function ResearchSections() {
                 sections={sections}
                 resetEventName="reset-research-scroll"
                 end={
+                    <>
+                    <ResearchCitation />
                     <PageEnd
                         next={{
                             href: pagePath('technology', locale, 'application-guide'),
@@ -160,6 +163,7 @@ function ResearchSections() {
                             text: t.nextText,
                         }}
                     />
+                    </>
                 }
             />
     )

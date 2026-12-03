@@ -345,18 +345,17 @@
 }
 
 /* keeps the whisk of the kit in the narrow frames */
-.kitPhoto:first-child img {
-  object-position: 25% 50%;
-}
-
 .kit {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  align-items: flex-start;
   gap: var(--space-md);
-  min-height: 240px;
 }
 
+/* widths in proportion to the photos' shapes, so both frames are the same height and show the whole photo */
 .kitPhoto {
+  flex: var(--ratio) 1 0;
+  min-width: 0;
+  aspect-ratio: var(--ratio);
   margin: 0;
 }
 
@@ -368,10 +367,6 @@
   font-size: var(--text-sm);
   color: rgba(245, 240, 232, 0.88);
   pointer-events: none;
-}
-
-.kitCaption a {
-  pointer-events: auto;
 }
 
 /* ── Combi 5000: temperature, water content, dissolved salt ── */
@@ -489,12 +484,7 @@
   }
 
   .kit {
-    min-height: 0;
     gap: 12px;
-  }
-
-  .kitPhoto {
-    aspect-ratio: 1;
   }
 
   .lifeGrid,

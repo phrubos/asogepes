@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { ChevronDown } from 'lucide-react'
 import { bilingual } from '@/lib/i18n/config'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
-import { NDVI_APRIL, NDVI_FROM_M, NDVI_JUNE, NDVI_LENGTH_M, NDVI_STEP_M } from '@/lib/lakitelek-ndvi'
+import { NDVI_APRIL, NDVI_FROM_M, NDVI_JUNE, NDVI_LENGTH_M, NDVI_SCALE, NDVI_STEP_M } from '@/lib/lakitelek-ndvi'
 import PhotoCredit from '@/components/ui/PhotoCredit/PhotoCredit'
 import type { PhotoLegendData } from '@/components/shared/PhotoViewer/PhotoLegend'
 import { BadgeIcon } from '../CropIcon'
@@ -38,8 +38,8 @@ const TEXT = bilingual(
     weak: 'alacsonyabb NDVI',
     strong: 'magasabb NDVI',
     curve: 'Ahol áprilisban alacsonyabb volt az NDVI, ott többnyire júniusban is.',
-    levels: ['alacsony', 'közepes', 'magas'],
-    read: (a: string, j: string) => (a === j ? `áprilisban és júniusban is ${a} NDVI` : `áprilisban ${a}, júniusban ${j} NDVI`),
+    axis: 'NDVI',
+    read: (a: string, j: string) => `NDVI áprilisban ${a}, júniusban ${j}`,
     noData: 'táblavég, itt nincs adat',
     ends: ['tábla eleje', 'tábla vége'],
     curveAll: 'A hét parcella átlaga',
@@ -47,7 +47,7 @@ const TEXT = bilingual(
     guide: 'Hely a tábla hosszában, méter',
     basis: 'Mire alapozzuk?',
     body: [
-      'Az alacsonyabb NDVI oka lehet ritkább állomány, kisebb klorofilltartalom vagy korábbi sárgulás, ezeket az index nem különíti el. Mindkét dátumnak saját skálája van: a táblán belüli különbségek hasonlíthatók össze, a két dátum értékei és a két vonal magassága egymással nem. Az alacsony, közepes és magas a saját skála alsó, középső és felső harmada.',
+      'Az alacsonyabb NDVI oka lehet ritkább állomány, kisebb klorofilltartalom vagy korábbi sárgulás, ezeket az index nem különíti el. A görbék a drónnal mért NDVI-t mutatják közös tengelyen, a parcella 5 méteres szakaszainak átlagát (Mind: a hét parcella átlaga); júniusban az egész táblán alacsonyabb volt, mint áprilisban. A térkép színei viszont dátumonként saját skálán futnak (április: NDVI 0,73–0,91, június: 0,41–0,70), hogy a táblán belüli különbségek látsszanak, ezért a két térkép színei egymással nem hasonlíthatók össze.',
       'A 35 mérési ponton a parcellákon belül az áprilisi NDVI a május 19-i talajnedvességgel függ össze (10 cm: r = 0,64, 20 cm: r = 0,60), a lazult réteg mélységével nem volt kimutatható kapcsolata.',
       'A parcellák közti különbség a mintázat 30%-át (április), illetve 21%-át (június) adja. Művelésenként egy parcella volt, és a talaj is változik a táblán keresztben, ezért a művelés és a talaj hatása ezekből a képekből nem választható szét.',
     ],
@@ -71,8 +71,8 @@ const TEXT = bilingual(
     weak: 'lower NDVI',
     strong: 'higher NDVI',
     curve: 'Where NDVI was lower in April, it mostly was lower in June too.',
-    levels: ['low', 'medium', 'high'],
-    read: (a: string, j: string) => (a === j ? `${a} NDVI in both April and June` : `${a} NDVI in April, ${j} in June`),
+    axis: 'NDVI',
+    read: (a: string, j: string) => `NDVI ${a} in April, ${j} in June`,
     noData: 'headland, no data here',
     ends: ['start of field', 'end of field'],
     curveAll: 'Mean of the seven plots',
@@ -80,7 +80,7 @@ const TEXT = bilingual(
     guide: 'Place along the field, metres',
     basis: 'What is this based on?',
     body: [
-      'A lower NDVI may come from a thinner stand, a lower chlorophyll content or earlier yellowing; the index does not tell these apart. Each date has its own scale: differences within the field can be compared, the values of the two dates and the heights of the two lines cannot. Low, medium and high are the lower, middle and upper third of that scale.',
+      'A lower NDVI may come from a thinner stand, a lower chlorophyll content or earlier yellowing; the index does not tell these apart. The curves show the NDVI measured by the drone on one common axis, the mean of 5 m sections of the plot (All: the mean of the seven plots); in June it was lower than in April across the whole field. The colours of the map, however, have their own scale on each date (April: NDVI 0.73–0.91, June: 0.41–0.70) so that the differences within the field show, which is why the colours of the two maps cannot be compared with each other.',
       'At the 35 measuring points, within the plots, the April NDVI is related to the soil moisture of 19 May (10 cm: r = 0.64, 20 cm: r = 0.60); no relationship with the depth of the loosened layer could be shown.',
       'Differences between plots make up 30% (April) and 21% (June) of the pattern. There was one plot per tillage method, and the soil also changes across the field, so the effects of tillage and soil cannot be separated from these images.',
     ],
@@ -96,9 +96,16 @@ const correlation = (a: number[], b: number[]) => {
   const sum = (f: (i: number) => number) => a.reduce((s, _, i) => s + f(i), 0)
   return sum((i) => (a[i] - ma) * (b[i] - mb)) / Math.sqrt(sum((i) => (a[i] - ma) ** 2) * sum((i) => (b[i] - mb) ** 2))
 }
-/** curve in the strip's own coordinates: x % of the length, y 0 (strong) .. 100 (weak), clear of the frame */
+/** each date's 0..100 back to the measured NDVI */
+const toNdvi = (v: number[], [lo, hi]: readonly [number, number]) => v.map((x) => lo + (x / 100) * (hi - lo))
+/** the common NDVI axis of the curves, and its labelled lines */
+const AXIS = [0.4, 0.95]
+const GRID_LINES = [0.5, 0.6, 0.7, 0.8, 0.9]
+/** y in % of the chart height for an NDVI value, clear of the frame */
+const yOf = (n: number) => 96 - ((n - AXIS[0]) / (AXIS[1] - AXIS[0])) * 92
+/** curve in the strip's own coordinates: x % of the length, y from yOf */
 const path = (v: number[]) =>
-  v.map((y, i) => `${i ? 'L' : 'M'}${(((NDVI_FROM_M + (i + 0.5) * NDVI_STEP_M) / NDVI_LENGTH_M) * 100).toFixed(2)} ${(96 - y * 0.92).toFixed(1)}`).join('')
+  v.map((n, i) => `${i ? 'L' : 'M'}${(((NDVI_FROM_M + (i + 0.5) * NDVI_STEP_M) / NDVI_LENGTH_M) * 100).toFixed(2)} ${yOf(n).toFixed(1)}`).join('')
 
 /** Lakitelek 2026: one image of the whole field, the dates switched in place, the NDVI curves under it on the same axis (variant B1, client 2026-12-01) */
 export default function LakitelekFieldStrips({ legend }: { legend?: PhotoLegendData }) {
@@ -113,12 +120,16 @@ export default function LakitelekFieldStrips({ legend }: { legend?: PhotoLegendD
   const ndvi = wantNdvi && !july
   const left = `${(metre / NDVI_LENGTH_M) * 100}%`
   const items = legend?.items ?? []
-  const april = series(NDVI_APRIL, plot)
-  const june = series(NDVI_JUNE, plot)
+  const april = toNdvi(series(NDVI_APRIL, plot), NDVI_SCALE.april)
+  const june = toNdvi(series(NDVI_JUNE, plot), NDVI_SCALE.june)
   const r = correlation(april, june).toFixed(2)
+  const num = (n: number, d = 2) => (locale === 'en' ? n.toFixed(d) : n.toFixed(d).replace('.', ','))
   const bin = Math.floor((metre - NDVI_FROM_M) / NDVI_STEP_M)
-  const level = (v: number) => t.levels[v < 100 / 3 ? 0 : v < 200 / 3 ? 1 : 2]
-  const read = `${metre} m: ${april[bin] === undefined ? t.noData : t.read(level(april[bin]), level(june[bin]))}`
+  const has = april[bin] !== undefined
+  const aVal = has ? num(april[bin]) : ''
+  const jVal = has ? num(june[bin]) : ''
+  const read = `${metre} m: ${has ? t.read(aVal, jVal) : t.noData}`
+  const flip = metre > NDVI_LENGTH_M * 0.72
   const max = Math.floor(NDVI_LENGTH_M)
   const move = (m: number) => setMetre(Math.round(Math.max(0, Math.min(max, m))))
 
@@ -217,14 +228,34 @@ export default function LakitelekFieldStrips({ legend }: { legend?: PhotoLegendD
           </div>
           <div className={styles.curve} {...point}>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              {GRID_LINES.map((n) => (
+                <line key={n} x1="0" x2="100" y1={yOf(n)} y2={yOf(n)} className={styles.gridLine} />
+              ))}
               <path d={path(april)} className={styles.halo} />
               <path d={path(june)} className={styles.halo} />
               <path d={path(april)} className={styles.april} />
               <path d={path(june)} className={styles.june} />
             </svg>
-            <span className={`${styles.axis} ${styles.axisTop}`} aria-hidden="true">{t.strong}</span>
-            <span className={`${styles.axis} ${styles.axisBottom} ${metre < 60 ? styles.covered : metre < 190 ? styles.coveredPhone : ''}`} aria-hidden="true">{t.weak}</span>
+            {GRID_LINES.filter((n) => Math.round(n * 10) % 2).map((n) => (
+              <span key={n} className={styles.axisLabel} style={{ top: `${yOf(n)}%` }} aria-hidden="true">{num(n, 1)}</span>
+            ))}
+            <span className={styles.axisName} aria-hidden="true">{t.axis}</span>
             <span className={styles.guide} style={{ left }} aria-hidden="true" />
+            {has && (
+              <>
+                <span className={`${styles.dot} ${styles.dotApril}`} style={{ left, top: `${yOf(april[bin])}%` }} aria-hidden="true" />
+                <span className={`${styles.dot} ${styles.dotJune}`} style={{ left, top: `${yOf(june[bin])}%` }} aria-hidden="true" />
+                {/* the values beside the line, between the two points; left of it near the field's end */}
+                <span
+                  className={`${styles.values} ${flip ? styles.valuesLeft : ''}`}
+                  style={{ left, top: `${Math.max(6, Math.min(62, (yOf(april[bin]) + yOf(june[bin])) / 2 - 16))}%` }}
+                  aria-hidden="true"
+                >
+                  <span><i className={styles.keyApril} />{aVal}</span>
+                  <span><i className={styles.keyJune} />{jVal}</span>
+                </span>
+              </>
+            )}
             <div
               role="slider"
               tabIndex={0}

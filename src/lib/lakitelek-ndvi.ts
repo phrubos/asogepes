@@ -1,6 +1,9 @@
 /** NDVI along the seven Lakitelek plots (I-VII), 5 m steps from 20 m, flights of 2026-04-10 and 2026-06-05.
  * 0..100 on each date's own scale (2nd..98th percentile of the plots): weaker .. stronger within the field, not comparable between dates.
  * Source: scripts/drone/ndvi_strips.py */
+/** The NDVI that 0 and 100 stand for on each date (2nd and 98th percentile, printed by ndvi_strips.py):
+ * a profile value v is NDVI lo + v / 100 * (hi - lo), to about 0.002 (v is rounded to whole numbers) */
+export const NDVI_SCALE = { april: [0.725, 0.91], june: [0.406, 0.695] } as const
 export const NDVI_LENGTH_M = 384.4
 export const NDVI_FROM_M = 20
 export const NDVI_STEP_M = 5
