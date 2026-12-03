@@ -1,9 +1,10 @@
 # Tábla
 
-Utoljára frissítve: 2026-12-01. Folyamat és státuszok: [README](README.md).
+Utoljára frissítve: 2026-12-03. Folyamat és státuszok: [README](README.md).
 
 | # | Feladat | Státusz | Fájlok | Párhuzamosan? | Forrás / megjegyzés |
 |---|---|---|---|---|---|
+| [037](037-fejlesztoi-kezjegy.md) | Fejlesztői kézjegy a lábléc © sorában („Web és design: Hrubos Péter”) + arany horizontvonal az e-maillel (R3); humans.txt, meta author | folyamatban (vár: link, partnerek; checker) | `shared/DeveloperCredit/*`, `shared/ContactFooter/*`, `app/(hu\|en)/layout.tsx`, `public/humans.txt` | igen | felhasználó 12-03; canvas A + R3 |
 | [036](036-modszertan-kutatoi-javitasok.md) | Módszertan a kutatói megbeszélés szerint: sorrend, szövegek, 2025-ös pontok, Combi 5000 blokk, MicroBIOMETER képek | folyamatban (vár: saját MicroBIOMETER képek) | `lib/methodology.ts`, `lib/i18n/research-en.ts`, `experiment/pages/{Methodology*,MeasuredPropertiesPage,SoilLifeMethodPage}.*`, `experiment/sections/MethodologySection.tsx`, `experiment/{ResearchScrollLayout,PenetrometerExplainer}.tsx` | nem (research-en.ts közös) | kutatói megbeszélés 11-30 |
 | [035](035-dronkepek-2026.md) | 2026-os drónképek (PIX4Dfields) az „Egyéb fotók” alatt: kivágott részletek csúszkás ortofotó–hőkép párként, 2025/2026 egymás alatt; hőskála fokok nélkül | folyamatban (hagyma 3, Lakitelek 3, paradicsom 4 képpár kész; checker hátra) | `experiment/pages/{SzentkirályPhotosPage,SzentkiralyCombinedPage,SzentkiralyTomatoCombinedPage}.tsx`, `experiment/ResearchScrollLayout.tsx`, `solution-v2/ModelSection.tsx`, `shared/{BeforeAfterSlider,PhotoViewer,ThermalOverlays}/*`, `lib/data.ts`, `lib/i18n/research-en.ts`, `public/images/kutatás_pics/Szentkirály/2026/`, `scripts/drone/` | nem (data.ts, research-en.ts közös) | kutatói jegyzet 11-28 |
 | — | **Ne felejtsük el:** a 2025-ös fotók jelöléseit (ORTOFOTÓ / HŐTÉRKÉP címkék, keretek, pontok, feliratok) egységesíteni a 2026-os drónképekével (035) | ötlet | `lib/data.ts` (`locations.*.photos`), `lib/i18n/research-en.ts` | nem (035 után) | felhasználó 11-28 |

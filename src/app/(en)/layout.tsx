@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   // absolute base for og:image URLs
   metadataBase: new URL(SITE_URL),
   twitter: { card: 'summary_large_image' },
+  // the site's developer (ticket 037); also in /humans.txt
+  authors: [{ name: 'Péter Hrubos' }],
+  creator: 'Péter Hrubos',
   ...pageMetadata('home', 'en', PAGE_TEXT.home.en),
 }
 

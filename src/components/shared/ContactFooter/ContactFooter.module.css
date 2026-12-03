@@ -226,9 +226,13 @@ a.row:hover .route {
 .legal {
   display: flex;
   flex-wrap: wrap;
+  /* the developer line's gold rule and e-mail place themselves against this row (DeveloperCredit) */
+  position: relative;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-sm) var(--space-lg);
-  padding-top: var(--space-lg);
+  /* the developer line's 44px target sets the row height, so less padding above it */
+  padding-top: var(--space-md);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-family: var(--font-mono, monospace);
   font-size: var(--text-xs);
@@ -346,6 +350,15 @@ a.row:hover .route {
     gap: 0 var(--space-md);
     padding-top: var(--space-md);
     border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* the developer line, tucked under the © row (its 44px target already gives it air) */
+  .sCredit {
+    margin-top: calc(-1 * var(--space-md));
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.4);
   }
 
   .sLegal {

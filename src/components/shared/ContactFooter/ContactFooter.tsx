@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 import { Link2, Mail, MapPin, Phone } from 'lucide-react'
 import { CONTACTS, type PartnerContact, type SocialKind } from '@/lib/contact'
 import { PARTNERS, type Partner } from '@/lib/partners'
+import DeveloperCredit from '@/components/shared/DeveloperCredit/DeveloperCredit'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { PAGE_PATHS, bilingual, pageFromPath, type Locale, type PageKey } from '@/lib/i18n/config'
 import styles from './ContactFooter.module.css'
@@ -295,6 +296,10 @@ export default function ContactFooter() {
             ) : null,
           )}
         </div>
+        {/* the developer's line under the © row (ticket 037, variant A) */}
+        <div className={styles.sCredit}>
+          <DeveloperCredit />
+        </div>
       </section>
 
       <nav aria-label={t.pagesTitle} className={styles.pages}>
@@ -314,8 +319,10 @@ export default function ContactFooter() {
       </nav>
 
       <div className={styles.legal}>
-        <span>{t.legal}</span>
-        <span>{t.since}</span>
+        <span>
+          {t.legal} · {t.since}
+        </span>
+        <DeveloperCredit />
       </div>
     </div>
   )

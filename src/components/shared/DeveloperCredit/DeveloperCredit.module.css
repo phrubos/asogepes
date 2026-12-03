@@ -1,0 +1,173 @@
+/* Colophon line at the end of the footer's © row (ticket 037, canvas R3 "Horizontvonal").
+   The name is set like the © text; opening draws a gold stretch along the row's rule and lifts the
+   e-mail above the rule. No box, no shadow.
+   Desktop: .credit stays static, so the rule and the link place themselves against the © row
+   (ContactFooter .legal is position: relative). Phones: they stack above the name in the flow. */
+.credit {
+  display: inline-flex;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  /* the © row's own type: same mono, size, tracking and tone */
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.name {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 4px;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+.credit[data-open] .name {
+  color: var(--color-white);
+  text-decoration-color: var(--color-gold);
+}
+
+/* Gold stretch on the © row's top rule, growing from the right end towards the name */
+.rule {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  width: min(420px, 40%);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(212, 168, 75, 0), var(--color-gold));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-slow) var(--ease-out);
+  pointer-events: none;
+}
+
+.credit[data-open] .rule {
+  transform: scaleX(1);
+}
+
+/* The e-mail, lifted above the rule, right-aligned with the name */
+.links {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    visibility 0s linear var(--dur-base);
+}
+
+.credit[data-open] .links {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-out) 60ms,
+    transform var(--dur-base) var(--ease-out) 60ms,
+    visibility 0s;
+}
+
+.linksInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-md);
+  padding-bottom: var(--space-xs);
+}
+
+.sep {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-gold-light);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Phones and tablets: link, rule and name stacked in the flow (the link row opens to its height) */
+@media (max-width: 1024px) {
+  .credit {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .rule {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+  }
+
+  .links {
+    position: static;
+    display: grid;
+    grid-template-rows: 0fr;
+    transform: none;
+  }
+
+  .credit[data-open] .links {
+    grid-template-rows: 1fr;
+    transform: none;
+  }
+
+  .linksInner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .links,
+  .credit[data-open] .links {
+    transition:
+      grid-template-rows var(--dur-base) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out),
+      visibility 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rule,
+  .credit[data-open] .rule,
+  .name {
+    transition: none;
+  }
+
+  .links,
+  .credit[data-open] .links {
+    transform: none;
+    transition: opacity var(--dur-fast) linear, visibility 0s;
+  }
+}

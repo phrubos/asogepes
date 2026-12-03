@@ -1,0 +1,13 @@
+/* TEAM */
+Web és design / Web & design: Hrubos Péter
+Kapcsolat / Contact: peter.hrubos.szte [at] gmail.com
+LinkedIn: https://www.linkedin.com/in/hrubospeter/
+
+/* PARTNEREK / PARTNERS */
+Neumann János Egyetem, Kertészeti és Vidékfejlesztési Kar
+Agroskill Kft., Szentkirály
+
+/* SITE */
+Nyelv / Language: magyar, English
+Technika / Stack: Next.js, React, TypeScript, Three.js, Framer Motion
+Betűk / Fonts: Fraunces, Inter
