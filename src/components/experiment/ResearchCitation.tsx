@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { Copy, Check } from 'lucide-react'
-import { CITATION, citationText, dot } from '@/lib/citation'
+import { CITATION, citationLead, citationText, dot } from '@/lib/citation'
 import { bilingual } from '@/lib/i18n/config'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import styles from './ResearchCitation.module.css'
@@ -50,7 +50,7 @@ export default function ResearchCitation() {
       <div className={styles.card}>
         <h2 id="research-citation-title" className={styles.title}>{t.title}</h2>
         <p ref={textRef} className={styles.cite}>
-          {c.authors.join(', ')} ({c.year}): <i>{c.title[locale]}.</i> {dot(c.publisher[locale])}{' '}
+          {citationLead(locale)} <i>{c.title[locale]}.</i> {dot(c.publisher[locale])}{' '}
           <a href={c.url[locale]} className={styles.link}>{c.url[locale]}</a>
         </p>
         <button type="button" className={styles.copy} onClick={copy}>
