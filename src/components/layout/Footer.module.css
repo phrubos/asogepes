@@ -37,8 +37,9 @@
         z-index: 0;
     }
 
-    /* a keyboard user tabbing into the footer must see the focused link */
-    .footer:focus-within {
+    /* a keyboard user tabbing into the footer must see the focused link (keyboard focus only: a tap on
+       the developer credit focuses its button too, and the footer would then cover the page) */
+    .footer:has(:focus-visible) {
         z-index: 2;
     }
 }
