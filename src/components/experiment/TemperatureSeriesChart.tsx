@@ -88,8 +88,9 @@ export default function TemperatureSeriesChart({ data }: { data: Temperature }) 
         )}
 
         {data.depths.map((depth, di) => (
-          <section
+          <div
             key={depth.label}
+            role="group"
             className={styles.band}
             aria-label={t.deep(depth.label)}
             data-off={multi && di !== shown ? '' : undefined}
@@ -139,7 +140,7 @@ export default function TemperatureSeriesChart({ data }: { data: Temperature }) 
                 )
               })}
             </div>
-          </section>
+          </div>
         ))}
 
         <ul className={styles.legend}>

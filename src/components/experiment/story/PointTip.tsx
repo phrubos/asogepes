@@ -22,7 +22,7 @@ export function usePointTip() {
     onPointerLeave: (e: PointerEvent) => e.pointerType === 'mouse' && setTip(null),
     onClick: () => setTip((cur) => (same(cur, t) ? null : t)),
     ...(focusable
-      ? { tabIndex: 0, 'aria-label': t.sub ? `${t.sub}: ${t.main}` : t.main, onFocus: () => setTip(t), onBlur: () => setTip(null) }
+      ? { tabIndex: 0, role: 'img', 'aria-label': t.sub ? `${t.sub}: ${t.main}` : t.main, onFocus: () => setTip(t), onBlur: () => setTip(null) }
       : {}),
   })
   return { tip, setTip, bind }

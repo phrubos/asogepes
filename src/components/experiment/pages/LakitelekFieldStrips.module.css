@@ -19,7 +19,8 @@
 .body {
   flex-basis: 100%;
   margin: var(--space-xs) 0 0;
-  max-width: none;
+  /* the lead runs across the whole card on desktop: keep it to a readable line */
+  max-width: 68ch;
   font-size: var(--text-base);
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.75);
