@@ -7,7 +7,7 @@
   --paper-ink: #e9dfcc;
   --paper-line: rgba(232, 200, 122, 0.22);
   --paper-muted: #b8ab97;
-  --paper-dim: #85786a;
+  --paper-dim: #9a8c7c; /* 5.1:1 on --paper (was 3.9:1) */
   position: relative;
   min-width: 0;
 }

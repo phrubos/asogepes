@@ -305,6 +305,12 @@ p {
     max-width: 65ch;
 }
 
+/* No lone word on the last line of a paragraph or list item */
+p,
+li {
+    text-wrap: pretty;
+}
+
 strong {
     font-weight: 600;
     color: var(--color-soil);

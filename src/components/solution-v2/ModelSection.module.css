@@ -193,7 +193,7 @@
   font-weight: 400;
   text-align: right;
   font-size: var(--text-xs);
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.6);
 }
 
 .featuresList {
@@ -207,7 +207,7 @@
   grid-column: 1 / -1;
   font-size: var(--text-xs);
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.6);
   margin-bottom: var(--space-xs);
 }
 
