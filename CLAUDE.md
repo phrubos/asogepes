@@ -30,6 +30,7 @@ node scripts/qa/hero-check.js    # home hero never blocked by the video
 node scripts/qa/nav-check.js     # SSR <h1>, fast menu navigation, ?section= deep links
 node scripts/qa/motion-check.js  # prefers-reduced-motion honoured
 node scripts/qa/touch-check.js   # hover cards work by tap and keyboard
+node scripts/qa/dialog-check.js [url] [width]  # overlays are keyboard-proof modals (focus in, Tab trapped, Esc, focus back); 3D chart idle off-screen
 node scripts/qa/perf.js          # FCP/LCP/CLS/TBT report
 node scripts/qa/mobile-check.js  # phones (390/360 px): no empty band > 300px, no overlapping text, tap targets >= 44px
 node scripts/qa/layout-check.js  # <=1024px: one 20px gutter, left-aligned titles, title gap <= 24px, badge gap <= 16px
@@ -90,6 +91,8 @@ Use `@/` for imports from `src/` directory (configured in tsconfig.json).
 ## Skills
 Project skills live in `.agents/skills/` (mirrored in `.claude/skills/`, lock: `skills-lock.json`): ux-heuristics, ui-design-review (visual design score: 10 dimensions incl. typography, spacing, hierarchy, 0–10 each), performance-optimization, information-architecture, design-motion-principles, review-animations, find-animation-opportunities, animation-vocabulary, emil-design-eng, apple-design, systematic-debugging, verification-before-completion, writing-plans, executing-plans, and the local **ui-fix-from-screenshot** (the workflow for "this looks wrong" screenshots: trace, fix at the right breakpoint, prove with numbers) and **asogepes-brand** (palette, fonts, partner logos and Hungarian voice for share images, films, slides and other off-site outputs).
 
+**Must load before editing** (skills are skipped otherwise): before writing or changing UI code (`*.tsx`, `*.module.css`, `globals.css`) for a dialog/overlay, images/LCP, video, scroll or entrance animation, forms, accessibility, security headers or a render loop, run `modern-web-guidance` (search → retrieve; ticket 038 holds the 2026-12-09 audit). For a "this looks wrong" screenshot load `ui-fix-from-screenshot`; for copy, colours or anything off-site load `asogepes-brand`. The guides are vanilla HTML/CSS: the rules in this file win where they disagree (e.g. Framer entrances, tokens, desktop unchanged).
+
 Mods (`.claude/mods/`, see its README): `asogepes-qa` (status line, `/ellenoriz`, `/mehet`, layout-check reminder) and `asogepes-elotte-utana` (`/elotte-utana` before/after pane; `scripts/qa/snap.js`).
 
 Hook: `.claude/hooks/css-guard.js` runs after every Edit/Write of a `*.module.css` and reports, for the newly added lines only, `transition: all`, fonts below 12px, `max-height` queries without `min-width: 1025px`, and `height: 100%`.
@@ -98,7 +101,7 @@ Hook: `.claude/hooks/css-guard.js` runs after every Edit/Write of a `*.module.cs
 
 - Avoid blue/indigo colors - use earth tones per globals.css. The partners (Neumann János Egyetem, Agroskill Kft.) appear only through their own logos (`src/lib/partners.ts`, `public/images/partners/`); their brand colours (Agroskill navy/yellow) stay inside the logos
 - Respect `prefers-reduced-motion` in every animation (`useReducedMotion` from `@/hooks/useReducedMotion`; Framer's `MotionConfig` skips transforms but not opacity)
-- Hover-revealed content must also open by tap and keyboard: use `useDisclosureTrigger` (`@/hooks/useDisclosureTrigger`)
+- Hover-revealed content must also open by tap and keyboard: use `useDisclosureTrigger` (`@/hooks/useDisclosureTrigger`). A clickable non-button (photo frame) gets `pressable()` (`@/lib/pressable`); a custom overlay gets `role="dialog"` `aria-modal` and `useModalFocus` (`@/hooks/useModalFocus`); a render loop pauses off-screen
 - Text: no font-size below 0.75rem (12px); body text at least 0.9375rem. Sections grow with content (`min-height`, not fixed `height` + `overflow: hidden`)
 - Phones/tablets (<=1024px) have their own patterns, desktop is unchanged: `shared/ScrollLayout/MobileSectionBar` (sticky bar + contents sheet), `shared/HeroTopicList` (hero topics), `problem/StaticChallenge` (hover cards shown as a list). Gate JS with `useMediaQuery` (`@/hooks/useMediaQuery`, null until mounted); pause loops off-screen with `useLoopActive`. Put `mobile-static` on Framer entrances that would hide content until scrolled. Laptop `@media (max-height: …)` rules must also say `and (min-width: 1025px)` or they hit tall phones. Shortening a block near the top can pull a heavy section into the `content-visibility` render range at load — check mobile TBT (`perf.js`) after such changes. `MagneticButton` takes `href` to render a link (never wrap it in `<Link>`)
 - Phone/tablet layout rules (user decisions, 2026-11-01): one 20px gutter (the `ScrollLayout_section` padding; inner frames add no horizontal padding and no narrower centred `max-width` box); titles, badges and labels align left (exception: the partner logos at the page end, `shared/PageEnd`, are centred like the home footer); 16px from a title to its content and 12px from a badge to its content, set in one place (container `gap`, title margin 0). Check with `layout-check.js`

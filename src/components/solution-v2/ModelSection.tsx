@@ -22,6 +22,7 @@ import {
 import { modelDetails } from '@/lib/data'
 import { lakitelekSeasons, szentkiralyGrowth, szentkiralySeasons, szentkiralyTomato } from '@/lib/seasons'
 import ImageLightbox from '@/components/ui/ImageLightbox'
+import { pressable } from '@/lib/pressable'
 import styles from './ModelSection.module.css'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual, formatNumber, pagePath, type Locale } from '@/lib/i18n/config'
@@ -286,7 +287,7 @@ export default function ModelSection({ modelId }: ModelSectionProps) {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5 }}
-            onClick={() => setLightboxOpen(true)}
+            {...pressable(() => setLightboxOpen(true), `${locale === 'en' ? 'Enlarge' : 'Nagyítás'}: ${model.name} ${model.type}`)}
           >
             <Image
               src={model.image}

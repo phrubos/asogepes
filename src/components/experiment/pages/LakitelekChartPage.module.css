@@ -393,6 +393,14 @@
   border-radius: 2px;
 }
 
+/* Firefox: the same faint bar through the standard properties (see globals.css) */
+@supports not selector(::-webkit-scrollbar) {
+  .resultsTableWrapper {
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+    scrollbar-width: thin;
+  }
+}
+
 .resultsTable {
   display: flex;
   flex-direction: column;

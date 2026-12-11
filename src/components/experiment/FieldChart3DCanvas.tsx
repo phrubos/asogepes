@@ -722,7 +722,14 @@ export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen 
 
         // WASD movement
         const MOVEMENT_SPEED = 0.5
-        const handleKeyDown = (ev: KeyboardEvent) => { keysPressed.current[ev.key.toLowerCase()] = true }
+        // the render loop runs only while the chart is near the viewport (Modern Web Guidance:
+        // efficient-background-processing); WASD then moves the camera only when the chart can be seen
+        let active = true
+        const handleKeyDown = (ev: KeyboardEvent) => {
+            const el = ev.target as HTMLElement | null
+            if (!active || el?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName ?? '')) return
+            keysPressed.current[ev.key.toLowerCase()] = true
+        }
         const handleKeyUp = (ev: KeyboardEvent) => { keysPressed.current[ev.key.toLowerCase()] = false }
         window.addEventListener('keydown', handleKeyDown)
         window.addEventListener('keyup', handleKeyUp)
@@ -730,6 +737,7 @@ export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen 
 
         let animationId = 0
         const animate = () => {
+            if (!active) { animationId = 0; return }
             animationId = requestAnimationFrame(animate)
             const k = keysPressed.current
             if (k['w'] || k['a'] || k['s'] || k['d']) {
@@ -761,6 +769,13 @@ export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen 
         }
         animate()
 
+        const visibility = new IntersectionObserver(([entry]) => {
+            active = entry.isIntersecting
+            if (!active) keysPressed.current = {}
+            else if (!animationId) animate()
+        }, { rootMargin: '100px' })
+        visibility.observe(container)
+
         const resizeObserver = new ResizeObserver(() => {
             const w = container.clientWidth, h = container.clientHeight
             if (!w || !h) return
@@ -777,6 +792,7 @@ export default function FieldChart3DCanvas({ parcels, conclusions, isFullscreen 
             renderer.domElement.removeEventListener('pointerup', onUp)
             renderer.domElement.removeEventListener('pointermove', onMove)
             cancelAnimationFrame(animationId)
+            visibility.disconnect()
             resizeObserver.disconnect()
             controls.dispose()
             scene.traverse((o) => {

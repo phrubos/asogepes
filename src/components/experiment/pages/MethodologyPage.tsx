@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { Gauge } from 'lucide-react'
 import Image from 'next/image'
 import ImageLightbox from '@/components/ui/ImageLightbox/ImageLightbox'
+import { pressable } from '@/lib/pressable'
 import styles from './MethodologyPage.module.css'
 import PenetrometerExplainer from '../PenetrometerExplainer'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
@@ -64,7 +65,7 @@ export default function MethodologyPage() {
 
               <div
                 className={styles.manometerWrapper}
-                onClick={() => setLightboxImage('/images/manometer_200_v2.jpg')}
+                {...pressable(() => setLightboxImage('/images/manometer_200_v2.jpg'), en ? 'Enlarge: pressure gauge' : 'Nagyítás: manométer')}
                 style={{ cursor: 'pointer' }}
               >
                 <Image
@@ -90,7 +91,7 @@ export default function MethodologyPage() {
         >
           <div
             className={styles.imageWrapper}
-            onClick={() => setLightboxImage('/images/penetrometer_rotated_view.jpg')}
+            {...pressable(() => setLightboxImage('/images/penetrometer_rotated_view.jpg'), en ? 'Enlarge: penetrometer' : 'Nagyítás: penetrométer')}
             style={{ cursor: 'pointer' }}
           >
             <Image

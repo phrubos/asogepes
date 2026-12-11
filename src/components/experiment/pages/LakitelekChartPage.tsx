@@ -15,6 +15,7 @@ import { ZONE_CSS, zoneOf } from '../looseZones'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
 import { useResearchData } from '@/lib/i18n/useResearchData'
+import { useModalFocus } from '@/hooks/useModalFocus'
 
 const TEXT = bilingual(
   {
@@ -70,6 +71,10 @@ export default function LakitelekChartPage() {
   const [isChartLoaded, setIsChartLoaded] = useState(false)
   const [showResults, setShowResults] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const fullscreenRef = useRef<HTMLDivElement>(null)
+  const fullscreenCloseRef = useRef<HTMLButtonElement>(null)
+  // keyboard: focus lands on Close, Tab stays in the fullscreen view, the Fullscreen button gets it back
+  useModalFocus(fullscreenRef, isChartFullscreen, fullscreenCloseRef)
 
   const isBestResult = (num: string) => conclusions?.bestResults.includes(num)
 
@@ -283,7 +288,11 @@ export default function LakitelekChartPage() {
         <div className={styles.fullscreenOverlay}>
           <div className={styles.backdropBlur} onClick={toggleFullscreen} />
           <motion.div
+            ref={fullscreenRef}
             className={styles.fullscreenContainer}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Lakitelek – ${t.detailed}`}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
@@ -322,7 +331,7 @@ export default function LakitelekChartPage() {
                   <Layers size={18} />
                   <span>{showResults ? t.hide : t.show}</span>
                 </motion.button>
-                <button className={styles.closeButton} onClick={toggleFullscreen} aria-label={t.close}>
+                <button ref={fullscreenCloseRef} className={styles.closeButton} onClick={toggleFullscreen} aria-label={t.close}>
                   <X size={24} />
                 </button>
               </div>

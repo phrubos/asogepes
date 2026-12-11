@@ -6,6 +6,7 @@ import { Activity, Leaf, Thermometer, AlertTriangle, ArrowDownToLine, Shuffle, T
 import Image from 'next/image'
 import { ploughingProblems } from '@/lib/data'
 import ImageLightbox from '@/components/ui/ImageLightbox/ImageLightbox'
+import { pressable } from '@/lib/pressable'
 import { useDisclosureTrigger } from '@/hooks/useDisclosureTrigger'
 import styles from './PloughingEffectsPage.module.css'
 import StaticChallenge from '@/components/problem/StaticChallenge'
@@ -219,7 +220,7 @@ export default function PloughingEffectsPage() {
                 <motion.div className={styles.imageColumn} variants={itemVariants}>
                     <div
                         className={styles.imageWrapper}
-                        onClick={() => setIsLightboxOpen(true)}
+                        {...pressable(() => setIsLightboxOpen(true), `${locale === 'en' ? 'Enlarge' : 'Nagyítás'}: ${t.alt}`)}
                         style={{ cursor: 'pointer' }}
                     >
                         <Image

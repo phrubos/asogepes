@@ -60,3 +60,6 @@ Thumbs.db
 
 # Python bytecode (scripts/drone)
 __pycache__/
+
+# modern-web-guidance: the CLI fetches guides from npm; the local copy stays untracked (ticket 038)
+.agents/skills/modern-web-guidance/guides/

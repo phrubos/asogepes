@@ -269,6 +269,15 @@ textarea {
     background: var(--color-gold-light);
 }
 
+/* Firefox has no ::-webkit-scrollbar: the standard properties give it the same gold bar. Only there,
+   because in Chrome 121+ they would replace the webkit styling above (Modern Web Guidance) */
+@supports not selector(::-webkit-scrollbar) {
+    html {
+        scrollbar-color: var(--color-gold) var(--color-earth-900);
+        scrollbar-width: thin;
+    }
+}
+
 img {
     max-width: 100%;
     height: auto;

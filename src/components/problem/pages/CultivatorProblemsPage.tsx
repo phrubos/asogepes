@@ -6,6 +6,7 @@ import { Sprout, Webhook, RefreshCwOff, SquareKanban } from 'lucide-react'
 import Image from 'next/image'
 
 import ImageLightbox from '@/components/ui/ImageLightbox/ImageLightbox'
+import { pressable } from '@/lib/pressable'
 import styles from '../ProblemNew.module.css'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
@@ -54,7 +55,8 @@ const cultivatorProblems = [
 ]
 
 export default function CultivatorProblemsPage() {
-    const t = TEXT[useLocale()]
+    const locale = useLocale()
+    const t = TEXT[locale]
     const [isLightboxOpen, setIsLightboxOpen] = useState(false)
 
     const iconMap: Record<string, React.ReactNode> = {
@@ -92,7 +94,7 @@ export default function CultivatorProblemsPage() {
                             className={styles.cultivatorImageContainer}
                             whileHover={{ scale: 1.01 }}
                             transition={{ duration: 0.4 }}
-                            onClick={() => setIsLightboxOpen(true)}
+                            {...pressable(() => setIsLightboxOpen(true), `${locale === 'en' ? 'Enlarge' : 'Nagyítás'}: ${t.alt}`)}
                             style={{ cursor: 'pointer' }}
                         >
                             <Image

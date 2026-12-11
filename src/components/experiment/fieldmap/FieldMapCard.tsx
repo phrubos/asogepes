@@ -163,7 +163,7 @@ export default function FieldMapCard({ site, title, fields, inactive = [], showK
     }
 
     // static layers
-    svg.innerHTML = ''
+    svg.replaceChildren()
     const el = (tag: string, attrs: Record<string, string | number>, parent: Element, text?: string) => {
       const e = document.createElementNS(NS, tag)
       for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v))

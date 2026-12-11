@@ -13,6 +13,7 @@ import { PhotoLegend, type PhotoLegendData } from './PhotoLegend'
 import PhotoCredit from '@/components/ui/PhotoCredit/PhotoCredit'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
+import { useModalFocus } from '@/hooks/useModalFocus'
 
 const TEXT = bilingual(
     { loading: 'Betöltés...', close: 'Bezárás', details: 'Fotó részletei', prev: 'Előző kép', next: 'Következő kép', zoomOut: 'Kicsinyítés', zoomIn: 'Nagyítás', reset: 'Eredeti méret' },
@@ -78,16 +79,14 @@ export function PhotoViewerModal({
     const handleLoadComplete = () => setLoadedSlide(slideKey)
 
     useEffect(() => {
-        console.log('PhotoViewerModal mounted')
         setMounted(true)
         return () => setMounted(false)
     }, [])
 
     const closeRef = useRef<HTMLButtonElement>(null)
-    // keyboard users land on the close button (the opener gets the focus back on close)
-    useEffect(() => {
-        if (isOpen && mounted) closeRef.current?.focus()
-    }, [isOpen, mounted])
+    const dialogRef = useRef<HTMLDivElement>(null)
+    // keyboard users land on the close button, Tab stays inside, the opener gets the focus back on close
+    useModalFocus(dialogRef, isOpen && mounted, closeRef)
 
     const imageAreaRef = useRef<HTMLDivElement>(null)
     const [position, setPosition] = useState({ x: 0, y: 0 })
@@ -121,11 +120,9 @@ export function PhotoViewerModal({
     const handleWheel = useCallback((e: React.WheelEvent) => {
         // e.preventDefault() is handled by body overflow: hidden
         e.stopPropagation()
-        console.log('[PhotoViewerModal] Wheel Event:', { deltaY: e.deltaY, currentZoom: zoom })
-
         const delta = e.deltaY > 0 ? -0.1 : 0.1
         setZoom(prev => Math.max(0.5, Math.min(4, prev + delta)))
-    }, [zoom]) // Added zoom dependency for logging current state
+    }, [])
 
     /* 
     // Removed native listener effect to avoid binding issues
@@ -208,6 +205,7 @@ export function PhotoViewerModal({
                     onClick={onClose}
                 >
                     <motion.div
+                        ref={dialogRef}
                         className={styles.modalContent}
                         role="dialog"
                         aria-modal="true"

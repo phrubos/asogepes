@@ -43,6 +43,12 @@
       "skillPath": "information-architecture/SKILL.md",
       "computedHash": "35b6a262d1fd0492804d00fada1400f3f54eadd008fad28ac506991cdedc6061"
     },
+    "modern-web-guidance": {
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "computedHash": "c675c15f03c583d0034ae26f8c745a2641e031d7315de689806dd43f00bba66a"
+    },
     "performance-optimization": {
       "source": "supercent-io/skills-template",
       "sourceType": "github",

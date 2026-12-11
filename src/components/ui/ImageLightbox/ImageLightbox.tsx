@@ -8,6 +8,7 @@ import { X, ZoomIn, ZoomOut, RotateCcw, ChevronLeft, ChevronRight } from 'lucide
 import styles from './ImageLightbox.module.css'
 import { useLocale } from '@/lib/i18n/LocaleProvider'
 import { bilingual } from '@/lib/i18n/config'
+import { useModalFocus } from '@/hooks/useModalFocus'
 
 const TEXT = bilingual(
   { out: 'Kicsinyítés', in: 'Nagyítás', reset: 'Visszaállítás', close: 'Bezárás', prev: 'Előző kép', next: 'Következő kép', esc: 'ESC bezárás', nav: '← → navigáció' },
@@ -59,6 +60,9 @@ export default function ImageLightbox({
   const [zoom, setZoom] = useState(1)
   const [mounted, setMounted] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  // keyboard: focus lands on Close, Tab stays inside, the opener gets it back on close
+  useModalFocus(containerRef, isOpen && mounted, closeRef)
   
   // Get current image
   const currentImage = images ? images[currentIndex] : { src, alt }
@@ -175,6 +179,9 @@ export default function ImageLightbox({
         <motion.div 
           className={styles.lightbox} 
           ref={containerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={currentImage.alt}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -223,6 +230,7 @@ export default function ImageLightbox({
 
           {/* Close button - same style as FieldDataModal */}
           <button
+            ref={closeRef}
             className={styles.closeBtn}
             onClick={onClose}
             aria-label={t.close}

@@ -478,9 +478,9 @@ export default function ScrollLayout({ sections, resetEventName, end }: ScrollLa
       // padding) and in the page end / footer that block stays active, instead of falling back to the
       // section's first subsection (user, 2026-11-27: the footer showed Lakitelek › Helyszín adatok).
       // The section first: a block inside a section that is not rendered (content-visibility) keeps a stale rect
-      const section = [...sections].reverse().find(s => reached(s.id))
+      const section = sections.findLast(s => reached(s.id))
       if (!section) return undefined
-      return [...(section.subsections ?? [])].reverse().find(sub => reached(sub.id))?.id ?? section.id
+      return (section.subsections ?? []).findLast(sub => reached(sub.id))?.id ?? section.id
     }
 
     // the last part that has reached the line, else the first
