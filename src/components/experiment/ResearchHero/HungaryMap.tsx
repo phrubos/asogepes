@@ -32,12 +32,34 @@ const TEXT = bilingual(
   },
 )
 
-// Outline in a 100 x 70 box: lon 16.2–22.71 → x, lat 48.62–45.76 → y
+// Outline in a 100 x 70 box: lon 16.2–22.71 → x, lat 48.62–45.76 → y.
+// From Rajka to Szob the border is the Danube itself (Rajka, Gönyű, Komárom, Esztergom, Szob).
 const HUNGARY_PATH =
-  'M0 43 L5 27 L2 22 L11 22 L12 12 L20 18 L25 21 L38 18 L40 13 L46 12 L53 9 L55 10 L62 7 L66 1 L71 0 L87 7 L91 5 L99 11 L100 18 L91 23 L83 40 L74 56 L62 61 L52 60 L40 66 L35 70 L22 65 L10 55 L6 52 L3 44 Z'
-// Rivers, simplified, through the towns on their banks (same box)
-const DUNA_PATH = 'M15 15 L22 20 L29 21 L39 19.5 L42.5 19.5 L45 21 L43.4 27 L42.5 33 L42 40.4 L40.9 48.7 L42.2 56 L42.2 59.7 L39.5 65.5'
-const TISZA_PATH = 'M100 12.5 L93.9 12 L80 12.2 L75 16.9 L70 24.5 L61.4 35.5 L59.9 41.4 L60.7 46.7 L60.7 58 L59.9 60.5'
+  'M0 43 L5 27 L2 22 L11 22 L12 12 L16.1 15.4 L24.9 21.8 L29.5 21.5 L39 20.1 L41 19.6 L40 13 L46 12 L53 9 L55 10 L62 7 L66 1 L71 0 L87 7 L91 5 L99 11 L100 18 L91 23 L83 40 L74 56 L62 61 L52 60 L40 66 L35 70 L22 65 L10 55 L6 52 L3 44 Z'
+
+/** A smooth curve (Catmull-Rom as cubic Béziers) through the points, so the rivers have no kinks. */
+function smooth(p: number[][]): string {
+  const r = (n: number) => Math.round(n * 100) / 100
+  let d = `M${p[0][0]} ${p[0][1]}`
+  for (let i = 0; i < p.length - 1; i++) {
+    const [a, b, c, e] = [p[i - 1] ?? p[i], p[i], p[i + 1], p[i + 2] ?? p[i + 1]]
+    d += ` C${r(b[0] + (c[0] - a[0]) / 6)} ${r(b[1] + (c[1] - a[1]) / 6)} ${r(c[0] - (e[0] - b[0]) / 6)} ${r(c[1] - (e[1] - b[1]) / 6)} ${c[0]} ${c[1]}`
+  }
+  return d
+}
+// Rivers through the towns on their banks (lat/lon → the box above). The Danube leaves the border at Szob:
+// Visegrád, Vác, Újpest, Budapest, Százhalombatta, Adony, Dunaújváros, Paks, Tolna, Baja, Mohács, the border
+// (a few bends left out so the line stays calm at this scale).
+const DUNA_PATH = smooth([
+  [41, 19.6], [42.5, 20.3], [44.8, 21.2], [44.2, 25.8], [43.4, 27.2], [41.8, 32.1], [41.2, 36.7], [41.9, 40.6],
+  [41, 49], [40.4, 53.6], [41.6, 59.7], [39.4, 64], [39.2, 66.6],
+])
+// Tiszabecs, Vásárosnamény, Záhony (at the border), Cigánd, Tokaj, Tiszaújváros, Tiszafüred, Szolnok,
+// Tiszakécske, Csongrád, Mindszent, Szeged, the border.
+const TISZA_PATH = smooth([
+  [99.2, 12.5], [94, 11.9], [91, 6.2], [86.4, 9.1], [80, 12.2], [75, 16.9], [70, 24.5],
+  [61.3, 35.5], [59.9, 41.4], [60.7, 46.7], [61.3, 51.2], [60.7, 58], [59.6, 60.7],
+])
 const LENS = { x: 50, y: 38.5, w: 12, h: 7 } // the Kecskemét area on the outline
 
 // The places on the outline, from approximate town centres (lat/lon → the box above);
